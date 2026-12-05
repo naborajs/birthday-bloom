@@ -2,6 +2,7 @@ import { TranslationSchema } from "../types";
 
 export const hiTranslations: TranslationSchema = {
     common: {
+        skip: "स्किप ⏭",
         skipIntro: "स्किप करें ⏭",
         tapToBegin: "✨ शुरू करने के लिए कहीं भी टैप करें ✨",
         unlock: "अनलॉक करें",
