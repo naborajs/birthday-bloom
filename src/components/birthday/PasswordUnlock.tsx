@@ -153,7 +153,7 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
         {localFlash && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.6 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] bg-white pointer-events-none" transition={{ duration: 0.2 }}/>)}
       </AnimatePresence>
 
-      <motion.div animate={error ? { x: [0, -10, 10, -10, 10, -5, 5, 0] } : {}} transition={{ duration: 0.5, ease: "easeInOut" }} className="w-full max-w-md backdrop-blur-2xl border border-white/10 p-6 sm:p-8 text-center shadow-[0_30px_100px_rgba(0,0,0,0.8)] relative overflow-hidden" style={{
+      <motion.div animate={error ? { x: [0, -10, 10, -10, 10, -5, 5, 0] } : {}} transition={{ duration: 0.5, ease: "easeInOut" }} className="w-full max-w-md backdrop-blur-sm sm:backdrop-blur-md border border-white/10 p-6 sm:p-8 text-center shadow-[0_30px_100px_rgba(0,0,0,0.8)] relative overflow-hidden" style={{
             background: "linear-gradient(135deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.01) 100%)",
             borderRadius: "var(--card-radius, 2rem)",
             boxShadow: `0 30px 100px -25px ${primaryColor}20, inset 0 0 20px rgba(255,255,255,0.05)`,
