@@ -1,4 +1,4 @@
-# 🌸 Birthday Bloom — Configurable Birthday Landing Page v3.4.0
+# 🌸 Birthday Bloom — Configurable Birthday Landing Page v3.6.0
 
 <div align="center">
 
@@ -306,10 +306,15 @@ Birthday Bloom orchestrates an end-to-end emotional narrative through a five-pha
 | <img src="docs/screenshots/01-splash-screen.png" alt="Splash Screen Gate" width="100%"> | <img src="docs/screenshots/02-password-unlock.png" alt="Secret Passcode Gate" width="100%"> |
 | *Atmospheric welcome glass card priming audio playback.* | *Passcode entry with dynamic hint based on birthdate format.* |
 
-| 3. Cinematic Storyteller | 4. Grand Celebration Hero Stage |
+| 3. Cinematic Storyteller | 4. Interactive Instagram DM Fake Chat |
 | :---: | :---: |
-| <img src="docs/screenshots/03-cinematic-intro.png" alt="Cinematic Intro Storyline" width="100%"> | <img src="docs/screenshots/04-hero-celebration.png" alt="Grand Celebration Hero Stage" width="100%"> |
-| *Heartfelt kinetic text with pulsing aura and particle rain.* | *Multi-color typography, 3D rotating cake, and dynamic confetti.* |
+| <img src="docs/screenshots/03-cinematic-intro.png" alt="Cinematic Intro Storyline" width="100%"> | <img src="docs/screenshots/24-fake-chat-scene.png" alt="Interactive Instagram DM Fake Chat Scene" width="100%"> |
+| *Heartfelt kinetic text with pulsing aura and particle rain.* | *3D phone model with live typing, link preview card, and Aurora climax card.* |
+
+| 5. Grand Celebration Hero Stage | 6. Memory Gallery & Lightbox |
+| :---: | :---: |
+| <img src="docs/screenshots/04-hero-celebration.png" alt="Grand Celebration Hero Stage" width="100%"> | <img src="docs/screenshots/05-photo-gallery.png" alt="Photo Memory Gallery" width="100%"> |
+| *Multi-color typography, 3D rotating cake, and dynamic confetti.* | *Responsive photo showcase with Google Drive & CDN auto-normalization.* |
 
 ---
 
@@ -365,10 +370,10 @@ Birthday Bloom provides culturally authentic celebrations in four languages, adj
 
 ### 📱 Responsive Mobile Touch Experience
 
-| Mobile Celebration Hero | Mobile 3D Cake Cutting |
-| :---: | :---: |
-| <img src="docs/screenshots/21-mobile-hero.png" alt="Mobile Hero Viewport" width="340"> | <img src="docs/screenshots/22-mobile-cake-cutting.png" alt="Mobile 3D Cake Cutting" width="340"> |
-| *Touch-first responsive layout with dynamic confetti.* | *Smooth WebGL rendering optimized for mobile GPUs.* |
+| Mobile Fake Chat Experience | Mobile Celebration Hero | Mobile 3D Cake Cutting |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/25-mobile-fake-chat.png" alt="Mobile Fake Chat Scene" width="260"> | <img src="docs/screenshots/21-mobile-hero.png" alt="Mobile Hero Viewport" width="260"> | <img src="docs/screenshots/22-mobile-cake-cutting.png" alt="Mobile 3D Cake Cutting" width="260"> |
+| *Zero-lag 3D phone & compact Skip button on 390px viewports.* | *Touch-first responsive layout with dynamic confetti.* | *Smooth WebGL rendering optimized for mobile GPUs.* |
 
 ---
 

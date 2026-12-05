@@ -57,7 +57,7 @@ export const FinalSurprise = () => {
             </p>
           </motion.div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-32">
-            {memories.map((memory, i) => (<motion.div key={i} initial={{ opacity: 0, y: 50, rotate: i % 2 === 0 ? -2 : 2 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.2 }} whileHover={{ scale: 1.05, y: -10, rotate: i % 2 === 0 ? 2 : -2 }} className="group relative aspect-[4/5] bg-white/5 border border-white/10 p-4 rounded-3xl backdrop-blur-xl overflow-hidden shadow-2xl">
+            {memories.map((memory, i) => (<motion.div key={i} initial={{ opacity: 0, y: 50, rotate: i % 2 === 0 ? -2 : 2 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.2 }} whileHover={!isMobile ? { scale: 1.05, y: -10, rotate: i % 2 === 0 ? 2 : -2 } : undefined} className="group relative aspect-[4/5] bg-white/5 border border-white/10 p-4 rounded-3xl backdrop-blur-sm sm:backdrop-blur-md overflow-hidden shadow-2xl">
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity"/>
                 {memory.image ? (
                   <img
@@ -65,8 +65,15 @@ export const FinalSurprise = () => {
                     alt={memory.text || `Special celebration memory ${i + 1}`}
                     loading="lazy"
                     decoding="async"
+                    referrerPolicy="no-referrer"
                     onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).style.opacity = '0.35';
+                      const imgEl = e.currentTarget as HTMLImageElement;
+                      const gDriveMatch = imgEl.src.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+                      if (gDriveMatch && !imgEl.src.includes('drive.google.com/thumbnail')) {
+                        imgEl.src = `https://drive.google.com/thumbnail?id=${gDriveMatch[1]}&sz=w1200`;
+                        return;
+                      }
+                      imgEl.style.opacity = '0.35';
                     }}
                     className="w-full h-full object-cover rounded-2xl grayscale group-hover:grayscale-0 transition-all duration-700"
                   />
@@ -82,7 +89,7 @@ export const FinalSurprise = () => {
           </div>
         </>)}
 
-        {hasValidVideo && (<motion.div initial={{ opacity: 0, scale: isMobile ? 1 : 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className={isMobile ? "relative max-w-4xl mx-auto rounded-[2rem] overflow-hidden border border-white/20 shadow-[0_0_80px_-20px_var(--color-primary)] bg-black/70 backdrop-blur-xl" : "relative max-w-4xl mx-auto rounded-[3rem] overflow-hidden border border-white/20 shadow-[0_0_100px_-20px_var(--color-primary)] bg-black/40 backdrop-blur-3xl"}>
+        {hasValidVideo && (<motion.div initial={{ opacity: 0, scale: isMobile ? 1 : 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className={isMobile ? "relative max-w-4xl mx-auto rounded-[2rem] overflow-hidden border border-white/20 shadow-[0_0_60px_-20px_var(--color-primary)] bg-black/80" : "relative max-w-4xl mx-auto rounded-[3rem] overflow-hidden border border-white/20 shadow-[0_0_100px_-20px_var(--color-primary)] bg-black/40 backdrop-blur-md"}>
             <div className="aspect-video w-full">
               <iframe src={finalVideoSrc} loading="lazy" className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen title="Final Surprise Video"/>
             </div>
@@ -104,7 +111,7 @@ export const FinalSurprise = () => {
                   viewport={{ once: true }}
                   transition={{ delay: idx * 0.1, duration: 0.5 }}
                   whileHover={!isMobile ? { y: -6, rotateX: 4, rotateY: idx % 2 === 0 ? -4 : 4, scale: 1.02 } : undefined}
-                  className="relative p-6 sm:p-7 rounded-3xl border border-white/15 bg-white/[0.04] backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.45)] flex items-start gap-4 text-left overflow-hidden"
+                  className="relative p-6 sm:p-7 rounded-3xl border border-white/15 bg-white/[0.04] backdrop-blur-sm sm:backdrop-blur-md shadow-[0_20px_50px_rgba(0,0,0,0.45)] flex items-start gap-4 text-left overflow-hidden"
                   style={{
                     transformStyle: "preserve-3d",
                     boxShadow: `0 20px 50px rgba(0,0,0,0.45), inset 0 0 24px ${primaryColor}1A`,

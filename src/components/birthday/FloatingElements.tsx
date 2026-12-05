@@ -29,7 +29,7 @@ export const FloatingElements = () => {
         const particleSpeed = relationship === 'partner' ? 1.4 :
             relationship === 'friend' ? 0.6 : 1;
         
-        const count = isMobile ? 8 : (relationship === 'partner' ? 16 : 12);
+        const count = isMobile ? 6 : (relationship === 'partner' ? 16 : 12);
         const newItems: FloatingItem[] = Array.from({ length: count }, (_, i) => {
             const isPartner = relationship === 'partner';
             const element = emojiKit.floating[Math.floor(Math.random() * emojiKit.floating.length)] || (isPartner ? '💖' : '✨');
@@ -67,8 +67,8 @@ export const FloatingElements = () => {
                 />
             </div>
 
-            {/* Romantic SVG Background Hearts for Partner */}
-            {relationship === 'partner' && (
+            {/* Romantic SVG Background Hearts for Partner (Desktop only to prevent mobile clutter/overdraw) */}
+            {!isMobile && relationship === 'partner' && (
                 <div className="absolute inset-0 pointer-events-none opacity-20">
                     {Array.from({ length: 6 }).map((_, i) => (
                         <motion.div

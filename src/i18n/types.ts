@@ -1,5 +1,6 @@
 export interface TranslationSchema {
     common: {
+        skip: string;
         skipIntro: string;
         tapToBegin: string;
         unlock: string;

@@ -158,7 +158,7 @@ export const BalloonPopGame = () => {
                 <motion.div
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-2xl text-white font-display text-base sm:text-xl font-bold shadow-[0_10px_30px_rgba(0,0,0,0.5)] mb-3"
+                    className="inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-sm sm:backdrop-blur-md text-white font-display text-base sm:text-xl font-bold shadow-[0_10px_30px_rgba(0,0,0,0.5)] mb-3"
                     style={{ borderColor: `${primaryColor}60` }}
                 >
                     <PartyPopper size={20} className="text-primary animate-bounce" />
@@ -250,7 +250,7 @@ export const BalloonPopGame = () => {
                                         initial={{ scale: 0.2, opacity: 0, y: 20 }}
                                         animate={{ scale: 1, opacity: 1, y: 0 }}
                                         transition={{ duration: 0.6, type: "spring", stiffness: 260, damping: 20 }}
-                                        className="flex flex-col items-center justify-center text-center p-4 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-xl shadow-xl w-full h-40"
+                                        className="flex flex-col items-center justify-center text-center p-4 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm sm:backdrop-blur-md shadow-xl w-full h-40"
                                     >
                                         <span className="font-display italic text-3xl sm:text-4xl md:text-5xl font-black text-gradient-romantic text-glow-rose drop-shadow-xl break-words leading-tight">
                                             {balloon.word}
@@ -273,7 +273,7 @@ export const BalloonPopGame = () => {
                 >
                     <button
                         onClick={handleReset}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-white text-sm font-medium tracking-wide shadow-lg backdrop-blur-xl transition-all hover:scale-105 active:scale-95"
+                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-white text-sm font-medium tracking-wide shadow-lg backdrop-blur-sm transition-all hover:scale-105 active:scale-95"
                     >
                         <RotateCcw size={16} />
                         <span>

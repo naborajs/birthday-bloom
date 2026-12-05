@@ -45,10 +45,10 @@ const Index = () => {
       {/* Lightweight ambient effects — reduced for performance */}
       <EmojiCursorTrail />
       <PremiumFireworks runKey={fireworksRunKey}/>
-      <FloatingElements />
 
       {/* Additional effects only in main phase to reduce initial load */}
       {phase === "main" && (<>
+          <FloatingElements />
           <SparkleRain intensity={isMobile ? 4 : 6}/>
           <FireflyEffect intensity={isMobile ? 3 : 5}/>
           <ShootingStars count={isMobile ? 2 : 3}/>
@@ -61,8 +61,8 @@ const Index = () => {
       {phase !== "main" && phase !== "unlock" && config.showSkipButton !== false && (<button onClick={() => {
           setPhase("main");
           setFireworksRunKey((key) => key + 1);
-        }} aria-label={t('common.skipIntro')} className="fixed bottom-6 right-6 z-50 px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-xl rounded-full text-white/40 hover:text-white/90 text-xs tracking-[0.2em] uppercase transition-all duration-300 shadow-2xl">
-          {t('common.skipIntro')}
+        }} aria-label={t('common.skip')} className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 px-4 py-2 sm:px-5 sm:py-2.5 bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-sm rounded-full text-white/75 hover:text-white text-[11px] sm:text-xs tracking-[0.18em] uppercase transition-all duration-300 shadow-lg active:scale-95">
+          {t('common.skip')}
         </button>)}
 
       <AnimatePresence mode="wait">

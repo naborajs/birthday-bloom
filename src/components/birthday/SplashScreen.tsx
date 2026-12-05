@@ -54,7 +54,7 @@ export const SplashScreen = ({ onStart }: SplashScreenProps) => {
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                className="relative z-10 mx-4 max-w-lg w-full p-8 sm:p-12 rounded-[2.5rem] border border-white/15 text-center backdrop-blur-3xl shadow-[0_30px_100px_-20px_rgba(0,0,0,0.7)]"
+                className="relative z-10 mx-4 max-w-lg w-full p-7 sm:p-12 rounded-[2rem] sm:rounded-[2.5rem] border border-white/15 text-center backdrop-blur-sm sm:backdrop-blur-md shadow-[0_30px_100px_-20px_rgba(0,0,0,0.7)]"
                 style={{
                     background: "linear-gradient(165deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%)",
                 }}
