@@ -2,6 +2,7 @@ import { TranslationSchema } from "../types";
 
 export const bnTranslations: TranslationSchema = {
     common: {
+        skip: "স্কিপ ⏭",
         skipIntro: "স্কিপ করুন ⏭",
         tapToBegin: "✨ শুরু করতে যেকোনো জায়গায় ট্যাপ করুন ✨",
         unlock: "আনলক করুন",
