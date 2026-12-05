@@ -203,7 +203,7 @@ const FourCornerMerge = ({ onDone }: {
       <canvas ref={canvasRef} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[5]" aria-hidden="true"/>
 
       
-      {isMerged && (<div className="absolute w-64 h-64 md:w-80 md:h-80 rounded-full opacity-40 animate-pulse" style={{ background: "radial-gradient(circle, hsl(330,85%,60%), hsl(330,85%,40%), transparent)" }}/>)}
+      {isMerged && (<div className="absolute w-64 h-64 md:w-80 md:h-80 pointer-events-none opacity-45 animate-pulse" style={{ background: "radial-gradient(circle, hsla(330,85%,62%,0.42) 0%, hsla(330,85%,45%,0.14) 40%, transparent 68%)" }}/>)}
 
       
       {!isMerged && corners.map((c) => (<div key={c.id} className="absolute" style={{
@@ -231,17 +231,46 @@ const FourCornerMerge = ({ onDone }: {
         </div>))}
 
       
-      {isMerged && (<div className={`relative z-20 transition-all duration-800 ${isPopped ? "scale-0 opacity-0" : "scale-100 opacity-100"}`} style={{ transition: isPopped ? "transform 0.6s cubic-bezier(0.6, -0.28, 0.735, 0.045), opacity 0.6s ease" : "transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.8s ease", transform: isPopped ? "scale(2.5)" : undefined }}>
-          <div className="animate-heart-merge-appear">
-            <svg viewBox="0 0 200 140" className="w-32 h-28 md:w-48 md:h-40" style={{ filter: "drop-shadow(0 0 36px hsl(330,85%,60%))" }}>
+      {isMerged && (<div className="relative z-20 transition-all duration-700" style={{ transform: isPopped ? "scale(0.82)" : "scale(1)" }}>
+          <div className="animate-subtle-float">
+            <svg viewBox="0 0 200 165" className="w-28 h-24 md:w-40 md:h-32" style={{ filter: "drop-shadow(0 14px 28px rgba(255, 42, 109, 0.55)) drop-shadow(0 0 18px rgba(255, 130, 180, 0.45))" }}>
               <defs>
-                <linearGradient id="mergedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="hsl(330, 85%, 70%)"/>
-                  <stop offset="50%" stopColor="hsl(350, 80%, 65%)"/>
-                  <stop offset="100%" stopColor="hsl(330, 85%, 60%)"/>
+                {/* 3D Fluffy Plush Heart Radial Shading */}
+                <radialGradient id="fluffyHeartBody" cx="35%" cy="28%" r="72%" fx="32%" fy="24%">
+                  <stop offset="0%" stopColor="#ffd9ea"/>
+                  <stop offset="18%" stopColor="#ff7ab3"/>
+                  <stop offset="52%" stopColor="#ff2a78"/>
+                  <stop offset="84%" stopColor="#c40d52"/>
+                  <stop offset="100%" stopColor="#75042d"/>
+                </radialGradient>
+                {/* Soft Top-Left Specular Cushion Highlight */}
+                <radialGradient id="fluffyHeartHighlight" cx="34%" cy="26%" r="36%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.82"/>
+                  <stop offset="55%" stopColor="#ffc2de" stopOpacity="0.28"/>
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0"/>
+                </radialGradient>
+                {/* Warm Bottom Bounce Light */}
+                <linearGradient id="fluffyHeartRim" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35"/>
+                  <stop offset="65%" stopColor="#ff5e9e" stopOpacity="0"/>
+                  <stop offset="100%" stopColor="#ff9ec7" stopOpacity="0.35"/>
                 </linearGradient>
               </defs>
-              <path d={FullHeartPath} fill="url(#mergedGrad)"/>
+              {/* Soft outer plush halo */}
+              <path
+                d="M100,42 C100,14 66,2 38,24 C8,48 22,94 100,148 C178,94 192,48 162,24 C134,2 100,14 100,42 Z"
+                fill="url(#fluffyHeartBody)"
+                stroke="url(#fluffyHeartRim)"
+                strokeWidth="3"
+              />
+              {/* 3D Fluffy Specular Sheen */}
+              <path
+                d="M100,42 C100,14 66,2 38,24 C8,48 22,94 100,148 C178,94 192,48 162,24 C134,2 100,14 100,42 Z"
+                fill="url(#fluffyHeartHighlight)"
+              />
+              {/* Glossy Pill Reflection on Left Lobe */}
+              <ellipse cx="62" cy="42" rx="18" ry="10" transform="rotate(-28 62 42)" fill="#ffffff" opacity="0.45"/>
+              <circle cx="46" cy="56" r="4.5" fill="#ffffff" opacity="0.35"/>
             </svg>
           </div>
         </div>)}
