@@ -197,28 +197,22 @@ export const MainBirthday = () => {
           <TypeWriter text={`${name}!`} speed={120} delay={1500} cursor={false}/>
         </motion.h2>
 
-        {/* Env-Driven Personalization & Interests Pill Strip */}
-        <motion.div variants={itemVariants} className="relative z-10 flex flex-wrap items-center justify-center gap-2.5 max-w-2xl mx-auto px-4 mt-1">
-          {(emojiKit.signature || []).slice(0, 5).map((em, idx) => (
-            <span
-              key={`sig-${idx}`}
-              className="w-9 h-9 rounded-full bg-white/[0.08] border border-white/20 flex items-center justify-center text-lg shadow-md"
-            >
-              {em}
-            </span>
-          ))}
-          {(config.interests || []).slice(0, 5).map((interest, idx) => (
-            <span
-              key={`int-${idx}`}
-              className="px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase text-white/90 border border-white/20 shadow-md"
-              style={{
-                background: `linear-gradient(135deg, ${primaryColor}40, rgba(255,255,255,0.06))`,
-              }}
-            >
-              ✦ {interest}
-            </span>
-          ))}
-        </motion.div>
+        {/* Env-Driven Personalization Interests Pill Strip */}
+        {(config.interests || []).length > 0 && (
+          <motion.div variants={itemVariants} className="relative z-10 flex flex-wrap items-center justify-center gap-2.5 max-w-2xl mx-auto px-4 mt-1">
+            {(config.interests || []).slice(0, 5).map((interest, idx) => (
+              <span
+                key={`int-${idx}`}
+                className="px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase text-white/90 border border-white/20 shadow-md"
+                style={{
+                  background: `linear-gradient(135deg, ${primaryColor}40, rgba(255,255,255,0.06))`,
+                }}
+              >
+                ✦ {interest}
+              </span>
+            ))}
+          </motion.div>
+        )}
       </motion.header>
 
       
