@@ -10,6 +10,7 @@ import { useSoundManager } from "./SoundManager";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { SpecialMessage } from "@/features/cinematic-story/scenes/SpecialMessage";
 import { useTranslation } from "@/i18n";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { HighlightedText } from "./HighlightedText";
 import { EnvelopeLetterScene } from "./EnvelopeLetterScene";
 import { Heart } from "lucide-react";
@@ -43,6 +44,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
     const { playType, playWhoosh, playReveal, playPop, playBoom } = useSoundManager();
     const { config, getAnimationPacing } = useBirthdayStore();
     const { t, isHindi, isBengali, isFrench } = useTranslation();
+    const isMobile = useIsMobile();
     const { name, age, relationship, favoriteColor, gender } = config;
 
     const pacing = getAnimationPacing();
@@ -563,11 +565,11 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
                 {scene === "storytelling" && (
                     <motion.div
                         key="storytelling"
-                        initial={{ scale: 1.08, filter: "blur(12px)", opacity: 0 }}
-                        animate={{ scale: 1, filter: "blur(0px)", opacity: 1 }}
-                        exit={{ scale: 0.88, filter: "blur(12px)", opacity: 0 }}
-                        transition={{ duration: 1.0, ease: "easeOut" }}
-                        className="relative z-50 text-center max-w-4xl mx-auto px-6"
+                        initial={{ scale: 1.04, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.94, opacity: 0 }}
+                        transition={{ duration: 0.85, ease: "easeOut" }}
+                        className="relative z-50 text-center max-w-4xl mx-auto px-5 sm:px-6"
                     >
                         <div className="flex justify-center mb-8">
                             <motion.div
@@ -720,7 +722,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
                                     {t('intro.thisIsForYou')}
                                 </p>
                                 <h2
-                                    className="font-script text-6xl sm:text-8xl md:text-9xl lg:text-[13rem] font-bold text-gradient-romantic text-glow-rose break-words leading-tight"
+                                    className="font-script text-5xl sm:text-8xl md:text-9xl lg:text-[13rem] font-bold text-gradient-romantic text-glow-rose break-words leading-tight"
                                 >
                                     <KineticText
                                         text={name || (isFrench ? 'Vous' : isBengali ? 'আপনি' : isHindi ? 'आप' : 'You')}
@@ -733,16 +735,16 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
 
                         {revealStep === "grand-reveal" && (
                             <div className="text-center px-4">
-                                <Balloons count={12} />
+                                <Balloons count={isMobile ? 6 : 12} />
                                 <div className="flex justify-center mb-6">
                                     <HeartProgression stage={4} />
                                 </div>
-                                <h1 className="font-display text-4xl sm:text-6xl md:text-8xl lg:text-[10rem] font-black mb-4 break-words leading-tight">
+                                <h1 className="font-display text-3xl sm:text-6xl md:text-8xl lg:text-[10rem] font-black mb-4 break-words leading-tight">
                                     <span className="bg-gradient-to-r from-[var(--color-primary)] via-[hsl(45,100%,65%)] to-[hsl(200,80%,70%)] bg-clip-text text-transparent animate-gradient-shift">
                                         {t('common.happyBirthday')}
                                     </span>
                                 </h1>
-                                <h2 className="font-script text-6xl sm:text-8xl md:text-9xl lg:text-[12rem] font-bold text-gradient-romantic text-glow-rose mt-4 break-words">
+                                <h2 className="font-script text-5xl sm:text-8xl md:text-9xl lg:text-[12rem] font-bold text-gradient-romantic text-glow-rose mt-4 break-words">
                                     {name}!
                                 </h2>
                             </div>
@@ -799,7 +801,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
             {flashWhite && (
                 <div className="fixed inset-0 z-[60] bg-white/40 pointer-events-none animate-flash" />
             )}
-            <Sparkles count={8} />
+            <Sparkles count={isMobile ? 4 : 8} />
             {ringPulse && (
                 <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-50">
                     <div
