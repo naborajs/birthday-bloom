@@ -98,7 +98,7 @@ export const VideoGallery = () => {
                                     delay: i * 0.2,
                                     ease: "easeOut",
                                 }}
-                                className="relative aspect-video rounded-3xl overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.6)] border border-white/15 bg-black/60 backdrop-blur-2xl group"
+                                className="relative aspect-video rounded-3xl overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.6)] border border-white/15 bg-black/75 group"
                             >
                                 {isVideoFile ? (
                                     <video
@@ -129,7 +129,7 @@ export const VideoGallery = () => {
                     whileInView={{ opacity: 1, scale: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                    className="max-w-3xl mx-auto p-10 sm:p-14 rounded-[2.5rem] border backdrop-blur-3xl text-center relative overflow-hidden shadow-[0_30px_90px_-20px_rgba(0,0,0,0.7)]"
+                    className="max-w-3xl mx-auto p-7 sm:p-14 rounded-[2rem] sm:rounded-[2.5rem] border backdrop-blur-sm sm:backdrop-blur-md text-center relative overflow-hidden shadow-[0_30px_90px_-20px_rgba(0,0,0,0.7)]"
                     style={{
                         background:
                             "linear-gradient(165deg, rgba(255,255,255,0.08) 0%, hsla(var(--primary), 0.06) 50%, rgba(0,0,0,0.4) 100%)",
@@ -196,7 +196,7 @@ export const VideoGallery = () => {
                                             : "Every moment shared with family is a blessing. Looking forward to capturing many more precious memories together! 🌟"}
                     </p>
 
-                    <div className="inline-flex items-center gap-3 px-8 py-3.5 rounded-full border border-white/20 bg-white/10 text-white/90 text-sm sm:text-base font-medium shadow-lg backdrop-blur-xl">
+                    <div className="inline-flex items-center gap-3 px-6 sm:px-8 py-3 sm:py-3.5 rounded-full border border-white/20 bg-white/10 text-white/90 text-sm sm:text-base font-medium shadow-lg backdrop-blur-sm">
                         <Video size={18} className="text-primary animate-pulse" />
                         <span>
                             {isFrench
