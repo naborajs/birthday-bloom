@@ -241,8 +241,8 @@ export const PhotoGallery = () => {
     }
 
     return (<>
-      <section ref={sectionRef} className="relative z-20 px-4 py-32 max-w-7xl mx-auto overflow-hidden" aria-label="Photo Memories Gallery">
-        <motion.h2 initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="font-display text-6xl md:text-8xl lg:text-[10rem] font-black text-center mb-24 bg-gradient-to-b from-white via-white/80 to-white/20 bg-clip-text text-transparent drop-shadow-2xl">
+      <section ref={sectionRef} className="relative z-20 px-4 py-16 sm:py-32 max-w-7xl mx-auto overflow-hidden" aria-label="Photo Memories Gallery">
+        <motion.h2 initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="font-display text-4xl sm:text-6xl md:text-8xl lg:text-[10rem] font-black text-center mb-12 sm:mb-24 bg-gradient-to-b from-white via-white/80 to-white/20 bg-clip-text text-transparent drop-shadow-2xl">
           {t('memories.title')}
         </motion.h2>
 
@@ -279,11 +279,11 @@ export const PhotoGallery = () => {
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none"/>
               
-              <div className="absolute bottom-0 inset-x-0 p-8 sm:p-16 text-center">
-                <p className="font-display text-3xl sm:text-5xl md:text-7xl font-black text-white italic tracking-tighter drop-shadow-2xl mb-4">
+              <div className="absolute bottom-0 inset-x-0 p-5 sm:p-16 text-center">
+                <p className="font-display text-xl sm:text-4xl md:text-6xl lg:text-7xl font-black text-white italic tracking-tighter drop-shadow-2xl mb-2 sm:mb-4">
                   {photos[activeIndex].caption}
                 </p>
-                <span className="text-white/40 text-xs sm:text-sm tracking-[0.3em] uppercase font-bold">
+                <span className="text-white/50 text-xs sm:text-sm tracking-[0.3em] uppercase font-bold">
                   {activeIndex + 1} / {photos.length}
                 </span>
               </div>
@@ -299,11 +299,11 @@ export const PhotoGallery = () => {
 
           
           {photos.length > 1 && (
-            <div className="absolute inset-0 flex items-center justify-between px-8 opacity-0 group-hover:opacity-100 transition-all duration-500">
-              <button aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); setActiveIndex((activeIndex - 1 + photos.length) % photos.length); }} className="w-20 h-20 rounded-full bg-black/40 backdrop-blur-xl border border-white/10 flex items-center justify-center text-white text-4xl hover:bg-primary transition-all shadow-2xl">
+            <div className="absolute inset-0 flex items-center justify-between px-3 sm:px-8 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300 pointer-events-none">
+              <button aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); setActiveIndex((activeIndex - 1 + photos.length) % photos.length); }} className="pointer-events-auto w-11 h-11 sm:w-20 sm:h-20 rounded-full bg-black/50 backdrop-blur-sm sm:backdrop-blur-md border border-white/15 flex items-center justify-center text-white text-2xl sm:text-4xl hover:bg-primary active:scale-90 transition-all shadow-2xl">
                 ‹
               </button>
-              <button aria-label="Next photo" onClick={(e) => { e.stopPropagation(); setActiveIndex((activeIndex + 1) % photos.length); }} className="w-20 h-20 rounded-full bg-black/40 backdrop-blur-xl border border-white/10 flex items-center justify-center text-white text-4xl hover:bg-primary transition-all shadow-2xl">
+              <button aria-label="Next photo" onClick={(e) => { e.stopPropagation(); setActiveIndex((activeIndex + 1) % photos.length); }} className="pointer-events-auto w-11 h-11 sm:w-20 sm:h-20 rounded-full bg-black/50 backdrop-blur-sm sm:backdrop-blur-md border border-white/15 flex items-center justify-center text-white text-2xl sm:text-4xl hover:bg-primary active:scale-90 transition-all shadow-2xl">
                 ›
               </button>
             </div>
@@ -312,8 +312,8 @@ export const PhotoGallery = () => {
 
         
         {photos.length > 1 && (
-          <div className="flex justify-center mt-20 gap-8">
-            {photos.map((photo, i) => (<motion.div key={i} role="button" tabIndex={0} aria-label={`View photo ${i + 1}: ${photo.caption}`} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveIndex(i); } }} onClick={() => setActiveIndex(i)} whileHover={!isMobile ? { scale: 1.15, y: -10, rotate: i % 2 === 0 ? 2 : -2 } : undefined} whileTap={{ scale: 0.9 }} className={`relative cursor-pointer rounded-3xl overflow-hidden w-28 h-28 md:w-40 md:h-40 border-4 transition-all duration-700 focus:outline-none focus:ring-2 focus:ring-primary ${i === activeIndex ? "border-primary scale-110 shadow-[0_20px_50px_rgba(var(--color-primary-rgb,255,107,107),0.4)]" : "border-transparent opacity-30 hover:opacity-100"}`}>
+          <div className="flex flex-wrap sm:flex-nowrap justify-center mt-8 sm:mt-20 gap-3 sm:gap-8 px-2">
+            {photos.map((photo, i) => (<motion.div key={i} role="button" tabIndex={0} aria-label={`View photo ${i + 1}: ${photo.caption}`} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveIndex(i); } }} onClick={() => setActiveIndex(i)} whileHover={!isMobile ? { scale: 1.15, y: -10, rotate: i % 2 === 0 ? 2 : -2 } : undefined} whileTap={{ scale: 0.9 }} className={`relative cursor-pointer rounded-2xl sm:rounded-3xl overflow-hidden w-16 h-16 sm:w-28 sm:h-28 md:w-40 md:h-40 border-2 sm:border-4 transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-primary ${i === activeIndex ? "border-primary scale-105 sm:scale-110 shadow-[0_12px_30px_rgba(var(--color-primary-rgb,255,107,107),0.4)]" : "border-transparent opacity-40 hover:opacity-100"}`}>
                 <img
                   src={fallbackUrls[photo.key] || photo.src}
                   alt={photo.caption || `Celebration photo memory thumbnail ${i + 1}`}
@@ -338,21 +338,21 @@ export const PhotoGallery = () => {
       </section>
 
       <AnimatePresence>
-        {lightbox !== null && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/98 backdrop-blur-md p-8" onClick={() => setLightbox(null)}>
+        {lightbox !== null && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/96 sm:backdrop-blur-md p-4 sm:p-8" onClick={() => setLightbox(null)}>
             <motion.div initial={{ scale: 0.7, opacity: 0, rotateX: 20 }} animate={{ scale: 1, opacity: 1, rotateX: 0 }} exit={{ scale: 1.2, opacity: 0 }} className="relative max-w-7xl w-full" onClick={(e) => e.stopPropagation()}>
               <img
                 src={fallbackUrls[photos[lightbox].key] || photos[lightbox].src}
                 alt={photos[lightbox].caption}
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="w-full max-h-[85vh] object-contain rounded-[2.5rem] shadow-[0_100px_200px_-50px_rgba(0,0,0,1)] border border-white/10"
+                className="w-full max-h-[82vh] sm:max-h-[85vh] object-contain rounded-3xl sm:rounded-[2.5rem] shadow-[0_100px_200px_-50px_rgba(0,0,0,1)] border border-white/10"
               />
-              <div className="text-center mt-12">
-                <p className="font-display text-4xl md:text-6xl text-white font-black italic tracking-tighter drop-shadow-2xl">
+              <div className="text-center mt-4 sm:mt-12">
+                <p className="font-display text-2xl sm:text-4xl md:text-6xl text-white font-black italic tracking-tighter drop-shadow-2xl">
                   {photos[lightbox].caption}
                 </p>
               </div>
-              <button aria-label="Close enlarged photo view" onClick={() => setLightbox(null)} className="absolute top-4 right-4 md:-top-12 md:-right-12 w-12 h-12 md:w-20 md:h-20 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/10 flex items-center justify-center text-white text-xl md:text-3xl transition-all shadow-2xl z-50">
+              <button aria-label="Close enlarged photo view" onClick={() => setLightbox(null)} className="absolute top-4 right-4 md:-top-12 md:-right-12 w-12 h-12 md:w-20 md:h-20 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/15 flex items-center justify-center text-white text-xl md:text-3xl transition-all shadow-2xl z-50">
                 ✕
               </button>
             </motion.div>
