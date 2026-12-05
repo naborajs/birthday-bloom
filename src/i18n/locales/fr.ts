@@ -2,6 +2,7 @@ import { TranslationSchema } from "../types";
 
 export const fr: TranslationSchema = {
     common: {
+        skip: "Passer ⏭",
         skipIntro: "Passer l'intro ⏭",
         tapToBegin: "Touchez pour commencer ✨",
         unlock: "Déverrouiller",
