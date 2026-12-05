@@ -129,6 +129,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
     const [floatingHearts, setFloatingHearts] = useState<FloatingHeart[]>([]);
     const [likedMessages, setLikedMessages] = useState<Record<string, boolean>>({ msg2: true });
     const [animatingHeartMsg, setAnimatingHeartMsg] = useState<string | null>(null);
+    const [avatarFailed, setAvatarFailed] = useState(false);
     const isHeartLiked = likedMessages.msg2 ?? true;
 
     const { playType, playWhoosh, playReveal, playPop, playBoom } = useSoundManager();
@@ -141,6 +142,12 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
     const primaryColor = favoriteColor || "#FF2A6D";
 
     const basicText = t("common.happyBirthday");
+    const shareHost = useMemo(() => {
+        if (typeof window !== "undefined" && window.location.hostname && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+            return window.location.host;
+        }
+        return "birthday-bloom.vercel.app";
+    }, []);
 
     const heartfeltText = useMemo(() => {
         if (isFrench) {
@@ -487,58 +494,31 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                 style={{
                     transformStyle: "preserve-3d",
                     transform: "perspective(1400px) rotateX(1.8deg) rotateY(-1.2deg)",
+                    boxShadow: "0 30px 90px rgba(0,0,0,0.92), 0 0 35px rgba(255,42,109,0.12), inset 0 1px 2px rgba(255,255,255,0.35)",
                 }}
-                className="relative w-[92vw] max-w-[362px] h-[83dvh] max-h-[720px] sm:max-w-[388px] sm:h-[87vh] sm:max-h-[790px] mb-8 sm:mb-2 p-[4px] sm:p-[5px] rounded-[44px] sm:rounded-[50px] bg-gradient-to-br from-[#2D242B] via-[#171115] to-[#251D23] shadow-[0_30px_90px_rgba(0,0,0,0.92),0_0_35px_rgba(255,42,109,0.12),inset_0_1px_2px_rgba(255,255,255,0.35)] flex flex-col will-change-transform animate-subtle-float"
+                className="relative w-[92vw] max-w-[362px] h-[83dvh] max-h-[720px] sm:max-w-[388px] sm:h-[87vh] sm:max-h-[790px] mb-8 sm:mb-2 p-[4px] sm:p-[5px] rounded-[44px] sm:rounded-[50px] bg-gradient-to-br from-[#2D242B] via-[#171115] to-[#251D23] flex flex-col will-change-transform animate-subtle-float"
             >
                 {/* 3D Parallax Floating Template Emoji Orbs Around Smartphone Bezel */}
-                <button
-                    type="button"
-                    aria-label="Floating celebration badge 1"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        triggerHeartBurst(e.clientX, e.clientY);
-                    }}
-                    style={{ transform: "translateZ(28px)" }}
-                    className="pointer-events-auto hidden sm:flex absolute -left-8 top-14 w-11 h-11 rounded-2xl bg-[#1c0d20]/85 border border-white/20 backdrop-blur-xl items-center justify-center text-xl shadow-[0_12px_30px_rgba(0,0,0,0.6),0_0_15px_rgba(255,42,109,0.25)] hover:scale-115 hover:border-rose-400/60 active:scale-90 transition-all duration-200 cursor-pointer"
-                >
-                    {floatingBadges[0]}
-                </button>
-                <button
-                    type="button"
-                    aria-label="Floating celebration badge 2"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        triggerHeartBurst(e.clientX, e.clientY);
-                    }}
-                    style={{ transform: "translateZ(34px)" }}
-                    className="pointer-events-auto hidden sm:flex absolute -right-8 top-28 w-11 h-11 rounded-2xl bg-[#1c0d20]/85 border border-white/20 backdrop-blur-xl items-center justify-center text-xl shadow-[0_12px_30px_rgba(0,0,0,0.6),0_0_15px_rgba(255,42,109,0.25)] hover:scale-115 hover:border-rose-400/60 active:scale-90 transition-all duration-200 cursor-pointer"
-                >
-                    {floatingBadges[1]}
-                </button>
-                <button
-                    type="button"
-                    aria-label="Floating celebration badge 3"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        triggerHeartBurst(e.clientX, e.clientY);
-                    }}
-                    style={{ transform: "translateZ(24px)" }}
-                    className="pointer-events-auto hidden sm:flex absolute -left-7 bottom-28 w-10 h-10 rounded-2xl bg-[#1c0d20]/85 border border-white/20 backdrop-blur-xl items-center justify-center text-lg shadow-[0_12px_30px_rgba(0,0,0,0.6),0_0_15px_rgba(255,42,109,0.25)] hover:scale-115 hover:border-rose-400/60 active:scale-90 transition-all duration-200 cursor-pointer"
-                >
-                    {floatingBadges[2]}
-                </button>
-                <button
-                    type="button"
-                    aria-label="Floating celebration badge 4"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        triggerHeartBurst(e.clientX, e.clientY);
-                    }}
-                    style={{ transform: "translateZ(30px)" }}
-                    className="pointer-events-auto hidden sm:flex absolute -right-7 bottom-16 w-10 h-10 rounded-2xl bg-[#1c0d20]/85 border border-white/20 backdrop-blur-xl items-center justify-center text-lg shadow-[0_12px_30px_rgba(0,0,0,0.6),0_0_15px_rgba(255,42,109,0.25)] hover:scale-115 hover:border-rose-400/60 active:scale-90 transition-all duration-200 cursor-pointer"
-                >
-                    {floatingBadges[3]}
-                </button>
+                {[
+                    { idx: 0, pos: "-left-8 top-14 w-11 h-11 text-xl", z: "28px" },
+                    { idx: 1, pos: "-right-8 top-28 w-11 h-11 text-xl", z: "34px" },
+                    { idx: 2, pos: "-left-7 bottom-28 w-10 h-10 text-lg", z: "24px" },
+                    { idx: 3, pos: "-right-7 bottom-16 w-10 h-10 text-lg", z: "30px" },
+                ].map((orb) => (
+                    <button
+                        key={orb.idx}
+                        type="button"
+                        aria-label={`Floating celebration badge ${orb.idx + 1}`}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            triggerHeartBurst(e.clientX, e.clientY);
+                        }}
+                        style={{ transform: `translateZ(${orb.z})` }}
+                        className={`pointer-events-auto hidden sm:flex absolute ${orb.pos} rounded-2xl bg-[#1c0d20]/85 border border-white/20 backdrop-blur-sm items-center justify-center shadow-[0_12px_30px_rgba(0,0,0,0.6)] hover:scale-110 hover:border-rose-400/60 active:scale-90 transition-all duration-200 cursor-pointer`}
+                    >
+                        {floatingBadges[orb.idx]}
+                    </button>
+                ))}
 
                 {/* 3D Hardware Left Buttons (Action + Volume Up/Down) */}
                 <div className="pointer-events-none absolute -left-[3px] top-[96px] w-[3px] h-6 rounded-l-md bg-gradient-to-b from-[#8e7281] to-[#3d2e36] shadow-sm" />
@@ -629,13 +609,25 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
 
                             {/* Authentic Instagram 5-Stop Story Gradient Avatar Ring */}
                             <div className="relative">
-                                <div className="p-[2.5px] rounded-full bg-gradient-to-tr from-[#f09433] via-[#e6683c] via-[#dc2743] via-[#cc2366] to-[#bc1888] shadow-[0_0_12px_rgba(225,48,108,0.5)]">
+                                <div
+                                    className="p-[2.5px] rounded-full shadow-[0_0_12px_rgba(225,48,108,0.5)]"
+                                    style={{ background: "linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)" }}
+                                >
                                     <div className="w-9 h-9 rounded-full bg-[#121212] overflow-hidden flex items-center justify-center text-lg border border-white/10">
-                                        {celebrantPhoto ? (
+                                        {celebrantPhoto && !avatarFailed ? (
                                             <img
                                                 src={celebrantPhoto}
                                                 alt={contactName}
                                                 referrerPolicy="no-referrer"
+                                                onError={(e) => {
+                                                    const currentSrc = e.currentTarget.src;
+                                                    const gDriveMatch = currentSrc.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+                                                    if (gDriveMatch && !currentSrc.includes("drive.google.com/thumbnail")) {
+                                                        e.currentTarget.src = `https://drive.google.com/thumbnail?id=${gDriveMatch[1]}&sz=w400`;
+                                                        return;
+                                                    }
+                                                    setAvatarFailed(true);
+                                                }}
                                                 className="w-full h-full object-cover"
                                             />
                                         ) : (
@@ -831,7 +823,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                                         {name ? `${name}'s Birthday Celebration` : "Birthday Celebration"}
                                                     </span>
                                                     <span className="text-[9px] text-amber-200/90 truncate flex items-center gap-1 font-medium">
-                                                        birthday-bloom.vercel.app ↗
+                                                        {shareHost} ↗
                                                     </span>
                                                 </div>
                                             </div>
@@ -1199,7 +1191,10 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                 <div className="absolute -inset-3 rounded-[32px] bg-gradient-to-r from-rose-500/35 via-pink-500/25 to-amber-500/35 blur-xl -z-10 animate-pulse pointer-events-none" />
 
                                 {/* Glassmorphic Card Container */}
-                                <div className="relative w-full overflow-hidden p-5 sm:p-6 rounded-[26px] bg-gradient-to-b from-[#210927]/96 via-[#140618]/98 to-[#0B020E]/98 border border-rose-400/40 backdrop-blur-3xl text-center shadow-[0_25px_70px_rgba(0,0,0,0.95),0_0_35px_rgba(244,63,94,0.35),inset_0_1px_2px_rgba(255,255,255,0.35)]">
+                                <div
+                                    className="relative w-full overflow-hidden p-5 sm:p-6 rounded-[26px] bg-gradient-to-b from-[#210927]/96 via-[#140618]/98 to-[#0B020E]/98 border border-rose-400/40 backdrop-blur-sm text-center"
+                                    style={{ boxShadow: "0 25px 70px rgba(0,0,0,0.95), 0 0 35px rgba(244,63,94,0.35), inset 0 1px 2px rgba(255,255,255,0.35)" }}
+                                >
                                     {/* Shimmer line on top rim */}
                                     <div className="absolute top-0 inset-x-8 h-[1px] bg-gradient-to-r from-transparent via-rose-300 to-transparent pointer-events-none" />
 
