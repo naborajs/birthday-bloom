@@ -2,7 +2,7 @@ name: Repository Health
 
 on:
   schedule:
-    - cron: '0 0 * * *' # Run once a day at midnight UTC
+    - cron: '0 0 * * 1' # Run once a week on Monday at midnight UTC
   pull_request:
     types: [closed]
 
@@ -160,7 +160,7 @@ jobs:
                   
                   const assignee = issue.assignee.login;
                   // Look for recent activity by the assignee
-                  const assigneeComments = comments.data.filter(c => c.user.login === assignee);
+                  const assigneeComments = comments.data.filter(c => c.user?.login === assignee);
                   
                   let lastActivityDate = new Date(issue.updated_at);
                   if (assigneeComments.length > 0) {
@@ -173,7 +173,7 @@ jobs:
                   const hoursSinceActivity = (nowMs - lastActivityDate.getTime()) / (1000 * 60 * 60);
                   
                   // Check if bot already warned them
-                  const botWarnings = comments.data.filter(c => c.user.type === 'Bot' && c.body.includes('48-hour-warning'));
+                  const botWarnings = comments.data.filter(c => c.user?.type === 'Bot' && c.body?.includes('48-hour-warning'));
                   const hasBeenWarned = botWarnings.length > 0;
                   
                   if (hoursSinceActivity >= 72 && hasBeenWarned) {
