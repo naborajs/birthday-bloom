@@ -196,3 +196,19 @@ pm test to confirm quality gates pass.
 
 ### v3.5 Canonical Normalization Rules
 All environment variables are parsed through centralized normalizers (`normalizeRelationship`, `normalizeGender`, `normalizeLanguage`) ensuring uniform behavior between URL overrides and build-time env configs.
+
+---
+
+## Anonymous Usage Stats (`yes` / `no`)
+
+To display aggregate **Sites Created** and **Total Visitors** badges across community deployments, production builds send a tiny, privacy-safe ping to `https://api.naborajs.me/functions/v1/birthday-bloom-ping`.
+
+- **What IS sent:** A one-way **64-character SHA-256 hash** (from `VERCEL_PROJECT_ID` / `SITE_ID` / `CF_PAGES_URL` at build time when available, or `window.location.origin` otherwise so custom domains still count as 1 unique site), the app version (`3.6.0`), platform (`vercel` / `netlify` / `cloudflare` / `web`), and two boolean flags.
+- **What is NEVER stored:** No domain names, no raw URLs, no recipient names, no query params (`?password=`), no cookies, and no IP addresses. Localhost, dev builds, and browser `Do Not Track` are always skipped automatically.
+- **Controls (simple `yes` / `no` in `.env` or your hosting dashboard):**
+
+```env
+# Set either option to "no" to stop sending that API request completely
+VITE_REPORT_SITE=yes
+VITE_REPORT_VISITORS=yes
+```
