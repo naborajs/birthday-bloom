@@ -8,9 +8,16 @@
 
  <p align="center">
   <a href="https://github.com/naborajs/birthday-bloom/stargazers"><img src="https://img.shields.io/github/stars/naborajs/birthday-bloom?style=for-the-badge&color=ff69b4&logo=github" alt="Stars"></a>
+  <a href="https://github.com/naborajs/birthday-bloom/forks"><img src="https://img.shields.io/github/forks/naborajs/birthday-bloom?style=for-the-badge&color=e91e63&logo=github" alt="Forks"></a>
   <a href="https://github.com/naborajs/birthday-bloom/blob/main/LICENSE"><img src="https://img.shields.io/github/license/naborajs/birthday-bloom?style=for-the-badge&color=4169e1" alt="License"></a>
   <a href="https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22"><img src="https://img.shields.io/badge/Good%20First%20Issue-Welcome-7928ca?style=for-the-badge&logo=github" alt="Good First Issue"></a>
   <a href="https://vercel.com"><img src="https://img.shields.io/badge/Deploy-Vercel-black?style=for-the-badge&logo=vercel" alt="Deploy"></a>
+</p>
+
+<p align="center">
+  <a href="#-anonymous-usage-stats-optional-yes--no"><img src="https://img.shields.io/endpoint?url=https://api.naborajs.me/functions/v1/birthday-bloom-stats%3Fmetric%3Dsites&style=for-the-badge" alt="Sites Created"></a>
+  <a href="#-anonymous-usage-stats-optional-yes--no"><img src="https://img.shields.io/endpoint?url=https://api.naborajs.me/functions/v1/birthday-bloom-stats%3Fmetric%3Dvisits&style=for-the-badge" alt="Total Visitors"></a>
+  <a href="https://www.codetriage.com/naborajs/birthday-bloom"><img src="https://www.codetriage.com/naborajs/birthday-bloom/badges/users.svg" alt="Open Source Helpers on CodeTriage"></a>
 </p>
 
 <p align="center">
@@ -35,6 +42,36 @@
 <p align="center">
   <b>📺 Click the thumbnail above to watch the official Birthday Bloom project overview.</b>
 </p>
+
+## 💝 Real Reaction From a Live Celebration
+
+<p align="center">
+  <a href="https://github.com/naborajs/birthday-bloom/raw/main/docs/media/real-reaction.mp4">
+    <img src="./docs/media/real-reaction-preview.webp"
+         alt="Real birthday reaction opening Birthday Bloom on mobile"
+         width="280">
+  </a>
+</p>
+
+<p align="center">
+  <sub>Shared with full consent from a real user who surprised her girlfriend with Birthday Bloom. <a href="https://github.com/naborajs/birthday-bloom/raw/main/docs/media/real-reaction.mp4">Watch full 89s video with sound →</a></sub>
+</p>
+
+---
+
+## 📊 Anonymous Usage Stats (Optional: `yes` / `no`)
+
+To show how many **unique birthday websites** and **total visitors** Birthday Bloom powers across community deployments, production builds send a tiny, privacy-safe aggregate ping (`https://api.naborajs.me/functions/v1/birthday-bloom-ping`):
+
+- **What IS sent:** A one-way **64-character SHA-256 hash** (using `VERCEL_PROJECT_ID` / `SITE_ID` when available, or `window.location.origin` otherwise so custom domains still count as 1 unique site), the app version (`3.6.0`), platform (`vercel` / `netlify` / `cloudflare` / `web`), and two booleans.
+- **What is NEVER stored:** No domain names, no raw URLs, no recipient names, no query params (`?password=`), no cookies, and no IP addresses. Localhost, dev builds, and browser `Do Not Track` are always skipped automatically.
+- **How to turn it off (simple `yes` / `no` in `.env` or your hosting dashboard):**
+
+```env
+# Set either option to "no" to stop sending that API request completely
+VITE_REPORT_SITE=yes
+VITE_REPORT_VISITORS=yes
+```
 
 ---
 
