@@ -15,8 +15,8 @@
 </p>
 
 <p align="center">
-  <a href="#anonymous-usage-stats"><img src="https://img.shields.io/endpoint?url=https://api.naborajs.me/functions/v1/birthday-bloom-stats%3Fmetric%3Dsites&style=for-the-badge" alt="Sites Created"></a>
-  <a href="#anonymous-usage-stats"><img src="https://img.shields.io/endpoint?url=https://api.naborajs.me/functions/v1/birthday-bloom-stats%3Fmetric%3Dvisits&style=for-the-badge" alt="Total Visitors"></a>
+  <a href="./ENV_GUIDE.md#anonymous-usage-stats-yes--no"><img src="https://img.shields.io/endpoint?url=https://api.naborajs.me/functions/v1/birthday-bloom-stats%3Fmetric%3Dsites&style=for-the-badge" alt="Sites Created"></a>
+  <a href="./ENV_GUIDE.md#anonymous-usage-stats-yes--no"><img src="https://img.shields.io/endpoint?url=https://api.naborajs.me/functions/v1/birthday-bloom-stats%3Fmetric%3Dvisits&style=for-the-badge" alt="Total Visitors"></a>
   <a href="https://www.codetriage.com/naborajs/birthday-bloom"><img src="https://www.codetriage.com/naborajs/birthday-bloom/badges/users.svg" alt="Open Source Helpers on CodeTriage"></a>
 </p>
 
@@ -138,6 +138,9 @@ This project provides a deeply emotional, personalized birthday celebration land
 - **Interactive Canvas Fireworks & Ambient Effects**: 60fps HTML5 Canvas 2D fireworks (`PremiumFireworks`), sparkle rain (`SparkleRain`), organic fireflies (`FireflyEffect`), and interactive emoji cursor trails (`EmojiCursorTrail`).
 - **Procedural HeartTree Finale**: An emotional climax drawing an SVG blooming tree with dynamic stage growth and personalized quotes.
 - **53 Environment Variables & Aliases**: 100% customizable without touching source code or JSX via `.env.local` or hosting dashboards.
+
+<details>
+<summary><b>🚀 Click to expand: Explainer &amp; Deployment Guide</b></summary>
 
 ## 🎬 Detailed Project Explainer
 
@@ -274,7 +277,13 @@ If you prefer a visual guide, click the thumbnail below to watch the complete st
 >      `https://birthday-bloom-yourname.vercel.app`
 >   3. Send this link to the birthday person!
 
+
+</details>
+
 ---
+
+<details>
+<summary><b>📸 Click to expand: Table of Contents &amp; Visual Showcase</b></summary>
 
 ## 📖 Table of Contents
 
@@ -396,7 +405,13 @@ Birthday Bloom provides culturally authentic celebrations in four languages, adj
 | <img src="docs/screenshots/25-mobile-fake-chat.png" alt="Mobile Fake Chat Scene" width="260"> | <img src="docs/screenshots/21-mobile-hero.png" alt="Mobile Hero Viewport" width="260"> | <img src="docs/screenshots/22-mobile-cake-cutting.png" alt="Mobile 3D Cake Cutting" width="260"> |
 | *Zero-lag 3D phone & compact Skip button on 390px viewports.* | *Touch-first responsive layout with dynamic confetti.* | *Smooth WebGL rendering optimized for mobile GPUs.* |
 
+
+</details>
+
 ---
+
+<details>
+<summary><b>🏗️ Click to expand: Architecture, Lifecycle &amp; Code Deep-Dive</b></summary>
 
 ## 🏗️ System Architecture
 
@@ -593,7 +608,13 @@ The primary dashboard that users explore after the intro completes.
 - **Message Card Styling**: A meticulously crafted `div` utilizing `backdrop-blur-lg` (glassmorphism) and a complex dual-layer box-shadow (`boxShadow: "0 0 60px hsl(330, 85%, 60%, 0.15)"`) to create a glowing neon effect against a dark background.
 - **Responsive Typographic Guard**: Heavy emphasis on `break-words` and `overflow-hidden`. As the TypeWriter injects strings into the DOM, it forces browser reflows; strict bounds ensure the layout does not jitter or expand horizontally on mobile screens. We lock `min-height` globally for paragraphs holding TypeWriter instances.
 
+
+</details>
+
 ---
+
+<details>
+<summary><b>⚙️ Click to expand: Customization, Env Variables &amp; Advanced Setup</b></summary>
 
 ## 🎨 Personalization & Customization
 
@@ -713,6 +734,13 @@ For developers wanting to run this locally, clone, and fork:
   </figure>
 </div>
 
+</details>
+
+---
+
+<details>
+<summary><b>🛠️ Click to expand: FAQ, File Map &amp; Localization Guide</b></summary>
+
 ## 🛠️ Troubleshooting & Massive FAQ
 
 ### 🚨 Critical Issues
@@ -818,7 +846,13 @@ If you encounter any specific issues with sound, animations, or deployment, plea
 - [❓ Frequently Asked Questions (FAQ)](https://naborajs.me/projects/birthday-bloom/docs/faq) ([Local](./obsidian-docs/faq.md))
 
 
+
+</details>
+
 ---
+
+<details>
+<summary><b>🐳 Click to expand: DevOps, SVG Deep-Dive, Comparison &amp; Docker</b></summary>
 
 ## 🚀 Deployment & DevOps: The Ultimate Guide
 
@@ -947,7 +981,13 @@ spec:
   </figure>
 </div>
 
+
+</details>
+
 ---
+
+<details>
+<summary><b>🤝 Click to expand: Full Contributing Guide, License &amp; Ecosystem</b></summary>
 
 ## 🌟 Contributing & Community
 
@@ -1117,6 +1157,9 @@ See [CHANGELOG.md](./CHANGELOG.md) for the full version history.
 
 This project follows [Semantic Versioning](https://semver.org/). Major releases are tracked in releases and summarized in the changelog.
 
+
+</details>
+
 ---
 
 ## 🏁 Final Conclusion
@@ -1164,26 +1207,6 @@ Developed by Naboraj Sarkar. Contributions and improvements are welcome.
 
 ---
 
-## Anonymous Usage Stats
-
-<details>
-<summary>Click to expand</summary>
-
-To show how many **unique birthday websites** and **total visitors** Birthday Bloom powers across community deployments, production builds send a tiny, privacy-safe aggregate ping (`https://api.naborajs.me/functions/v1/birthday-bloom-ping`):
-
-- **What IS sent:** A one-way **64-character SHA-256 hash** (using `VERCEL_PROJECT_ID` / `SITE_ID` when available, or `window.location.origin` otherwise so custom domains still count as 1 unique site), the app version (`3.6.0`), platform (`vercel` / `netlify` / `cloudflare` / `web`), and two booleans.
-- **What is NEVER stored:** No domain names, no raw URLs, no recipient names, no query params (`?password=`), no cookies, and no IP addresses. Localhost, dev builds, and browser `Do Not Track` are always skipped automatically.
-- **How to turn it off (simple `yes` / `no` in `.env` or your hosting dashboard):**
-
-```env
-# Set either option to "no" to stop sending that API request completely
-VITE_REPORT_SITE=yes
-VITE_REPORT_VISITORS=yes
-```
-
-</details>
-
----
 
 ## 👥 Contributors
 
