@@ -298,7 +298,7 @@ export const BirthdayQuiz = () => {
                 setShowResult(false);
                 setSelected(null);
                 fireStars();
-            }} className="px-10 py-4 bg-primary text-white rounded-full font-black tracking-widest uppercase text-sm shadow-2xl shadow-primary/30">
+            }} className="px-10 py-4 bg-primary text-primary-foreground rounded-full font-black tracking-widest uppercase text-sm shadow-2xl shadow-primary/30">
               {isFrench ? "Rejouer 🔄" : isBengali ? "আবার খেলুন 🔄" : isHindi ? "फिर से खेलें 🔄" : "Play Again 🔄"}
             </motion.button>
           </motion.div>)}

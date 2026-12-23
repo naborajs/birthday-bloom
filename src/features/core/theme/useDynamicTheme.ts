@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useBirthdayStore } from '../store/useBirthdayStore';
-import { hexToRGB, hexToHSL } from '@/utils/colorUtils';
+import { hexToRGB, hexToHSL, getContrastForeground } from '@/utils/colorUtils';
 
 export const useDynamicTheme = () => {
     const { favoriteColor, relationship, gender } = useBirthdayStore((state) => state.config);
@@ -8,6 +8,8 @@ export const useDynamicTheme = () => {
         const root = document.documentElement;
         const { h, s, l } = hexToHSL(favoriteColor);
         const { r, g, b } = hexToRGB(favoriteColor);
+        const primaryForeground = getContrastForeground(favoriteColor);
+        const primaryForegroundHsl = primaryForeground === '#000000' ? '0 0% 0%' : '0 0% 100%';
 
         let bgGradient: string;
         let glowEffect: string;
@@ -60,6 +62,6 @@ export const useDynamicTheme = () => {
             genderVars = `--glow-intensity: 1; --glass-blur: 20px;`;
         }
 
-        root.style.cssText = `--color-primary: hsl(${h}, ${s}%, ${l}%); --color-primary-rgb: ${r}, ${g}, ${b}; --color-primary-low: hsl(${h}, ${s}%, ${l * 0.5}%); --color-primary-glow: hsla(${h}, ${s}%, ${l}%, 0.4); --bg-gradient: ${bgGradient}; --glow-effect: ${glowEffect}; --glass-opacity: ${glassOpacity}; --font-display: ${fontDisplay}; --font-body: ${fontBody}; --font-quote: ${fontQuote}; --animation-pacing: ${animationPacing}; --particle-speed: ${particleSpeed}; --card-radius: ${cardRadius}; ${genderVars}`;
+        root.style.cssText = `--primary: ${h} ${s}% ${l}%; --primary-foreground: ${primaryForegroundHsl}; --color-primary: hsl(${h}, ${s}%, ${l}%); --color-primary-foreground: ${primaryForeground}; --color-primary-rgb: ${r}, ${g}, ${b}; --color-primary-low: hsl(${h}, ${s}%, ${l * 0.5}%); --color-primary-glow: hsla(${h}, ${s}%, ${l}%, 0.4); --bg-gradient: ${bgGradient}; --glow-effect: ${glowEffect}; --glass-opacity: ${glassOpacity}; --font-display: ${fontDisplay}; --font-body: ${fontBody}; --font-quote: ${fontQuote}; --animation-pacing: ${animationPacing}; --particle-speed: ${particleSpeed}; --card-radius: ${cardRadius}; ${genderVars}`;
     }, [favoriteColor, relationship, gender]);
 };

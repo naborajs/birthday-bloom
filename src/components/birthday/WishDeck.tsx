@@ -206,7 +206,7 @@ const WishCard = ({
                                 <span key={i} className="text-xs text-[#d4a574] opacity-60">✦</span>
                             ))}
                         </div>
-                        <span className="text-xs text-[#b8956a] tracking-widest uppercase font-medium opacity-50">
+                        <span className="text-xs text-[#5C3215] tracking-widest uppercase font-medium">
                             {wish.tone}
                         </span>
                     </div>
@@ -365,7 +365,7 @@ export const WishDeck = () => {
             {/* Card progress */}
             {phase === "browsing" && (
                 <div className="text-center mb-6">
-                    <span className="text-white/40 text-sm tracking-wider">
+                    <span className="text-white/70 text-sm tracking-wider">
                         {currentIndex + 1} / {deck.length}
                     </span>
                 </div>
@@ -472,7 +472,7 @@ export const WishDeck = () => {
                         <button
                             type="button"
                             onClick={() => setPhase("browsing")}
-                            className="px-6 py-3 text-white/40 hover:text-white/70 text-sm transition-colors"
+                            className="px-6 py-3 text-white/70 hover:text-white text-sm transition-colors"
                         >
                             ← Back to deck
                         </button>
@@ -512,7 +512,7 @@ export const WishDeck = () => {
                                 className="w-full h-[240px] sm:h-[280px] bg-transparent resize-none outline-none font-handwritten text-xl sm:text-2xl text-[#2B1B0E] leading-relaxed placeholder:text-[#b8956a]/40"
                                 maxLength={300}
                             />
-                            <div className="text-right text-xs text-[#b8956a]/60">
+                            <div className="text-right text-xs text-[#5C3215]">
                                 {customText.length}/300
                             </div>
                         </div>
@@ -536,7 +536,7 @@ export const WishDeck = () => {
                                     setPhase("confirming");
                                 }
                             }}
-                            className="px-6 py-3 text-white/40 hover:text-white/70 text-sm transition-colors"
+                            className="px-6 py-3 text-white/70 hover:text-white text-sm transition-colors"
                         >
                             ← Back
                         </button>

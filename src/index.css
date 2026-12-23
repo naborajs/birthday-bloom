@@ -13,7 +13,7 @@
     --popover: 335 30% 16%;
     --popover-foreground: 45 100% 96%;
     --primary: 335 85% 60%;
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 0 0% 0%;
     --secondary: 270 60% 55%;
     --secondary-foreground: 0 0% 100%;
     --muted: 335 25% 22%;
@@ -57,7 +57,7 @@
     content: "";
     position: fixed;
     inset: 0;
-    z-index: 9999;
+    z-index: 11;
     pointer-events: none;
     background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 0);
     background-size: 24px 24px;
@@ -67,7 +67,7 @@
   .vignette {
     position: fixed;
     inset: 0;
-    z-index: 9998;
+    z-index: 10;
     pointer-events: none;
     background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.4) 100%);
   }
@@ -607,4 +607,26 @@
   background: linear-gradient(135deg, #fff8db 0%, #ffd700 50%, #f59e0b 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  * {
+    border-width: 2px !important;
+  }
+
+  button {
+    text-decoration: underline;
+  }
 }

@@ -60,6 +60,22 @@ describe("Milestone 2 Empirical Challenge Tests", () => {
 
       // Verify no invalid 4-argument hsl()
       expect(primaryGlow).not.toMatch(/^hsl\([^)]+,[^)]+,[^)]+,[^)]+\)$/);
+      expect(root.style.getPropertyValue("--primary")).toMatch(/^\d+\s+[\d.]+%\s+[\d.]+%$/);
+      expect(root.style.getPropertyValue("--primary-foreground")).toBe("0 0% 0%");
+    });
+
+    it("updates --primary-foreground to white for dark favorite colors", () => {
+      useBirthdayStore.setState({
+        config: {
+          ...useBirthdayStore.getState().config,
+          favoriteColor: "#1a0515",
+        },
+      });
+      render(<ThemeTester />);
+      const root = document.documentElement;
+
+      expect(root.style.getPropertyValue("--primary-foreground")).toBe("0 0% 100%");
+      expect(root.style.getPropertyValue("--color-primary-foreground")).toBe("#FFFFFF");
     });
 
     it("handles short 3-digit hex codes accurately", () => {
