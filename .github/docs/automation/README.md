@@ -1,44 +1,39 @@
 # Birthday Bloom Automation Ecosystem
 
-This repository uses a comprehensive, highly configurable automation ecosystem to improve the contributor experience, maintain repository health, and enforce quality without unnecessary bot spam.
+This repository uses a lightweight, low-noise GitHub Actions setup configured via `.github/automation.config.json`.
 
 ## 1. Central Configuration (`.github/automation.config.json`)
-All workflows rely on this central JSON file. This eliminates hardcoded values and makes customization simple.
 
-- **Exemptions**: Specifies bots and roles (e.g. `admin`, `maintain`) that bypass limits and strict checks.
-- **Limits**: Configures the maximum number of open issues/PRs a user can hold.
-- **Protections**: Defines restricted labels and forbidden paths (`.env`, `node_modules`).
-- **Timings**: Sets the thresholds for stale issues/PRs and reviewer reminders.
-- **Metrics**: Configuration for milestone celebrations (e.g. merging 5th PR).
+- **Exemptions**: Bots and maintainer roles that bypass PR count/file checks and milestone celebrations.
+- **Issues**: Stale threshold (`staleDays`) and `exemptLabels` that are never marked stale (`good first issue`, `help wanted`, `first-time-contributor`, `status: in-progress`, `status: blocked`, `security`).
+- **Assignments**: `warnAfterHours` (48h) and `unassignAfterHours` (72h) for idle assigned issues.
+- **PRs**: Open PR limit, reminder timing, forbidden paths (`.env` excluding `.env.example`), lockfile pairing, type/area mappings, and complexity thresholds.
+- **Labels**: Canonical label definitions and obsolete labels to delete.
 
-## 2. Workflows
+## 2. Live Workflows
 
-### `triage-issues.yml`
-- **Purpose**: Auto-assigns issue openers, posts a smart onboarding message with time expectations based on difficulty, and checks the 3-issue limit.
-- **Triggers**: `issues` (`opened`)
-- **Permissions**: `issues: write`
-- **Behavior**: If a user is over the issue limit, the bot applies a warning label and leaves a friendly message. It does NOT auto-close the issue, giving the maintainer time to review.
+### `ci.yml`
+- **Triggers**: `push` and `pull_request` on `main`.
+- **Checks**: `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `npm run test`.
+- **Permissions**: `contents: read`.
 
-### `triage-prs.yml`
-- **Purpose**: The main PR handler. Labels PRs based on size, type, and area. Performs strict file bounds checking and limit checking. Generates a clean PR Dashboard.
-- **Triggers**: `pull_request_target` (`opened`, `synchronize`, `reopened`)
-- **Permissions**: `pull-requests: write`, `checks: write`
-- **Security**: Runs on `pull_request_target` so it operates within the `main` branch context. It never checks out the PR author's untrusted code.
-- **Behavior**: Instead of spamming the PR conversation with warnings, strict checks (like forbidden files or spam limits) are outputted as **GitHub Check Runs**. The only comment generated is a single, updating Dashboard comment containing metadata (complexity, area, review turnaround).
+### `labeler.yml` + `.github/scripts/pr-triage.js`
+- **Triggers**: `workflow_run` on `CI` (`requested`, `completed`) and `workflow_dispatch` (with `pr_number`).
+- **Why `workflow_run`?**: Safely handles PRs from external forks with zero `pull_request_target` policy failures and never checks out untrusted fork code.
+- **Behavior**: Applies size/type/area/contributor/status labels (without removing manual maintainer labels), publishes `Spam Guard` / `File Guard` check runs, checks PR template compliance & UI screenshot presence, and maintains one compact updating PR comment.
+
+### `issue-assignment.yml`
+- **Triggers**: `issue_comment` (`created`).
+- **Behavior**: Handles `/assign` (plus natural requests like "can I take this") and `/unassign` on open issues. Ignores bots, closed issues, PRs, quotes, and fenced code blocks. Adds/removes `status: in-progress` and posts short, direct responses.
 
 ### `repo-health.yml`
-- **Purpose**: Ensures the repository stays active and clean.
-- **Triggers**: `schedule` (daily) and `pull_request` (`closed`)
-- **Permissions**: `issues: write`, `pull-requests: write`
-- **Behavior**: Sweeps for stale issues and draft PRs, sends reminders to reviewers for inactive PRs, and posts celebration comments when contributors hit merge milestones.
+- **Triggers**: Daily schedule (`0 2 * * *` UTC), `pull_request` (`closed`), and `workflow_dispatch`.
+- **Behavior**:
+  - Celebrates first-time and milestone PR merges (skips bots; idempotent).
+  - Marks genuinely inactive unassigned, non-exempt issues as `status:stale`.
+  - Sends gentle reminders on non-draft, non-bot PRs with paginated comment checks.
+  - Tracks per-assignee inactivity accurately (ignores bot comments/updates and skips assignees with an open linked PR), warns at 48h, and unassigns at 72h.
 
 ### `sync-labels.yml`
-- **Purpose**: Ensures repository labels match the central config.
-- **Triggers**: `push` (to config file) and `workflow_dispatch`
-- **Permissions**: `issues: write`
-
-## 3. How to Disable/Customize
-To disable specific behaviors (like milestone celebrations), simply toggle the boolean in `.github/automation.config.json`. To modify limits, update the integer values. No code changes are required.
-
-## 4. Maintenance Notes
-If the repository grows to thousands of open issues, the `repo-health.yml` stale sweep may encounter GitHub API rate limits. In that event, the script should be modified to use the GitHub GraphQL API or Search API (`is:open updated:<DATE`) to only fetch issues that are already mathematically stale.
+- **Triggers**: `push` to `.github/automation.config.json` or `.github/workflows/sync-labels.yml`, and `workflow_dispatch`.
+- **Behavior**: Keeps repository labels aligned with `.github/automation.config.json`.
