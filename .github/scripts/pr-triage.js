@@ -416,10 +416,8 @@ async function runPRMode() {
     return;
   }
 
-  const typeDisplay = detectedType ? `\`${detectedType}\`` : '_None detected_';
+  const typeDisplay = detectedType ? `\`${detectedType}\`` : '_None_';
   const levelDisplay = `\`${detectedLevel}\``;
-  const areaDisplay =
-    detectedAreas.length > 0 ? detectedAreas.map((a) => `\`${a}\``).join(', ') : '_None detected_';
   const reviewTimeBinDisplay = getTurnaroundEstimate(detectedLevel);
 
   let ciDisplay = 'Running...';
@@ -427,34 +425,41 @@ async function runPRMode() {
   else if (ciConclusion === 'failure' || ciConclusion === 'timed_out') ciDisplay = 'Failing (see Checks tab)';
   else if (ciConclusion === 'cancelled') ciDisplay = 'Cancelled';
 
+  const bodyText = pr.body || '';
+  const hasTemplateSections =
+    /PR Information|Type of Change/i.test(bodyText) &&
+    /Contributor Checklist/i.test(bodyText);
+  const hasLinkedIssue = /(closes|fixes|resolves)\s+#\d+/i.test(bodyText);
+  const touchesUI = detectedAreas.includes('area:frontend') || detectedAreas.includes('area: 3d-webgl');
+  const hasVisualEvidence = /!\[.*\]\(.*\)|<img\s|<video\s|user-attachments\/assets/i.test(bodyText);
+
+  let templateNote = '';
+  const missingItems = [];
+  if (!hasTemplateSections) missingItems.push('the [PR template](https://github.com/' + owner + '/' + repo + '/blob/main/.github/pull_request_template.md)');
+  if (!hasLinkedIssue) missingItems.push('a linked issue (`Closes #<number>`)');
+  if (touchesUI && !hasVisualEvidence) missingItems.push('before/after screenshots for the UI change');
+  if (missingItems.length > 0) {
+    templateNote = `\n> Quick note: please update your PR description with ${missingItems.join(', ')}.\n`;
+  }
+
   let notices = '';
   if (detectedLevel === 'pr-level:advanced' || detectedLevel === 'pr-level:major') {
-    notices += `\n> [!WARNING]\n> **Large PR**: This PR modifies ${totalLines} lines across ${changedFilesCount} files. Large PRs may take longer to review.\n`;
+    notices += `\n> [!WARNING]\n> **Large PR**: ${totalLines} lines across ${changedFilesCount} files — review may take a little longer.\n`;
   }
   if (pr.mergeable_state === 'dirty') {
-    notices += `\n> [!CAUTION]\n> **Merge conflict detected**: Please rebase or merge \`main\` to resolve conflicts.\n`;
+    notices += `\n> [!CAUTION]\n> **Merge conflict**: Please rebase or merge \`main\`.\n`;
   }
   if (failedChecks) {
-    notices += `\n> [!WARNING]\n> **Action required**: One or more automated checks flagged issues. Please inspect the **Checks** tab.\n`;
+    notices += `\n> [!WARNING]\n> **Action required**: Check the **Checks** tab for details.\n`;
   }
 
   const commentMarkdown = `<!-- pr-automation-bot-comment -->
-### PR Summary
+Thanks for the PR, @${author}!
 
-Hi @${author}! Thanks for contributing to Birthday Bloom.
-
-| Metadata | Details |
-| :--- | :--- |
-| **Files Changed** | \`${changedFilesCount}\` |
-| **Diff Size** | \`+${additions} / -${deletions}\` |
-| **Category** | ${typeDisplay} |
-| **Complexity** | ${levelDisplay} |
-| **Areas** | ${areaDisplay} |
-| **CI Status** | ${ciDisplay} |
-| **Est. Review** | ${reviewTimeBinDisplay} |
-${notices}
-_Before final review, please ensure \`npm run verify\` passes locally and any linked issue uses \`Closes #<number>\`._
-`;
+| Files | Diff | Type | Size | CI | Review |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| \`${changedFilesCount}\` | \`+${additions}/-${deletions}\` | ${typeDisplay} | ${levelDisplay} | ${ciDisplay} | ${reviewTimeBinDisplay} |
+${templateNote}${notices}`;
 
   let existingCommentId = null;
   try {
