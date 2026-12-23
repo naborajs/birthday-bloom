@@ -1,9 +1,9 @@
 # .github/labeler.yml
-# Configuration for actions/labeler v5
+# Reference path rules for PR labeling (mirrored in .github/automation.config.json)
 
 documentation:
   - changed-files:
-      - any-glob-to-any-file: ['obsidian-docs/**/*', '*.md']
+      - any-glob-to-any-file: ['docs/**/*', 'obsidian-docs/**/*', '*.md']
 
 customization:
   - changed-files:
@@ -11,8 +11,28 @@ customization:
 
 ci-cd:
   - changed-files:
-      - any-glob-to-any-file: ['.github/workflows/**/*', '.github/dependabot.yml', 'vercel.json', 'package.json']
+      - any-glob-to-any-file: ['.github/**/*', 'vercel.json', 'package.json']
 
 refactor:
   - changed-files:
       - any-glob-to-any-file: ['src/utils/**/*', 'src/lib/**/*', 'src/features/core/store/**/*']
+
+test:
+  - changed-files:
+      - any-glob-to-any-file: ['src/test/**/*', 'src/**/*.test.ts', 'src/**/*.test.tsx']
+
+area:frontend:
+  - changed-files:
+      - any-glob-to-any-file: ['src/components/**/*', 'src/pages/**/*', 'src/features/cinematic-story/**/*', 'src/App.tsx']
+
+area:core:
+  - changed-files:
+      - any-glob-to-any-file: ['src/features/core/**/*', 'src/lib/**/*', 'src/i18n/**/*']
+
+'area: 3d-webgl':
+  - changed-files:
+      - any-glob-to-any-file: ['src/components/birthday/Cake3D.tsx', 'src/components/birthday/CakeKnife*.tsx', 'src/components/birthday/CakeCutting.tsx']
+
+'area: animations':
+  - changed-files:
+      - any-glob-to-any-file: ['src/components/birthday/*Firework*', 'src/components/birthday/*Confetti*', 'src/components/birthday/*Heart*', 'src/components/birthday/*Sparkle*', 'src/components/birthday/*Floating*', 'src/components/birthday/*Balloon*', 'src/components/birthday/ShootingStars.tsx']
