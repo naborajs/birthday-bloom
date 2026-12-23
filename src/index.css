@@ -78,26 +78,6 @@
 }
 
 /* ── Core birthday animations ── */
-@keyframes float-up {
-  0% {
-    transform: translateY(100vh) rotate(0deg);
-    opacity: 0;
-  }
-
-  10% {
-    opacity: 1;
-  }
-
-  90% {
-    opacity: 1;
-  }
-
-  100% {
-    transform: translateY(-100vh) rotate(360deg);
-    opacity: 0;
-  }
-}
-
 @keyframes float-balloon {
 
   0%,
@@ -493,118 +473,6 @@
   animation: heart-fill 1.5s ease-in 0.5s both;
 }
 
-@keyframes candle-flicker {
-  0% {
-    transform: scaleY(1) scaleX(1) skewX(0deg);
-  }
-
-  50% {
-    transform: scaleY(0.95) scaleX(1.05) skewX(-2deg);
-  }
-
-  100% {
-    transform: scaleY(1) scaleX(1) skewX(0deg);
-  }
-}
-
-@keyframes knife-enter {
-  0% {
-    transform: translateX(-50%) translateY(-150px);
-    opacity: 0;
-  }
-
-  100% {
-    transform: translateX(-50%) translateY(-20px);
-    opacity: 1;
-  }
-}
-
-.animate-knife-enter {
-  animation: knife-enter 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes knife-cut {
-  0% {
-    transform: translateX(-50%) translateY(-20px);
-  }
-
-  100% {
-    transform: translateX(-50%) translateY(50px);
-  }
-}
-
-.animate-knife-cut {
-  animation: knife-cut 0.7s cubic-bezier(0.55, 0, 0.1, 1) forwards;
-}
-
-@keyframes flame-extinguish {
-  0% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-
-  100% {
-    transform: scaleY(0);
-    opacity: 0;
-  }
-}
-
-.animate-flame-out {
-  animation: flame-extinguish 0.6s ease-out forwards;
-}
-
-/* ── Premium Pulse & Flow ── */
-@keyframes float-particle {
-  0% {
-    transform: translate(0, 0) rotate(0deg);
-    opacity: 0;
-  }
-
-  20% {
-    opacity: 0.8;
-  }
-
-  100% {
-    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(360deg);
-    opacity: 0;
-  }
-}
-
-.animate-float-particle {
-  animation: float-particle 4s ease-out forwards;
-}
-
-@keyframes pulse-glow {
-
-  0%,
-  100% {
-    filter: drop-shadow(0 0 5px var(--glow-color, white)) opacity(0.5);
-  }
-
-  50% {
-    filter: drop-shadow(0 0 20px var(--glow-color, white)) opacity(1);
-  }
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-@keyframes flame-premium {
-  0%, 100% { transform: scale(1) translateY(0) rotate(-2deg); opacity: 0.9; }
-  50% { transform: scale(1.1, 0.9) translateY(-2px) rotate(2deg); opacity: 1; }
-}
-.animate-flame-premium {
-  animation: flame-premium 0.6s ease-in-out infinite;
-  transform-origin: bottom center;
-}
-
-@keyframes golden-reveal {
-  0% { transform: scaleY(0); opacity: 0; }
-  50% { opacity: 1; }
-  100% { transform: scaleY(1); opacity: 0; }
-}
-
 @keyframes flash {
   0% { opacity: 0; }
   50% { opacity: 1; }
@@ -616,10 +484,6 @@
 
 .preserve-3d {
   transform-style: preserve-3d;
-}
-
-@keyframes draw-path {
-  to { stroke-dashoffset: 0; }
 }
 
 @keyframes kinetic-stagger-up {
