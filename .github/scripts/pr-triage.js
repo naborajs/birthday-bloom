@@ -4,24 +4,24 @@ import path from 'path';
 // 1. Validate Environment
 const token = process.env.GITHUB_TOKEN;
 if (!token) {
-  console.error("Error: GITHUB_TOKEN environment variable is required.");
+  console.error('Error: GITHUB_TOKEN environment variable is required.');
   process.exit(1);
 }
 
 const repository = process.env.GITHUB_REPOSITORY;
 if (!repository) {
-  console.error("Error: GITHUB_REPOSITORY environment variable is required.");
+  console.error('Error: GITHUB_REPOSITORY environment variable is required.');
   process.exit(1);
 }
 const [owner, repo] = repository.split('/');
 
 const eventPath = process.env.GITHUB_EVENT_PATH;
 if (!eventPath) {
-  console.error("Error: GITHUB_EVENT_PATH environment variable is required.");
+  console.error('Error: GITHUB_EVENT_PATH environment variable is required.');
   process.exit(1);
 }
-
 const event = JSON.parse(fs.readFileSync(eventPath, 'utf8'));
+const eventName = process.env.GITHUB_EVENT_NAME || '';
 
 // 2. Load Configuration
 const configPath = path.join(process.cwd(), '.github/automation.config.json');
@@ -31,17 +31,33 @@ if (!fs.existsSync(configPath)) {
 }
 const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 
+// Labels exclusively managed (added/removed) by this script.
+// Manual maintainer/issue labels are never deleted.
+const EXCLUSIVE_LABELS = new Set([
+  'pr-level:trivial',
+  'pr-level:beginner',
+  'pr-level:intermediate',
+  'pr-level:advanced',
+  'pr-level:major',
+  'first-time-contributor',
+  'returning-contributor',
+  'status:draft',
+  'status:needs-review',
+  'status:ci-failing',
+  'status:merge-conflict',
+]);
+
 // 3. Helper Functions
 async function apiRequest(apiPath, method = 'GET', body = null) {
   const url = `https://api.github.com${apiPath}`;
   const options = {
     method,
     headers: {
-      'Accept': 'application/vnd.github+json',
-      'Authorization': `Bearer ${token}`,
-      'User-Agent': 'PR-Triage-Agent',
-      'X-GitHub-Api-Version': '2022-11-28'
-    }
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${token}`,
+      'User-Agent': 'birthday-bloom-pr-triage',
+      'X-GitHub-Api-Version': '2022-11-28',
+    },
   };
   if (body) {
     options.headers['Content-Type'] = 'application/json';
@@ -51,10 +67,24 @@ async function apiRequest(apiPath, method = 'GET', body = null) {
   const res = await fetch(url, options);
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`GitHub API request failed: ${method} ${apiPath} -> ${res.status} ${res.statusText}\nResponse: ${text}`);
+    throw new Error(
+      `GitHub API failed: ${method} ${apiPath} -> ${res.status} ${res.statusText}\n${text}`
+    );
   }
   if (res.status === 204) return null;
   return res.json();
+}
+
+async function apiPaginate(apiPath, perPage = 100, maxPages = 10) {
+  const sep = apiPath.includes('?') ? '&' : '?';
+  const items = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const batch = await apiRequest(`${apiPath}${sep}per_page=${perPage}&page=${page}`);
+    if (!Array.isArray(batch) || batch.length === 0) break;
+    items.push(...batch);
+    if (batch.length < perPage) break;
+  }
+  return items;
 }
 
 function globToRegex(pattern) {
@@ -72,241 +102,390 @@ function matchGlob(filePath, pattern) {
 
 function getTurnaroundEstimate(complexity) {
   switch (complexity) {
-    case 'pr-level:trivial': return "⚡ **5 - 15 minutes** (Trivial change)";
-    case 'pr-level:beginner': return "⏰ **30 minutes - 1 hour** (Minor change)";
-    case 'pr-level:intermediate': return "📅 **1 - 2 hours** (Standard review)";
-    case 'pr-level:advanced': return "🔍 **1 - 2 days** (Thorough review)";
-    case 'pr-level:major': return "🚨 **2 - 3 days** (Major architectural update)";
-    default: return "📅 **Standard review time**";
+    case 'pr-level:trivial':
+      return '**5 - 15 minutes** (Trivial change)';
+    case 'pr-level:beginner':
+      return '**30 minutes - 1 hour** (Small change)';
+    case 'pr-level:intermediate':
+      return '**1 - 2 hours** (Standard review)';
+    case 'pr-level:advanced':
+      return '**1 - 2 days** (Thorough review)';
+    case 'pr-level:major':
+      return '**2 - 3 days** (Major architectural update)';
+    default:
+      return '**Standard review time**';
   }
 }
 
 async function createCheckRun(headSha, name, status, conclusion, output) {
-  await apiRequest(`/repos/${owner}/${repo}/check-runs`, 'POST', {
-    name,
-    head_sha: headSha,
-    status,
-    conclusion,
-    output
-  });
+  try {
+    await apiRequest(`/repos/${owner}/${repo}/check-runs`, 'POST', {
+      name,
+      head_sha: headSha,
+      status,
+      conclusion,
+      output,
+    });
+  } catch (err) {
+    console.warn(`Could not publish check run "${name}":`, err.message);
+  }
+}
+
+async function resolvePullNumber() {
+  if (process.env.PR_NUMBER && /^\d+$/.test(process.env.PR_NUMBER.trim())) {
+    return Number(process.env.PR_NUMBER.trim());
+  }
+  if (event.pull_request?.number) {
+    return event.pull_request.number;
+  }
+  const wr = event.workflow_run;
+  if (wr) {
+    if (wr.event !== 'pull_request' && wr.event !== 'pull_request_target') {
+      console.log(`workflow_run event is "${wr.event}" (not a PR). Skipping.`);
+      return null;
+    }
+    if (Array.isArray(wr.pull_requests) && wr.pull_requests.length > 0) {
+      return wr.pull_requests[0].number;
+    }
+    // Fork PRs often have an empty workflow_run.pull_requests array.
+    // Look up PRs associated with the head SHA instead.
+    if (wr.head_sha) {
+      try {
+        const associated = await apiRequest(
+          `/repos/${owner}/${repo}/commits/${wr.head_sha}/pulls`
+        );
+        const openMatch = associated.find((p) => p.state === 'open') || associated[0];
+        if (openMatch?.number) return openMatch.number;
+      } catch (err) {
+        console.warn('Associated PR lookup by SHA failed:', err.message);
+      }
+      // Fallback: search open PRs matching the head SHA
+      try {
+        const openPRs = await apiPaginate(`/repos/${owner}/${repo}/pulls?state=open`, 100, 3);
+        const shaMatch = openPRs.find((p) => p.head?.sha === wr.head_sha);
+        if (shaMatch?.number) return shaMatch.number;
+      } catch (err) {
+        console.warn('Open PR scan fallback failed:', err.message);
+      }
+    }
+  }
+  return null;
 }
 
 // 4. Main Triage Mode
 async function runPRMode() {
-  const pullNumber = event.pull_request?.number;
+  const pullNumber = await resolvePullNumber();
   if (!pullNumber) {
-    console.log("Could not resolve pull request number. Exiting gracefully.");
+    console.log('No matching pull request found for this event. Exiting gracefully.');
     process.exit(0);
   }
 
-  console.log(`Processing PR #${pullNumber} in ${owner}/${repo}...`);
+  console.log(`Processing PR #${pullNumber} in ${owner}/${repo} (event=${eventName})...`);
 
   // A. Fetch current detailed PR info
   const pr = await apiRequest(`/repos/${owner}/${repo}/pulls/${pullNumber}`);
-  const { additions = 0, deletions = 0, changed_files: changedFilesCount = 0, title = '', head: { sha: headSha }, draft, user: { login: author, type: authorType } } = pr;
+  if (pr.state !== 'open') {
+    console.log(`PR #${pullNumber} is ${pr.state}. Skipping triage.`);
+    process.exit(0);
+  }
+
+  const additions = pr.additions || 0;
+  const deletions = pr.deletions || 0;
+  const changedFilesCount = pr.changed_files || 0;
+  const title = pr.title || '';
+  const headSha = pr.head?.sha;
+  const isDraft = Boolean(pr.draft);
+  const author = pr.user?.login || 'unknown';
+  const authorType = pr.user?.type || 'User';
   const totalLines = additions + deletions;
+  const ciConclusion = event.workflow_run?.conclusion || null; // null on requested, 'success'/'failure'/etc. on completed
+  const ciAction = event.action || '';
 
   // B. Check Exemptions
   const exemptions = config.exemptions || {};
   const exemptedUsers = exemptions.users || [];
   const exemptedRoles = exemptions.roles || [];
-  let isExempt = authorType === 'Bot' || exemptedUsers.includes(author);
+  const isBot = authorType === 'Bot' || exemptedUsers.includes(author);
+  let isExempt = isBot;
 
   if (!isExempt) {
     try {
-      const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: author });
+      const perm = await apiRequest(
+        `/repos/${owner}/${repo}/collaborators/${encodeURIComponent(author)}/permission`
+      );
       if (exemptedRoles.includes(perm.permission)) isExempt = true;
-    } catch (e) {}
+    } catch {
+      // Non-collaborators return 403/404 with GITHUB_TOKEN; ignore gracefully.
+    }
   }
 
-  // C. Fetch changed files
+  // C. Fetch all changed files (paginated)
   let files = [];
   try {
-    files = await apiRequest(`/repos/${owner}/${repo}/pulls/${pullNumber}/files?per_page=100`);
+    files = await apiPaginate(`/repos/${owner}/${repo}/pulls/${pullNumber}/files`, 100, 10);
   } catch (error) {
-    console.error("Failed to fetch changed files:", error);
+    console.error('Failed to fetch changed files:', error.message);
   }
-  const filePaths = files.map(f => f.filename);
+  const filePaths = files.map((f) => f.filename);
 
-  // D. Security & Quality Checks (Check Runs)
+  // D. Security & Quality Checks (run on initial open/sync, not redundantly on failure re-check)
   let failedChecks = false;
+  const runGuards = !isExempt && ciAction !== 'completed';
 
-  // 1. Spam Guard
-  if (!isExempt) {
+  if (runGuards && headSha) {
+    // 1. Spam Guard
     const maxOpenPRs = config.prs?.maxOpen || 5;
-    const prsList = await apiRequest(`/repos/${owner}/${repo}/pulls?state=open&per_page=100`);
-    const authorOpenPRs = prsList.filter(p => p.user && p.user.login === author);
+    const prsList = await apiPaginate(`/repos/${owner}/${repo}/pulls?state=open`, 100, 5);
+    const authorOpenPRs = prsList.filter((p) => p.user?.login === author);
     if (authorOpenPRs.length > maxOpenPRs) {
       await createCheckRun(headSha, 'Spam Guard', 'completed', 'action_required', {
         title: 'PR Limit Exceeded',
-        summary: `You currently have ${authorOpenPRs.length} open PRs. The maximum allowed is ${maxOpenPRs}. Please close or merge some before continuing.`
+        summary: `You currently have ${authorOpenPRs.length} open PRs (maximum allowed: ${maxOpenPRs}). Please finish or close an existing PR before opening more.`,
       });
       failedChecks = true;
     } else {
-      await createCheckRun(headSha, 'Spam Guard', 'completed', 'success', { title: 'PR Limit OK', summary: 'You are within the PR limit.' });
+      await createCheckRun(headSha, 'Spam Guard', 'completed', 'success', {
+        title: 'PR Limit OK',
+        summary: `Author has ${authorOpenPRs.length}/${maxOpenPRs} open PRs.`,
+      });
     }
-  }
 
-  // 2. Forbidden Files & Lockfiles
-  if (!isExempt) {
-    let violations = [];
+    // 2. Forbidden Files & Lockfiles
+    const violations = [];
     const forbiddenPatterns = config.protections?.forbiddenPaths || [];
     for (const pattern of forbiddenPatterns) {
       const regex = new RegExp(pattern);
-      const matched = filePaths.filter(f => regex.test(f));
-      if (matched.length > 0) violations.push(`Forbidden paths modified: ${matched.join(', ')}`);
+      const matched = filePaths.filter((f) => regex.test(f));
+      if (matched.length > 0) {
+        violations.push(`Forbidden paths modified: ${matched.join(', ')}`);
+      }
     }
 
-    const lockfilePairs = config.protections?.lockfiles?.pairs || {};
-    for (const [lock, source] of Object.entries(lockfilePairs)) {
-      if (filePaths.includes(lock) && !filePaths.includes(source)) {
-        violations.push(`Modified \`${lock}\` but did not modify \`${source}\`.`);
+    if (config.protections?.lockfiles?.requireSourceChange) {
+      const lockfilePairs = config.protections?.lockfiles?.pairs || {};
+      for (const [lock, source] of Object.entries(lockfilePairs)) {
+        if (filePaths.includes(lock) && !filePaths.includes(source)) {
+          violations.push(`Modified \`${lock}\` without modifying \`${source}\`.`);
+        }
       }
     }
 
     if (violations.length > 0) {
       await createCheckRun(headSha, 'File Guard', 'completed', 'action_required', {
         title: 'Suspicious File Modifications',
-        summary: `The following rules were violated:\n\n${violations.map(v => `- ${v}`).join('\n')}\n\nMaintainer review is required.`
+        summary: `The following rules were triggered:\n\n${violations.map((v) => `- ${v}`).join('\n')}\n\nMaintainer review is required.`,
       });
       failedChecks = true;
     } else {
-      await createCheckRun(headSha, 'File Guard', 'completed', 'success', { title: 'File Checks Passed', summary: 'No forbidden or suspicious file changes detected.' });
+      await createCheckRun(headSha, 'File Guard', 'completed', 'success', {
+        title: 'File Checks Passed',
+        summary: 'No forbidden files or mismatched lockfiles detected.',
+      });
     }
   }
 
-  if (failedChecks) {
-    // If checks failed, we can optionally apply a label to flag for maintainers
-    try {
-      await apiRequest(`/repos/${owner}/${repo}/issues/${pullNumber}/labels`, 'POST', { labels: ['status:action-required'] });
-    } catch (e) {}
-  }
-
   // E. Determine Labels to Apply
-  const labelsToApply = [];
+  const desiredExclusive = new Set();
+  const additiveLabels = new Set();
 
-  // 1. PR Complexity Level
+  // 1. PR Complexity Level (inclusive <= bounds)
   const { trivial, beginner, intermediate, advanced } = config.complexityLevels;
   let detectedLevel = 'pr-level:major';
-  if (totalLines < trivial.maxLines && changedFilesCount <= trivial.maxFiles) detectedLevel = 'pr-level:trivial';
-  else if (totalLines < beginner.maxLines && changedFilesCount <= beginner.maxFiles) detectedLevel = 'pr-level:beginner';
-  else if (totalLines <= intermediate.maxLines && changedFilesCount <= intermediate.maxFiles) detectedLevel = 'pr-level:intermediate';
-  else if (totalLines <= advanced.maxLines && changedFilesCount <= advanced.maxFiles) detectedLevel = 'pr-level:advanced';
-  labelsToApply.push(detectedLevel);
+  if (totalLines <= trivial.maxLines && changedFilesCount <= trivial.maxFiles) {
+    detectedLevel = 'pr-level:trivial';
+  } else if (totalLines <= beginner.maxLines && changedFilesCount <= beginner.maxFiles) {
+    detectedLevel = 'pr-level:beginner';
+  } else if (totalLines <= intermediate.maxLines && changedFilesCount <= intermediate.maxFiles) {
+    detectedLevel = 'pr-level:intermediate';
+  } else if (totalLines <= advanced.maxLines && changedFilesCount <= advanced.maxFiles) {
+    detectedLevel = 'pr-level:advanced';
+  }
+  desiredExclusive.add(detectedLevel);
 
-  // 2. PR Type
+  // 2. PR Type (conventional commit title first, then path heuristics)
   let detectedType = null;
-  const ccRegex = /^(\w+)(?:\(.+?\))?!\s*:\s*(.+)$|^(\w+)(?:\(.+?\))?\s*:\s*(.+)$/;
+  const ccRegex = /^(\w+)(?:\(.+?\))?!?\s*:\s*(.+)$/;
   const titleMatch = title.match(ccRegex);
   if (titleMatch) {
-    const rawType = (titleMatch[1] || titleMatch[3]).toLowerCase();
-    for (const [typeName, prefixes] of Object.entries(config.typeMapping)) {
-      if (prefixes.includes(rawType)) { detectedType = typeName; break; }
+    const rawType = titleMatch[1].toLowerCase();
+    for (const [typeName, prefixes] of Object.entries(config.typeMapping || {})) {
+      if (prefixes.includes(rawType)) {
+        detectedType = typeName;
+        break;
+      }
     }
   }
 
   if (!detectedType) {
     let maxScore = 0;
-    for (const [typeName, patterns] of Object.entries(config.typePathHeuristics)) {
+    for (const [typeName, patterns] of Object.entries(config.typePathHeuristics || {})) {
       let score = 0;
       for (const pattern of patterns) {
         for (const filePath of filePaths) {
           if (matchGlob(filePath, pattern)) score++;
         }
       }
-      if (score > maxScore) { maxScore = score; detectedType = typeName; }
+      if (score > maxScore) {
+        maxScore = score;
+        detectedType = typeName;
+      }
     }
   }
-  if (detectedType) labelsToApply.push(detectedType);
+  if (detectedType) additiveLabels.add(detectedType);
 
   // 3. PR Areas
   const detectedAreas = [];
-  for (const [areaName, patterns] of Object.entries(config.areaMapping)) {
-    let matched = false;
-    for (const pattern of patterns) {
-      for (const filePath of filePaths) {
-        if (matchGlob(filePath, pattern)) { matched = true; break; }
-      }
-      if (matched) break;
+  for (const [areaName, patterns] of Object.entries(config.areaMapping || {})) {
+    const matched = patterns.some((pattern) => filePaths.some((fp) => matchGlob(fp, pattern)));
+    if (matched) {
+      detectedAreas.push(areaName);
+      additiveLabels.add(areaName);
     }
-    if (matched) { detectedAreas.push(areaName); labelsToApply.push(areaName); }
   }
 
-  // 4. Contributor Status
-  let contributorStatus = 'first-time-contributor';
-  try {
-    const searchResult = await apiRequest(`/search/issues?q=is:pr+is:merged+author:${author}+repo:${owner}/${repo}`);
-    if (searchResult.total_count > 0) contributorStatus = 'returning-contributor';
-  } catch (error) {}
-  labelsToApply.push(contributorStatus);
-
-  if (draft) labelsToApply.push('status:draft');
-
-  // F. Update PR Labels in Github
-  const currentPRLabels = pr.labels.map(l => l.name);
-  const managedLabelNames = config.labels.map(l => l.name);
-  
-  const labelsToRemove = currentPRLabels.filter(name => managedLabelNames.includes(name) && !labelsToApply.includes(name));
-  const labelsToAdd = labelsToApply.filter(name => !currentPRLabels.includes(name));
-
-  for (const labelToRemove of labelsToRemove) {
+  // 4. Contributor Status (skip bots)
+  if (!isBot) {
+    let contributorStatus = 'first-time-contributor';
     try {
-      await apiRequest(`/repos/${owner}/${repo}/issues/${pullNumber}/labels/${encodeURIComponent(labelToRemove)}`, 'DELETE');
-    } catch (e) {}
+      const searchResult = await apiRequest(
+        `/search/issues?q=${encodeURIComponent(`is:pr is:merged author:${author} repo:${owner}/${repo}`)}`
+      );
+      if (searchResult.total_count > 0) contributorStatus = 'returning-contributor';
+    } catch {
+      // Keep default safely
+    }
+    desiredExclusive.add(contributorStatus);
+  }
+
+  // 5. Status Labels
+  const currentPRLabels = (pr.labels || []).map((l) => l.name);
+  const hasReviewDecision =
+    currentPRLabels.includes('status:approved') ||
+    currentPRLabels.includes('status:ready-to-merge') ||
+    currentPRLabels.includes('status:changes-requested');
+
+  if (isDraft) {
+    desiredExclusive.add('status:draft');
+  } else if (ciConclusion === 'failure' || ciConclusion === 'timed_out') {
+    desiredExclusive.add('status:ci-failing');
+  } else if (!failedChecks && !hasReviewDecision) {
+    desiredExclusive.add('status:needs-review');
+  }
+
+  if (pr.mergeable_state === 'dirty') {
+    desiredExclusive.add('status:merge-conflict');
+  }
+
+  if (failedChecks) {
+    additiveLabels.add('status:changes-requested');
+  }
+
+  // F. Sync Labels on GitHub (never delete manual labels)
+  const allDesired = new Set([...desiredExclusive, ...additiveLabels]);
+
+  const labelsToRemove = currentPRLabels.filter(
+    (name) => EXCLUSIVE_LABELS.has(name) && !desiredExclusive.has(name)
+  );
+  // Also preserve current status:needs-review if CI status wasn't computed yet
+  const finalRemovals =
+    ciAction === 'completed' || isDraft
+      ? labelsToRemove
+      : labelsToRemove.filter((name) => name !== 'status:ci-failing');
+
+  const labelsToAdd = [...allDesired].filter((name) => !currentPRLabels.includes(name));
+
+  for (const labelToRemove of finalRemovals) {
+    try {
+      await apiRequest(
+        `/repos/${owner}/${repo}/issues/${pullNumber}/labels/${encodeURIComponent(labelToRemove)}`,
+        'DELETE'
+      );
+    } catch (err) {
+      console.warn(`Could not remove label "${labelToRemove}":`, err.message);
+    }
   }
   if (labelsToAdd.length > 0) {
-    await apiRequest(`/repos/${owner}/${repo}/issues/${pullNumber}/labels`, 'POST', { labels: labelsToAdd });
+    await apiRequest(`/repos/${owner}/${repo}/issues/${pullNumber}/labels`, 'POST', {
+      labels: labelsToAdd,
+    });
   }
 
-  // G. Generate and Post / Update Bot Comment
+  // G. Post or Update a Single PR Dashboard Comment (skip bots like Dependabot)
+  if (isBot) {
+    console.log(`Skipping dashboard comment for bot PR #${pullNumber} (${author}).`);
+    return;
+  }
+
   const typeDisplay = detectedType ? `\`${detectedType}\`` : '_None detected_';
   const levelDisplay = `\`${detectedLevel}\``;
-  const areaDisplay = detectedAreas.length > 0 ? detectedAreas.map(a => `\`${a}\``).join(', ') : '_None detected_';
+  const areaDisplay =
+    detectedAreas.length > 0 ? detectedAreas.map((a) => `\`${a}\``).join(', ') : '_None detected_';
   const reviewTimeBinDisplay = getTurnaroundEstimate(detectedLevel);
 
-  let warnings = '';
+  let ciDisplay = 'Running...';
+  if (ciConclusion === 'success') ciDisplay = 'Passing';
+  else if (ciConclusion === 'failure' || ciConclusion === 'timed_out') ciDisplay = 'Failing (see Checks tab)';
+  else if (ciConclusion === 'cancelled') ciDisplay = 'Cancelled';
+
+  let notices = '';
   if (detectedLevel === 'pr-level:advanced' || detectedLevel === 'pr-level:major') {
-    warnings = `> [!WARNING]\n> **Large PR**: This PR modifies ${totalLines} lines across ${changedFilesCount} files. Large PRs take significantly longer to review.`;
+    notices += `\n> [!WARNING]\n> **Large PR**: This PR modifies ${totalLines} lines across ${changedFilesCount} files. Large PRs may take longer to review.\n`;
+  }
+  if (pr.mergeable_state === 'dirty') {
+    notices += `\n> [!CAUTION]\n> **Merge conflict detected**: Please rebase or merge \`main\` to resolve conflicts.\n`;
+  }
+  if (failedChecks) {
+    notices += `\n> [!WARNING]\n> **Action required**: One or more automated checks flagged issues. Please inspect the **Checks** tab.\n`;
   }
 
   const commentMarkdown = `<!-- pr-automation-bot-comment -->
-### 🤖 PR Dashboard
+### PR Summary
 
-Hi @${author}! Thanks for the PR. Here is your automated analysis.
+Hi @${author}! Thanks for contributing to Birthday Bloom.
 
 | Metadata | Details |
 | :--- | :--- |
-| 📁 **Files Changed** | \`${changedFilesCount}\` |
-| ➕➖ **Diff Size** | \`+${additions} / -${deletions}\` |
-| 🏷️ **Category** | ${typeDisplay} |
-| ⚡ **Complexity**| ${levelDisplay} |
-| 🧩 **Areas** | ${areaDisplay} |
-| ⏱️ **Est. Review**| ${reviewTimeBinDisplay} |
-
-${warnings}
-
-_Note: Strict file rules and limits are processed as GitHub Check Runs. Please review the Checks tab below if you see a failure._
+| **Files Changed** | \`${changedFilesCount}\` |
+| **Diff Size** | \`+${additions} / -${deletions}\` |
+| **Category** | ${typeDisplay} |
+| **Complexity** | ${levelDisplay} |
+| **Areas** | ${areaDisplay} |
+| **CI Status** | ${ciDisplay} |
+| **Est. Review** | ${reviewTimeBinDisplay} |
+${notices}
+_Before final review, please ensure \`npm run verify\` passes locally and any linked issue uses \`Closes #<number>\`._
 `;
 
   let existingCommentId = null;
   try {
-    const comments = await apiRequest(`/repos/${owner}/${repo}/issues/${pullNumber}/comments?per_page=100`);
+    const comments = await apiPaginate(
+      `/repos/${owner}/${repo}/issues/${pullNumber}/comments`,
+      100,
+      5
+    );
     for (const c of comments) {
       if (c.body && c.body.includes('<!-- pr-automation-bot-comment -->')) {
         existingCommentId = c.id;
         break;
       }
     }
-  } catch (error) {}
+  } catch (err) {
+    console.warn('Could not list comments:', err.message);
+  }
 
   if (existingCommentId) {
-    await apiRequest(`/repos/${owner}/${repo}/issues/comments/${existingCommentId}`, 'PATCH', { body: commentMarkdown });
+    await apiRequest(`/repos/${owner}/${repo}/issues/comments/${existingCommentId}`, 'PATCH', {
+      body: commentMarkdown,
+    });
   } else {
-    await apiRequest(`/repos/${owner}/${repo}/issues/${pullNumber}/comments`, 'POST', { body: commentMarkdown });
+    await apiRequest(`/repos/${owner}/${repo}/issues/${pullNumber}/comments`, 'POST', {
+      body: commentMarkdown,
+    });
   }
+  console.log(`Updated PR #${pullNumber} triage dashboard successfully.`);
 }
 
-runPRMode().catch(error => {
-  console.error("Fatal Error running PR triage script:", error);
+runPRMode().catch((error) => {
+  console.error('Fatal error running PR triage script:', error);
   process.exit(1);
 });
