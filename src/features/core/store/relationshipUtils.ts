@@ -20,6 +20,9 @@ export type RelationshipType =
 
 export type GenderType = 'male' | 'female' | 'other';
 
+const hasAnyWord = (text: string, words: readonly string[]): boolean =>
+    words.some((word) => new RegExp(`\\b${word}\\b`, 'i').test(text));
+
 /**
  * Normalizes input string to a canonical RelationshipType archetype.
  */
@@ -29,44 +32,40 @@ export const normalizeRelationship = (raw?: unknown): RelationshipType => {
     if (!rel) return 'family';
 
     if (
-        rel.includes('partner') ||
-        rel.includes('love') ||
-        rel.includes('romantic') ||
-        rel.includes('girlfriend') ||
-        rel.includes('boyfriend') ||
-        rel.includes('wife') ||
-        rel.includes('husband') ||
-        rel.includes('soulmate') ||
-        rel.includes('crush') ||
-        rel === 'gf' ||
-        rel === 'bf'
+        hasAnyWord(rel, [
+            'partner',
+            'love',
+            'romantic',
+            'girlfriend',
+            'boyfriend',
+            'wife',
+            'husband',
+            'soulmate',
+            'crush',
+            'gf',
+            'bf',
+        ])
     ) {
         return 'partner';
     }
-    if (
-        rel.includes('friend') ||
-        rel.includes('bestie') ||
-        rel.includes('buddy') ||
-        rel.includes('fun') ||
-        rel.includes('energetic')
-    ) {
+    if (hasAnyWord(rel, ['friend', 'bestie', 'buddy', 'fun', 'energetic'])) {
         return 'friend';
     }
-    if (rel.includes('brother')) return 'brother';
-    if (rel.includes('sister')) return 'sister';
-    if (rel.includes('father') || rel.includes('dad')) return 'father';
-    if (rel.includes('mother') || rel.includes('mom')) return 'mother';
-    if (rel.includes('grandfather') || rel.includes('grandpa')) return 'grandfather';
-    if (rel.includes('grandmother') || rel.includes('grandma')) return 'grandmother';
-    if (rel.includes('uncle')) return 'uncle';
-    if (rel.includes('aunt')) return 'aunt';
-    if (rel.includes('cousin')) return 'cousin';
-    if (rel.includes('son')) return 'son';
-    if (rel.includes('daughter')) return 'daughter';
-    if (rel.includes('guardian')) return 'guardian';
-    if (rel.includes('sibling')) return 'sibling';
-    if (rel.includes('colleague') || rel.includes('work')) return 'colleague';
-    if (rel.includes('mentor') || rel.includes('teacher')) return 'mentor';
+    if (hasAnyWord(rel, ['grandfather', 'grandpa'])) return 'grandfather';
+    if (hasAnyWord(rel, ['grandmother', 'grandma'])) return 'grandmother';
+    if (hasAnyWord(rel, ['brother'])) return 'brother';
+    if (hasAnyWord(rel, ['sister'])) return 'sister';
+    if (hasAnyWord(rel, ['father', 'dad'])) return 'father';
+    if (hasAnyWord(rel, ['mother', 'mom'])) return 'mother';
+    if (hasAnyWord(rel, ['uncle'])) return 'uncle';
+    if (hasAnyWord(rel, ['aunt'])) return 'aunt';
+    if (hasAnyWord(rel, ['cousin'])) return 'cousin';
+    if (hasAnyWord(rel, ['son'])) return 'son';
+    if (hasAnyWord(rel, ['daughter'])) return 'daughter';
+    if (hasAnyWord(rel, ['guardian'])) return 'guardian';
+    if (hasAnyWord(rel, ['sibling'])) return 'sibling';
+    if (hasAnyWord(rel, ['colleague', 'work'])) return 'colleague';
+    if (hasAnyWord(rel, ['mentor', 'teacher'])) return 'mentor';
     return 'family';
 };
 
@@ -76,22 +75,11 @@ export const normalizeRelationship = (raw?: unknown): RelationshipType => {
 export const normalizeGender = (raw?: unknown): GenderType => {
     if (!raw) return 'other';
     const g = String(raw).toLowerCase().trim();
-    if (
-        g.includes('female') ||
-        g.includes('girl') ||
-        g.includes('woman') ||
-        g.includes('she') ||
-        g.includes('her')
-    ) {
+    if (!g) return 'other';
+    if (hasAnyWord(g, ['female', 'girl', 'woman', 'she', 'her'])) {
         return 'female';
     }
-    if (
-        g.includes('male') ||
-        g.includes('boy') ||
-        g.includes('man') ||
-        g.includes('he') ||
-        g.includes('him')
-    ) {
+    if (hasAnyWord(g, ['male', 'boy', 'man', 'he', 'him'])) {
         return 'male';
     }
     return 'other';
