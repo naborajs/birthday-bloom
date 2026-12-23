@@ -2,9 +2,10 @@ name: Repository Health
 
 on:
   schedule:
-    - cron: '0 0 * * 1' # Run once a week on Monday at midnight UTC
+    - cron: '0 2 * * *' # Daily at 02:00 UTC (07:30 IST) so 48h/72h checks stay accurate
   pull_request:
     types: [closed]
+  workflow_dispatch:
 
 permissions:
   issues: write
@@ -15,15 +16,16 @@ jobs:
   health-checks:
     name: Maintain Repository Health
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout Repository (for config)
-        uses: actions/checkout@v4
+      - name: Checkout config
+        uses: actions/checkout@v7
         with:
           sparse-checkout: .github/automation.config.json
           sparse-checkout-cone-mode: false
 
-      - name: Health Scripts
-        uses: actions/github-script@v7
+      - name: Run Health Checks
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require('fs');
@@ -31,171 +33,320 @@ jobs:
             try {
               config = JSON.parse(fs.readFileSync('.github/automation.config.json', 'utf8'));
             } catch (err) {
-              console.error("Failed to read config:", err);
+              console.error('Failed to read config:', err);
               return;
             }
 
             const owner = context.repo.owner;
             const repo = context.repo.repo;
+            const exemptUsers = new Set(config.exemptions?.users || []);
 
-            // 1. CELEBRATIONS (Event: PR closed/merged)
+            const isBotUser = (user) =>
+              !user || user.type === 'Bot' || exemptUsers.has(user.login);
+
+            // 1. MERGE MILESTONE CELEBRATIONS (Event: PR closed/merged)
             if (context.eventName === 'pull_request') {
               const pr = context.payload.pull_request;
-              if (pr.merged && config.metrics?.enableMilestoneCelebrations) {
-                const author = pr.user.login;
-                const milestones = config.metrics.milestones || [1, 5, 10, 50];
-                
-                try {
-                  const searchResult = await github.rest.search.issuesAndPullRequests({
-                    q: `repo:${owner}/${repo} is:pr is:merged author:${author}`
-                  });
-                  const mergeCount = searchResult.data.total_count;
-                  
-                  if (milestones.includes(mergeCount)) {
-                    let celebMsg = `### 🎉 Congratulations @${author}! 🎉\n\nYou just got your **${mergeCount}** PR merged! Thank you so much for your awesome contributions to Birthday Bloom. We appreciate you! 🌸✨`;
-                    if (mergeCount === 1) {
-                      celebMsg = `### 🥳 Welcome to the Contributors Team, @${author}! 🎉\n\nYour first PR just got merged! Thank you for taking the time to improve Birthday Bloom. We hope to see more of your work! 🌸`;
-                    }
-                    
-                    await github.rest.issues.createComment({
-                      owner, repo, issue_number: pr.number, body: celebMsg
-                    });
-                  }
-                } catch (e) {
-                  console.error("Failed to process milestone celebration:", e);
+              if (!pr || !pr.merged || !config.metrics?.enableMilestoneCelebrations) return;
+              if (isBotUser(pr.user)) {
+                console.log(`Skipping milestone celebration for bot user ${pr.user?.login}.`);
+                return;
+              }
+
+              const author = pr.user.login;
+              const milestones = config.metrics.milestones || [1, 5, 10, 25, 50];
+
+              try {
+                // Idempotency guard: skip if celebration comment already posted
+                const existingComments = await github.paginate(github.rest.issues.listComments, {
+                  owner,
+                  repo,
+                  issue_number: pr.number,
+                  per_page: 100,
+                });
+                if (existingComments.some((c) => c.body?.includes('<!-- milestone-celebration -->'))) {
+                  console.log(`Celebration already posted on PR #${pr.number}.`);
+                  return;
                 }
+
+                const searchResult = await github.rest.search.issuesAndPullRequests({
+                  q: `repo:${owner}/${repo} is:pr is:merged author:${author}`,
+                });
+                const mergeCount = searchResult.data.total_count;
+
+                if (milestones.includes(mergeCount)) {
+                  let celebMsg = `<!-- milestone-celebration -->\n### Congratulations @${author}!\n\nYou just landed your **#${mergeCount}** merged PR in Birthday Bloom! Thank you for continuing to make this project better.`;
+                  if (mergeCount === 1) {
+                    celebMsg = `<!-- milestone-celebration -->\n### Welcome to the Contributors Team, @${author}!\n\nYour **first PR** just got merged into Birthday Bloom! Thank you for contributing — we'd love to see more of your work.\n\nIf you enjoyed it, consider starring the repo or grabbing another \`good first issue\`.`;
+                  }
+
+                  await github.rest.issues.createComment({
+                    owner,
+                    repo,
+                    issue_number: pr.number,
+                    body: celebMsg,
+                  });
+                }
+              } catch (e) {
+                console.error('Failed to process milestone celebration:', e);
               }
               return;
             }
 
-            // 2. STALE SWEEPS (Event: schedule)
-            if (context.eventName === 'schedule') {
+            // 2. HEALTH SWEEPS (Events: schedule / workflow_dispatch)
+            if (context.eventName === 'schedule' || context.eventName === 'workflow_dispatch') {
               const issueStaleDays = config.issues?.staleDays || 14;
               const prReminderDays = config.prs?.reminderDays || 3;
-              
+              const warnAfterHours = config.assignments?.warnAfterHours || 48;
+              const unassignAfterHours = config.assignments?.unassignAfterHours || 72;
+              const exemptLabels = new Set(
+                config.issues?.exemptLabels || [
+                  'good first issue',
+                  'help wanted',
+                  'first-time-contributor',
+                  'status: in-progress',
+                  'status: blocked',
+                  'security',
+                ]
+              );
+
               const now = new Date();
-              const issueStaleDate = new Date(now.getTime() - (issueStaleDays * 24 * 60 * 60 * 1000)).toISOString().split('T')[0];
-              const prReminderDate = new Date(now.getTime() - (prReminderDays * 24 * 60 * 60 * 1000)).toISOString().split('T')[0];
+              const nowMs = now.getTime();
+              const issueStaleDate = new Date(nowMs - issueStaleDays * 24 * 60 * 60 * 1000)
+                .toISOString()
+                .split('T')[0];
+              const prReminderDate = new Date(nowMs - prReminderDays * 24 * 60 * 60 * 1000)
+                .toISOString()
+                .split('T')[0];
 
-              console.log("Running Stale Sweep & Reminders...");
-              console.log(`Issue Stale Date: < ${issueStaleDate}`);
-              console.log(`PR Reminder Date: < ${prReminderDate}`);
+              console.log('Running Repository Health Sweep...');
+              console.log(`Issue stale cutoff: < ${issueStaleDate}`);
+              console.log(`PR reminder cutoff: < ${prReminderDate}`);
+              console.log(`Exempt labels: ${[...exemptLabels].join(', ')}`);
 
-              // A. STALE ISSUES
+              // A. STALE ISSUES (never mark starter, help-wanted, security, or assigned issues stale)
               try {
-                const staleIssuesQuery = `repo:${owner}/${repo} is:issue is:open updated:<${issueStaleDate} -label:status:stale`;
-                const staleIssuesResult = await github.rest.search.issuesAndPullRequests({ q: staleIssuesQuery });
-                
-                for (const item of staleIssuesResult.data.items) {
+                const exemptQuery = [...exemptLabels].map((l) => `-label:"${l}"`).join(' ');
+                const staleIssuesQuery = `repo:${owner}/${repo} is:issue is:open no:assignee updated:<${issueStaleDate} -label:status:stale ${exemptQuery}`;
+                const staleIssues = await github.paginate(
+                  github.rest.search.issuesAndPullRequests,
+                  { q: staleIssuesQuery, per_page: 50 }
+                );
+
+                for (const item of staleIssues) {
+                  // Double-check exemptions defensively
+                  const itemLabels = (item.labels || []).map((l) => l.name);
+                  if (itemLabels.some((l) => exemptLabels.has(l))) continue;
+                  if ((item.assignees || []).length > 0) continue;
+
                   console.log(`Marking issue #${item.number} as stale.`);
                   await github.rest.issues.createComment({
-                    owner, repo, issue_number: item.number,
-                    body: `This issue has been automatically marked as stale because it has not had recent activity in ${issueStaleDays} days. It will be closed if no further activity occurs. Thank you for your contributions!`
+                    owner,
+                    repo,
+                    issue_number: item.number,
+                    body: `<!-- stale-issue-notice -->\nThis issue has had no activity for ${issueStaleDays} days and has been marked \`status:stale\`. Comment to keep it open — \`good first issue\`, \`help wanted\`, \`security\`, and assigned issues are always exempt.`,
                   });
                   await github.rest.issues.addLabels({
-                    owner, repo, issue_number: item.number, labels: ['status:stale']
+                    owner,
+                    repo,
+                    issue_number: item.number,
+                    labels: ['status:stale'],
                   });
                 }
               } catch (e) {
-                console.error("Error fetching stale issues:", e);
+                console.error('Error sweeping stale issues:', e);
               }
 
-              // B. PR REMINDERS
+              // B. PR REMINDERS (exclude drafts and bots, paginate comments)
               try {
-                const stalePRsQuery = `repo:${owner}/${repo} is:pr is:open updated:<${prReminderDate}`;
-                const stalePRsResult = await github.rest.search.issuesAndPullRequests({ q: stalePRsQuery });
-                
-                for (const item of stalePRsResult.data.items) {
-                  // To avoid spamming, we check if the last comment was by our bot containing 'stale-ping'.
-                  // We do this by listing comments.
-                  const comments = await github.rest.issues.listComments({
-                    owner, repo, issue_number: item.number, per_page: 50
+                const stalePRsQuery = `repo:${owner}/${repo} is:pr is:open -is:draft updated:<${prReminderDate}`;
+                const stalePRs = await github.paginate(
+                  github.rest.search.issuesAndPullRequests,
+                  { q: stalePRsQuery, per_page: 50 }
+                );
+
+                for (const item of stalePRs) {
+                  if (isBotUser(item.user)) continue;
+
+                  const comments = await github.paginate(github.rest.issues.listComments, {
+                    owner,
+                    repo,
+                    issue_number: item.number,
+                    per_page: 100,
                   });
-                  
-                  // Sort descending by date
-                  const sortedComments = comments.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-                  const lastComment = sortedComments.length > 0 ? sortedComments[0] : null;
-                  
-                  const isBotLastComment = lastComment && lastComment.user && lastComment.user.type === 'Bot' && lastComment.body.includes('stale-ping');
-                  
+
+                  const sortedComments = comments.sort(
+                    (a, b) => new Date(b.created_at) - new Date(a.created_at)
+                  );
+                  const lastComment = sortedComments[0] || null;
+                  const isBotLastComment =
+                    lastComment &&
+                    lastComment.user?.type === 'Bot' &&
+                    lastComment.body?.includes('<!-- stale-ping -->');
+
                   if (!isBotLastComment) {
                     console.log(`Sending reminder for PR #${item.number}`);
-                    
-                    const labels = item.labels.map(l => l.name);
+                    const labels = (item.labels || []).map((l) => l.name);
                     const author = item.user.login;
-                    let reminderMsg = `<!-- stale-ping -->\n### 😴 Inactivity Notice\n\nFriendly reminder: this PR has had no activity in ${prReminderDays} days.`;
-                    
+                    let reminderMsg = `<!-- stale-ping -->\n### Inactivity Notice\n\nFriendly reminder: this PR has had no activity for ${prReminderDays} days.`;
+
                     if (labels.includes('status:changes-requested')) {
-                      reminderMsg += `\n\nHi @${author}, it looks like this PR needs updates based on review feedback. Let us know if you need help!`;
+                      reminderMsg += `\n\nHi @${author}, this PR looks like it is waiting on updates from review feedback. Let us know if you need any help!`;
                     } else if (labels.includes('status:needs-review')) {
-                      reminderMsg += `\n\nHi maintainers! This PR has been waiting for review for a while. Could someone take a look?`;
+                      reminderMsg += `\n\nHi maintainers! This PR is ready and waiting for review.`;
                     } else {
-                      reminderMsg += `\n\nLet's work together to complete the review and merge these changes!`;
+                      reminderMsg += `\n\nLet us know if you are still working on this or need a hand getting it merged!`;
                     }
-                    
+
                     await github.rest.issues.createComment({
-                      owner, repo, issue_number: item.number, body: reminderMsg
+                      owner,
+                      repo,
+                      issue_number: item.number,
+                      body: reminderMsg,
                     });
                   }
                 }
               } catch (e) {
-                console.error("Error fetching stale PRs:", e);
+                console.error('Error sending PR reminders:', e);
               }
 
-              // C. ASSIGNMENT 48-HOUR ACTIVITY TRACKER
+              // C. ASSIGNMENT INACTIVITY TRACKER (per assignee, ignores bot updates)
               try {
-                const nowMs = now.getTime();
-                const allOpenIssues = await github.paginate(github.rest.issues.listForRepo, {
-                  owner, repo, state: 'open'
+                const openIssues = await github.paginate(github.rest.issues.listForRepo, {
+                  owner,
+                  repo,
+                  state: 'open',
+                  per_page: 100,
                 });
-                
-                for (const issue of allOpenIssues) {
-                  // Skip PRs or unassigned issues
-                  if (issue.pull_request || !issue.assignee) continue;
-                  
-                  // Get comments to determine activity
-                  const comments = await github.rest.issues.listComments({
-                    owner, repo, issue_number: issue.number, per_page: 100
+
+                const openPRs = await github.paginate(github.rest.pulls.list, {
+                  owner,
+                  repo,
+                  state: 'open',
+                  per_page: 100,
+                });
+
+                for (const issue of openIssues) {
+                  if (issue.pull_request) continue;
+                  const assignees = (issue.assignees || []).filter((a) => !isBotUser(a));
+                  if (assignees.length === 0) continue;
+
+                  const comments = await github.paginate(github.rest.issues.listComments, {
+                    owner,
+                    repo,
+                    issue_number: issue.number,
+                    per_page: 100,
                   });
-                  
-                  const assignee = issue.assignee.login;
-                  // Look for recent activity by the assignee
-                  const assigneeComments = comments.data.filter(c => c.user?.login === assignee);
-                  
-                  let lastActivityDate = new Date(issue.updated_at);
-                  if (assigneeComments.length > 0) {
-                    const lastCommentDate = new Date(assigneeComments[assigneeComments.length - 1].created_at);
-                    if (lastCommentDate > lastActivityDate) {
-                      lastActivityDate = lastCommentDate;
+
+                  const events = await github.paginate(github.rest.issues.listEvents, {
+                    owner,
+                    repo,
+                    issue_number: issue.number,
+                    per_page: 100,
+                  });
+
+                  const issueRefRegex = new RegExp(`#${issue.number}\\b`);
+                  let remainingAssignees = assignees.length;
+
+                  for (const assigneeObj of assignees) {
+                    const assignee = assigneeObj.login;
+
+                    // Skip if assignee already has an open PR referencing this issue
+                    const hasLinkedPR = openPRs.some(
+                      (pr) =>
+                        pr.user?.login === assignee &&
+                        (issueRefRegex.test(pr.title || '') || issueRefRegex.test(pr.body || ''))
+                    );
+                    if (hasLinkedPR) {
+                      console.log(`@${assignee} has an open PR referencing #${issue.number}; skipping.`);
+                      continue;
+                    }
+
+                    // Determine last meaningful timestamp for THIS assignee (ignoring bot comments/updates!)
+                    const assignedEvents = events
+                      .filter((ev) => ev.event === 'assigned' && ev.assignee?.login === assignee)
+                      .map((ev) => new Date(ev.created_at).getTime());
+
+                    const assigneeCommentTimes = comments
+                      .filter((c) => c.user?.login === assignee)
+                      .map((c) => new Date(c.created_at).getTime());
+
+                    const candidateTimes = [...assignedEvents, ...assigneeCommentTimes];
+                    const lastAssigneeActivityMs =
+                      candidateTimes.length > 0
+                        ? Math.max(...candidateTimes)
+                        : new Date(issue.created_at).getTime();
+
+                    const hoursSinceActivity = (nowMs - lastAssigneeActivityMs) / (1000 * 60 * 60);
+
+                    // Find the most recent 48h warning specifically mentioning this assignee
+                    const warningsForAssignee = comments
+                      .filter(
+                        (c) =>
+                          c.user?.type === 'Bot' &&
+                          c.body?.includes('<!-- 48-hour-warning -->') &&
+                          c.body?.includes(`@${assignee}`)
+                      )
+                      .map((c) => new Date(c.created_at).getTime());
+
+                    const lastWarningMs =
+                      warningsForAssignee.length > 0 ? Math.max(...warningsForAssignee) : null;
+
+                    // If assignee commented AFTER the warning, reset warning cycle
+                    const activeWarningMs =
+                      lastWarningMs && lastWarningMs > lastAssigneeActivityMs
+                        ? lastWarningMs
+                        : null;
+                    const hoursSinceWarning = activeWarningMs
+                      ? (nowMs - activeWarningMs) / (1000 * 60 * 60)
+                      : 0;
+
+                    if (
+                      activeWarningMs &&
+                      hoursSinceActivity >= unassignAfterHours &&
+                      hoursSinceWarning >= Math.max(24, unassignAfterHours - warnAfterHours)
+                    ) {
+                      console.log(`Unassigning @${assignee} from #${issue.number} after ${hoursSinceActivity.toFixed(1)}h inactivity.`);
+                      await github.rest.issues.removeAssignees({
+                        owner,
+                        repo,
+                        issue_number: issue.number,
+                        assignees: [assignee],
+                      });
+                      remainingAssignees--;
+                      await github.rest.issues.createComment({
+                        owner,
+                        repo,
+                        issue_number: issue.number,
+                        body: `### Automatic Unassignment\n\n@${assignee}, there has been no update or linked PR for over **${unassignAfterHours} hours**, so we have freed this issue for others.\n\nIf you are still working on it, just comment \`/assign\` anytime to pick it back up!`,
+                      });
+                    } else if (!activeWarningMs && hoursSinceActivity >= warnAfterHours) {
+                      console.log(`Warning @${assignee} on #${issue.number} after ${hoursSinceActivity.toFixed(1)}h inactivity.`);
+                      await github.rest.issues.createComment({
+                        owner,
+                        repo,
+                        issue_number: issue.number,
+                        body: `<!-- 48-hour-warning -->\n### Activity Check\n\nHi @${assignee}! You have been assigned to this issue for over **${warnAfterHours} hours** without an update or linked PR.\n\nAre you still working on this? Please drop a quick status comment (or comment \`/unassign\` if you'd like to release it).\n\n_If we don't hear back within 24 hours, the issue will be opened up for another contributor._`,
+                      });
                     }
                   }
-                  
-                  const hoursSinceActivity = (nowMs - lastActivityDate.getTime()) / (1000 * 60 * 60);
-                  
-                  // Check if bot already warned them
-                  const botWarnings = comments.data.filter(c => c.user?.type === 'Bot' && c.body?.includes('48-hour-warning'));
-                  const hasBeenWarned = botWarnings.length > 0;
-                  
-                  if (hoursSinceActivity >= 72 && hasBeenWarned) {
-                    // Unassign
-                    console.log(`Unassigning @${assignee} from #${issue.number} due to 72h inactivity.`);
-                    await github.rest.issues.removeAssignees({
-                      owner, repo, issue_number: issue.number, assignees: [assignee]
-                    });
-                    await github.rest.issues.createComment({
-                      owner, repo, issue_number: issue.number, 
-                      body: `### 🕒 Automatic Unassignment\n\n@${assignee}, as there has been no activity on this issue for over 72 hours, you have been automatically unassigned to allow others to contribute.\n\nIf you are still working on this, feel free to comment \`/assign\` to take it back!`
-                    });
-                  } else if (hoursSinceActivity >= 48 && !hasBeenWarned) {
-                    // Warn
-                    console.log(`Warning @${assignee} on #${issue.number} for 48h inactivity.`);
-                    await github.rest.issues.createComment({
-                      owner, repo, issue_number: issue.number, 
-                      body: `<!-- 48-hour-warning -->\n### 🕒 Activity Check\n\nHi @${assignee}! You were assigned to this issue over **48 hours** ago. \n\nAre you still working on this? If so, please provide a quick status update comment.\n\n*If we don't hear back within the next 24 hours, you will be automatically unassigned.*`
-                    });
+
+                  // Clean up status: in-progress if no assignees remain
+                  const hasInProgress = (issue.labels || []).some((l) => l.name === 'status: in-progress');
+                  if (remainingAssignees <= 0 && hasInProgress) {
+                    try {
+                      await github.rest.issues.removeLabel({
+                        owner,
+                        repo,
+                        issue_number: issue.number,
+                        name: 'status: in-progress',
+                      });
+                    } catch {
+                      // Ignore if already removed
+                    }
                   }
                 }
               } catch (e) {
-                console.error("Error running 48-hour assignment tracker:", e);
+                console.error('Error running assignment tracker:', e);
               }
             }
