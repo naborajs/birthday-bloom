@@ -6,7 +6,19 @@
   "issues": {
     "maxOpenWithoutPR": 3,
     "staleDays": 14,
-    "closeStaleDays": 21
+    "closeStaleDays": 21,
+    "exemptLabels": [
+      "good first issue",
+      "help wanted",
+      "first-time-contributor",
+      "status: in-progress",
+      "status: blocked",
+      "security"
+    ]
+  },
+  "assignments": {
+    "warnAfterHours": 48,
+    "unassignAfterHours": 72
   },
   "prs": {
     "maxOpen": 5,
@@ -22,7 +34,7 @@
   },
   "protections": {
     "restrictedLabels": ["level:advanced", "pr-level:major", "security"],
-    "forbiddenPaths": ["^\\.env.*", "^node_modules/", "^dist/"],
+    "forbiddenPaths": ["^\\.env$", "^\\.env\\.(?!example$).+", "^node_modules/", "^dist/"],
     "lockfiles": {
       "requireSourceChange": true,
       "pairs": {
@@ -34,7 +46,7 @@
   },
   "metrics": {
     "enableMilestoneCelebrations": true,
-    "milestones": [1, 5, 10, 50]
+    "milestones": [1, 5, 10, 25, 50]
   },
   "typeMapping": {
     "enhancement": ["feat", "feature"],
@@ -48,19 +60,21 @@
     "performance": ["perf", "performance"]
   },
   "typePathHeuristics": {
-    "documentation": ["obsidian-docs/**/*", "*.md"],
-    "ci-cd": [".github/workflows/**/*", "vercel.json", "package.json", "package-lock.json"],
+    "documentation": ["docs/**/*", "obsidian-docs/**/*", "*.md"],
+    "ci-cd": [".github/**/*", "vercel.json", "package.json", "package-lock.json"],
     "test": ["src/test/**/*", "src/**/*.test.ts", "src/**/*.test.tsx"],
     "style": ["src/**/*.css", "tailwind.config.ts"],
     "refactor": ["src/utils/**/*", "src/lib/**/*", "src/features/core/store/**/*"]
   },
   "areaMapping": {
     "area:frontend": ["src/components/**/*", "src/pages/**/*", "src/features/cinematic-story/**/*", "src/App.tsx", "src/App.css"],
-    "area:core": ["src/features/core/**/*", "src/lib/**/*", "src/services/**/*"],
-    "customization": ["src/config/**/*", ".env.example"],
-    "documentation": ["obsidian-docs/**/*", "*.md"],
-    "ci-cd": [".github/workflows/**/*", "vercel.json"],
-    "test": ["src/test/**/*", "src/**/*.test.ts", "src/**/*.test.tsx", "src/main.test.tsx"]
+    "area:core": ["src/features/core/**/*", "src/lib/**/*", "src/i18n/**/*"],
+    "area: 3d-webgl": ["src/components/birthday/Cake3D.tsx", "src/components/birthday/CakeKnife*.tsx", "src/components/birthday/CakeCutting.tsx"],
+    "area: animations": ["src/components/birthday/*Firework*", "src/components/birthday/*Confetti*", "src/components/birthday/*Heart*", "src/components/birthday/*Sparkle*", "src/components/birthday/*Floating*", "src/components/birthday/*Balloon*", "src/components/birthday/ShootingStars.tsx"],
+    "customization": ["src/config/**/*", ".env.example", "ENV_GUIDE.md"],
+    "documentation": ["docs/**/*", "obsidian-docs/**/*", "*.md"],
+    "ci-cd": [".github/**/*", "vercel.json"],
+    "test": ["src/test/**/*", "src/**/*.test.ts", "src/**/*.test.tsx"]
   },
   "labels": [
     { "name": "good first issue", "color": "7057ff", "description": "Good for newcomers and first-time open source contributors" },
@@ -83,8 +97,8 @@
     { "name": "level:beginner", "color": "9fedab", "description": "Good first issue, simple tasks" },
     { "name": "level:intermediate", "color": "fcf692", "description": "Requires basic knowledge of React/Tailwind" },
     { "name": "level:advanced", "color": "ff9999", "description": "Complex animation, state management, or performance tuning" },
-    { "name": "pr-level:trivial", "color": "c5def5", "description": "Trivial PR: typo fixes, <10 lines, 1 file" },
-    { "name": "pr-level:beginner", "color": "9fedab", "description": "Beginner PR: <50 lines, <=3 files" },
+    { "name": "pr-level:trivial", "color": "c5def5", "description": "Trivial PR: typo fixes, <=10 lines, 1 file" },
+    { "name": "pr-level:beginner", "color": "9fedab", "description": "Beginner PR: <=50 lines, <=3 files" },
     { "name": "pr-level:intermediate", "color": "fcf692", "description": "Intermediate PR: <=300 lines, <=10 files" },
     { "name": "pr-level:advanced", "color": "ff9999", "description": "Advanced PR: <=800 lines, <=25 files" },
     { "name": "pr-level:major", "color": "e11d21", "description": "Major PR: >800 lines or >25 files - needs extra maintainer attention" },
@@ -105,9 +119,9 @@
     { "name": "resolution: wontfix", "color": "ffffff", "description": "Decided not to fix or implement" },
     { "name": "resolution: solved-by-config", "color": "c5def5", "description": "Resolved by configuration / env change" },
     { "name": "status: triage", "color": "6bc5e8", "description": "Needs triage review" },
-    { "name": "status: help-wanted", "color": "c2e0c6", "description": "Community help requested" },
     { "name": "status: in-progress", "color": "fef2c0", "description": "Active development ongoing" },
-    { "name": "status: blocked", "color": "e11d21", "description": "Waiting on details or dependencies" }
+    { "name": "status: blocked", "color": "e11d21", "description": "Waiting on details or dependencies" },
+    { "name": "status:stale", "color": "cfd3d7", "description": "No recent activity; exempt labels are never marked stale" }
   ],
   "labelsToDelete": [
     "level 1", "level 2", "level 3", "level 4", "level 5", "level 6", "level 7",
@@ -115,6 +129,7 @@
     "type:feature", "type:bugfix", "type:docs", "type:refactor", "type:chore",
     "type:test", "type:ci", "type:style", "type:performance",
     "area:customization", "area:docs", "area:ci-cd", "area:tests",
-    "scope: animation", "scope: core", "scope: ui-ux", "scope: assets"
+    "scope: animation", "scope: core", "scope: ui-ux", "scope: assets",
+    "status: help-wanted"
   ]
 }
