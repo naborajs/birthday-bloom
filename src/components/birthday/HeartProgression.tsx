@@ -299,7 +299,7 @@ export const HeartProgression = ({ stage, onRevealComplete }: HeartProgressionPr
         <FourCornerMerge onDone={() => onRevealComplete?.()}/>
       </div>);
     }
-    const sizeClass = "w-16 h-14 md:w-20 md:h-18";
+    const sizeClass = "w-16 h-14 md:w-20 md:h-[72px]";
     return (<div className="relative flex flex-col items-center justify-center">
       <div className={`relative transition-all duration-1000 ${sizeClass}`}>
         <HeartSVG stage={stage} glowing={false}/>
