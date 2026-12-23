@@ -1,20 +1,52 @@
-name: Pull Request Labeler
+name: Pull Request Triage & Labeler
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ["CI"]
+    types: [requested, completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to triage manually"
+        required: true
+        type: string
 
 permissions:
   contents: read
   pull-requests: write
+  issues: write
+  checks: write
+
+concurrency:
+  group: pr-triage-${{ github.event.workflow_run.head_sha || github.event.inputs.pr_number || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
-  label:
-    name: Auto-label PR
+  triage:
+    name: Triage & Label PR
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Skip non-PR CI runs (e.g. direct pushes to main)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.event == 'pull_request' ||
+      github.event.workflow_run.event == 'pull_request_target'
     steps:
-      - name: Label Pull Request
-        uses: actions/labeler@v5
+      - name: Checkout base repository scripts only
+        uses: actions/checkout@v7
         with:
-          repo-token: "${{ secrets.GITHUB_TOKEN }}"
-          sync-labels: true
+          sparse-checkout: |
+            .github/automation.config.json
+            .github/scripts/pr-triage.js
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Run PR Triage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.inputs.pr_number || '' }}
+        run: node .github/scripts/pr-triage.js
