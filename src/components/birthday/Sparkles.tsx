@@ -44,7 +44,7 @@ export const Sparkles = ({ count = 20 }: {
             color: orbColors[i % orbColors.length],
         })));
     }, [count]);
-    return (<div className="fixed inset-0 pointer-events-none z-5">
+    return (<div className="fixed inset-0 pointer-events-none z-[5]">
       
       {sparkles.map((s) => (<div key={s.id} className="absolute" style={{
                 left: `${s.x}%`,

@@ -597,7 +597,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                     </div>
 
                     {/* ── Instagram Direct Message Header Bar ── */}
-                    <header className="relative z-20 px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center justify-between border-b border-white/8 bg-[#130311]/95 sm:backdrop-blur-md shrink-0">
+                    <header className="relative z-20 px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center justify-between border-b border-white/[0.08] bg-[#130311]/95 sm:backdrop-blur-md shrink-0">
                         <div className="flex items-center gap-2">
                             <button
                                 type="button"
@@ -911,7 +911,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                     </main>
 
                     {/* ── Non-Bloating Instagram Input Bar ── */}
-                    <div className="relative z-20 px-2.5 py-2 bg-[#130311]/98 sm:backdrop-blur-md border-t border-white/8 shrink-0">
+                    <div className="relative z-20 px-2.5 py-2 bg-[#130311]/[0.98] sm:backdrop-blur-md border-t border-white/[0.08] shrink-0">
                         <div className="flex items-end gap-1.5">
                             {/* Blue Camera Button */}
                             <button
@@ -1005,7 +1005,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                 animate={{ height: "auto", opacity: 1 }}
                                 exit={{ height: 0, opacity: 0 }}
                                 transition={{ duration: 0.28, ease: "easeInOut" }}
-                                className="relative z-20 bg-[#120310]/98 sm:backdrop-blur-md border-t border-white/8 px-1.5 pt-1.5 pb-1.5 select-none shrink-0 overflow-hidden"
+                                className="relative z-20 bg-[#120310]/[0.98] sm:backdrop-blur-md border-t border-white/[0.08] px-1.5 pt-1.5 pb-1.5 select-none shrink-0 overflow-hidden"
                             >
                                 {/* Live iOS Predictive Text Suggestion Bar */}
                                 <div
@@ -1144,7 +1144,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                             className={`flex-1 h-8 sm:h-9 rounded-[6px] flex items-center justify-center text-[12px] font-medium tracking-normal normal-case transition-all duration-75 ${
                                                 activeKey === "space"
                                                     ? "bg-[#121217] text-rose-200 scale-[0.95] translate-y-[1.5px] brightness-75 shadow-inner ring-1 ring-rose-500/50"
-                                                    : "bg-[#332530] text-white/85 shadow-[0_1.5px_0_#000000] border-t border-white/12"
+                                                    : "bg-[#332530] text-white/85 shadow-[0_1.5px_0_#000000] border-t border-white/[0.12]"
                                             }`}
                                         >
                                             space
@@ -1192,7 +1192,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
 
                                 {/* Glassmorphic Card Container */}
                                 <div
-                                    className="relative w-full overflow-hidden p-5 sm:p-6 rounded-[26px] bg-gradient-to-b from-[#210927]/96 via-[#140618]/98 to-[#0B020E]/98 border border-rose-400/40 backdrop-blur-sm text-center"
+                                    className="relative w-full overflow-hidden p-5 sm:p-6 rounded-[26px] bg-gradient-to-b from-[#210927]/[0.96] via-[#140618]/[0.98] to-[#0B020E]/[0.98] border border-rose-400/40 backdrop-blur-sm text-center"
                                     style={{ boxShadow: "0 25px 70px rgba(0,0,0,0.95), 0 0 35px rgba(244,63,94,0.35), inset 0 1px 2px rgba(255,255,255,0.35)" }}
                                 >
                                     {/* Shimmer line on top rim */}

@@ -368,7 +368,7 @@ export const EnvelopeLetterScene = ({
                             transition={{ duration: 0.6, delay: 0.25, type: "spring", stiffness: 180 }}
                             className="absolute top-5 sm:top-6 right-5 sm:right-7 z-20 cursor-pointer"
                         >
-                            <div className="relative w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#8C0B2B] via-[#C9184A] to-[#FF4D6D] shadow-[0_8px_22px_rgba(140,11,43,0.65),inset_0_3px_6px_rgba(255,255,255,0.45),inset_0_-3px_6px_rgba(0,0,0,0.5)] border-2 border-[#FFD166]/60 flex items-center justify-center">
+                            <div className="relative w-[52px] h-[52px] sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#8C0B2B] via-[#C9184A] to-[#FF4D6D] shadow-[0_8px_22px_rgba(140,11,43,0.65),inset_0_3px_6px_rgba(255,255,255,0.45),inset_0_-3px_6px_rgba(0,0,0,0.5)] border-2 border-[#FFD166]/60 flex items-center justify-center">
                                 {/* Debossed Inner Ring */}
                                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/25 flex items-center justify-center shadow-inner">
                                     <Heart size={18} fill="white" className="text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]" />

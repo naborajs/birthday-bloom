@@ -338,7 +338,7 @@ export const PhotoGallery = () => {
       </section>
 
       <AnimatePresence>
-        {lightbox !== null && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/96 sm:backdrop-blur-md p-4 sm:p-8" onClick={() => setLightbox(null)}>
+        {lightbox !== null && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/[0.96] sm:backdrop-blur-md p-4 sm:p-8" onClick={() => setLightbox(null)}>
             <motion.div initial={{ scale: 0.7, opacity: 0, rotateX: 20 }} animate={{ scale: 1, opacity: 1, rotateX: 0 }} exit={{ scale: 1.2, opacity: 0 }} className="relative max-w-7xl w-full" onClick={(e) => e.stopPropagation()}>
               <img
                 src={fallbackUrls[photos[lightbox].key] || photos[lightbox].src}

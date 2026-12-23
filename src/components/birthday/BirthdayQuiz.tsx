@@ -252,7 +252,7 @@ export const BirthdayQuiz = () => {
                 let btnStyle = "bg-white/5 border-white/10 hover:bg-white/10 hover:border-primary/50 text-foreground";
                 if (selected !== null) {
                     if (isCorrect)
-                        btnStyle = "bg-green-500/20 border-green-500 text-green-300 scale-102";
+                        btnStyle = "bg-green-500/20 border-green-500 text-green-300 scale-[1.02]";
                     else if (isSelected)
                         btnStyle = "bg-red-500/20 border-red-500 text-red-300";
                     else
