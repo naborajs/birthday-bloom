@@ -220,7 +220,7 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
               onClick={() => setActiveTab('share')}
               className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
                 activeTab === 'share'
-                  ? 'bg-primary text-black shadow-lg font-bold'
+                  ? 'bg-primary text-primary-foreground shadow-lg font-bold'
                   : 'text-white/60 hover:text-white'
               }`}
             >
@@ -232,7 +232,7 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
               onClick={() => setActiveTab('customize')}
               className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
                 activeTab === 'customize'
-                  ? 'bg-primary text-black shadow-lg font-bold'
+                  ? 'bg-primary text-primary-foreground shadow-lg font-bold'
                   : 'text-white/60 hover:text-white'
               }`}
             >
@@ -379,7 +379,7 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
               type="button"
               onClick={handleCopyLink}
               aria-label="Copy share link"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-black transition-all hover:brightness-110 active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-all hover:brightness-110 active:scale-95"
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
               {copied ? "Copied!" : "Copy"}
@@ -399,10 +399,10 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
           )}
 
           {/* Footer Branding */}
-          <div className="mt-6 text-center text-[10px] text-white/40 tracking-wider uppercase flex items-center justify-center gap-1.5">
+          <div className="mt-6 text-center text-[10px] text-white/70 tracking-wider uppercase flex items-center justify-center gap-1.5">
             <Heart size={10} className="text-primary fill-primary" />
             <span>Birthday Bloom • Crafted with Love</span>
-            <Globe size={10} className="text-white/40" />
+            <Globe size={10} className="text-white/70" />
           </div>
         </motion.div>
       </div>

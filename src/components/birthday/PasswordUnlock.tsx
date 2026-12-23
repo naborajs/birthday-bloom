@@ -173,7 +173,7 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
         <h2 className="font-display text-2xl md:text-3xl font-black text-white mb-2 uppercase tracking-wide">
           {unlocked ? t('common.verificationSuccessful') : t('common.unlockMagic')}
         </h2>
-        <p className="text-white/40 text-xs md:text-sm tracking-widest uppercase mb-8">
+        <p className="text-white/70 text-xs md:text-sm tracking-widest uppercase mb-8">
           {unlocked ? t('common.preparingSurprise') : t('common.enterPasscode')}
         </p>
 

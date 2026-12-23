@@ -307,7 +307,7 @@ export const MainBirthday = () => {
                   <div className="mx-auto inline-flex rounded-full bg-primary/10 px-6 py-4 text-2xl font-semibold text-primary shadow-[0_20px_60px_-30px_rgba(255,255,255,0.4)]">
                     {specialCode}
                   </div>
-                  <button type="button" onClick={() => { setGiftStage('closed'); fireConfetti(); }} className="mx-auto rounded-full bg-primary px-10 py-4 text-xl font-black text-black transition-all hover:scale-105">
+                  <button type="button" onClick={() => { setGiftStage('closed'); fireConfetti(); }} className="mx-auto rounded-full bg-primary px-10 py-4 text-xl font-black text-primary-foreground transition-all hover:scale-105">
                     {isFrench ? "Fermer le cadeau" : isBengali ? "উপহার বন্ধ করুন" : isHindi ? "उपहार बंद करें" : "Close Gift"}
                   </button>
                 </div>)}
@@ -352,11 +352,11 @@ export const MainBirthday = () => {
             <span>{isFrench ? "Partager ou Créer une Surprise ✨" : isBengali ? "সারপ্রাইজ শেয়ার বা নতুন তৈরি করুন ✨" : isHindi ? "सरप्राइज शेयर करें या नया बनाएं ✨" : "Share Surprise or Create Yours ✨"}</span>
           </button>
         </div>
-        <p className="text-white/30 text-sm tracking-[0.15em]">
+        <p className="text-white/75 text-sm tracking-[0.15em]">
           {isFrench ? "Avec amour de" : isBengali ? "ভালোবাসায়" : isHindi ? "प्यार से" : "With love from"}{' '}
-          <span className="text-white/50 font-semibold">{senderName || 'Someone Special'}</span>
+          <span className="text-white/90 font-semibold">{senderName || 'Someone Special'}</span>
         </p>
-        <p className="mt-2 text-white/10 text-[10px] tracking-[0.3em] uppercase">
+        <p className="mt-2 text-white/70 text-[10px] tracking-[0.3em] uppercase">
           Birthday Bloom ✨
         </p>
       </footer>

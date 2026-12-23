@@ -107,3 +107,13 @@ export const getContrastRatio = (hex1: string, hex2: string): number => {
     const darker = Math.min(lum1, lum2);
     return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
 };
+
+// Crossover luminance where black and white share equal WCAG contrast: sqrt(1.05 * 0.05) - 0.05.
+const CONTRAST_CROSSOVER_LUMINANCE = Math.sqrt(1.05 * 0.05) - 0.05;
+
+/**
+ * Returns black or white foreground ink with the higher WCAG contrast ratio against the given hex color.
+ */
+export const getContrastForeground = (hex: string): "#000000" | "#FFFFFF" => {
+    return getLuminance(hex) > CONTRAST_CROSSOVER_LUMINANCE ? "#000000" : "#FFFFFF";
+};

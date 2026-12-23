@@ -5,6 +5,7 @@ import {
     hexToHSL,
     getLuminance,
     getContrastRatio,
+    getContrastForeground,
 } from "@/utils/colorUtils";
 
 describe("colorUtils", () => {
@@ -88,6 +89,21 @@ describe("colorUtils", () => {
             expect(getContrastRatio("#FFFFFF", "#000000")).toBe(
                 getContrastRatio("#000000", "#FFFFFF")
             );
+        });
+    });
+
+    describe("getContrastForeground", () => {
+        it("selects black ink for light backgrounds and white ink for dark backgrounds", () => {
+            expect(getContrastForeground("#FFFFFF")).toBe("#000000");
+            expect(getContrastForeground("#FF6B6B")).toBe("#000000");
+            expect(getContrastForeground("#FFD700")).toBe("#000000");
+            expect(getContrastForeground("#000000")).toBe("#FFFFFF");
+            expect(getContrastForeground("#1A0515")).toBe("#FFFFFF");
+            expect(getContrastForeground("#000080")).toBe("#FFFFFF");
+        });
+
+        it("falls back using the default pink luminance on invalid input", () => {
+            expect(getContrastForeground("invalid")).toBe("#000000");
         });
     });
 });
