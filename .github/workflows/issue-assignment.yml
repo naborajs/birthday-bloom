@@ -9,36 +9,131 @@ permissions:
 
 jobs:
   auto-assign:
+    name: Handle /assign & /unassign
     runs-on: ubuntu-latest
-    if: ${{ !github.event.issue.pull_request && (contains(github.event.comment.body, '/assign') || contains(github.event.comment.body, 'can I take this')) }}
+    timeout-minutes: 5
+    if: >-
+      !github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      github.event.comment.user.type != 'Bot'
     steps:
-      - name: Check if already assigned
-        id: check_assignees
-        run: |
-          if [ "${{ join(github.event.issue.assignees.*.login, '') }}" != "" ]; then
-            echo "assigned=true" >> $GITHUB_ENV
-          else
-            echo "assigned=false" >> $GITHUB_ENV
-          fi
-
-      - name: Assign Issue
-        if: env.assigned == 'false'
-        uses: actions/github-script@v7
+      - name: Process Assignment Command
+        uses: actions/github-script@v9
         with:
           script: |
-            const issueNo = context.payload.issue.number;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issueNumber = context.payload.issue.number;
             const user = context.payload.comment.user.login;
-            
-            await github.rest.issues.addAssignees({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issueNo,
-              assignees: [user]
+            const rawBody = context.payload.comment.body || '';
+
+            // Strip quoted replies and fenced code blocks so mentions in quotes/docs don't trigger
+            const cleanBody = rawBody
+              .replace(/```[\s\S]*?```/g, '')
+              .split(/\r?\n/)
+              .filter((line) => !line.trimStart().startsWith('>'))
+              .join('\n')
+              .trim();
+
+            if (!cleanBody) return;
+
+            const isNegated = /\b(don'?t|do not|never|shouldn'?t|no need to)\s+(auto[- ]?)?assign\b/i.test(cleanBody);
+            const wantsUnassign = /^\s*\/unassign\b/im.test(cleanBody) || /\b\/unassign\b/i.test(cleanBody);
+            const wantsAssign =
+              !wantsUnassign &&
+              !isNegated &&
+              (
+                /(?:^|\s)\/assign\b/i.test(cleanBody) ||
+                /\b(can i take this|i'?d like to (take|work on) this|i would like to (take|work on) this|assign (this )?(issue )?to me|may i work on this|i want to work on this|i can work on this)\b/i.test(cleanBody)
+              );
+
+            if (!wantsAssign && !wantsUnassign) return;
+
+            // Fetch fresh issue state to avoid race conditions between simultaneous commenters
+            const { data: issue } = await github.rest.issues.get({
+              owner,
+              repo,
+              issue_number: issueNumber,
             });
-            
+            if (issue.state !== 'open') return;
+
+            const currentAssignees = (issue.assignees || []).map((a) => a.login);
+
+            if (wantsUnassign) {
+              if (!currentAssignees.includes(user)) {
+                console.log(`@${user} requested /unassign on #${issueNumber} but is not assigned.`);
+                return;
+              }
+              await github.rest.issues.removeAssignees({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                assignees: [user],
+              });
+              if (currentAssignees.length === 1) {
+                try {
+                  await github.rest.issues.removeLabel({
+                    owner,
+                    repo,
+                    issue_number: issueNumber,
+                    name: 'status: in-progress',
+                  });
+                } catch {
+                  // Ignore if label was not present
+                }
+              }
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `Thanks for the update, @${user}! You have been unassigned so this issue is open for someone else to pick up.`,
+              });
+              return;
+            }
+
+            // wantsAssign
+            if (currentAssignees.includes(user)) {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `@${user}, this issue is already assigned to you! Comment \`/unassign\` anytime if you need to release it.`,
+              });
+              return;
+            }
+
+            if (currentAssignees.length > 0) {
+              const owners = currentAssignees.map((login) => `@${login}`).join(', ');
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `Hi @${user}! This issue is currently assigned to ${owners}.\n\nFeel free to pick up another unassigned [\`good first issue\`](https://github.com/${owner}/${repo}/labels/good%20first%20issue) — or check back if this one opens up!`,
+              });
+              return;
+            }
+
+            await github.rest.issues.addAssignees({
+              owner,
+              repo,
+              issue_number: issueNumber,
+              assignees: [user],
+            });
+
+            try {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                labels: ['status: in-progress'],
+              });
+            } catch (err) {
+              console.warn('Could not add status: in-progress label:', err.message);
+            }
+
             await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issueNo,
-              body: `### 🌸 Welcome to Birthday Bloom!\n\nHello @${user}, this issue has been successfully assigned to you! \n\n**Important Rule:** If there is no activity (no comments or linked PRs) from you in the next **48 hours**, you may be automatically unassigned so others can take over.\n\nHappy coding! 🚀`
+              owner,
+              repo,
+              issue_number: issueNumber,
+              body: `Assigned to you, @${user}!\n\nPlease follow [CONTRIBUTING.md](https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md) and link \`Closes #${issueNumber}\` in your PR. Comment \`/unassign\` anytime if you need to step away (idle assignments reopen after 72h).`,
             });
