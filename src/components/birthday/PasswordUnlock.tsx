@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Lock, Unlock, HelpCircle, ArrowRight } from "lucide-react";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useSoundManager } from "./SoundManager";
-import { getEffectivePassword, validateCelebrationPassword } from "@/utils/password";
+import { validateCelebrationPassword } from "@/utils/password";
 import { useConfetti } from "./Confetti";
 import { useTranslation } from "@/i18n";
 interface PasswordUnlockProps {
@@ -21,7 +21,6 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
     const { playType, playWhoosh, playReveal, playBoom } = useSoundManager();
     const { fireStars, fireConfetti } = useConfetti();
     const primaryColor = config.favoriteColor || "#FF6B6B";
-    const expectedPassword = getEffectivePassword(config);
     const isNumericFormat = ['MMDD', 'DDMM', 'YYYYMMDD', 'YYYY'].includes(config.passwordFormat || 'MMDD');
     useEffect(() => {
         if (attempts >= 2) {

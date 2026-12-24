@@ -1172,6 +1172,11 @@ describe("Tier 2: Boundary & Corner Cases (Adversarial Edge Verification)", () =
 
     it("T2.24: AUDIO_ASSETS provides fallback background music when env is unset", () => {
       expect(AUDIO_ASSETS).toBeDefined();
+      expect(AUDIO_ASSETS).toHaveProperty("bgmUrl");
+      expect(AUDIO_ASSETS.bgmUrl === null || typeof AUDIO_ASSETS.bgmUrl === "string").toBe(true);
+      if (typeof AUDIO_ASSETS.bgmUrl === "string") {
+        expect(AUDIO_ASSETS.bgmUrl.length).toBeGreaterThan(0);
+      }
       expect(AUDIO_ASSETS).toHaveProperty("soundEffectsEnabled");
       expect(typeof AUDIO_ASSETS.soundEffectsEnabled).toBe("boolean");
     });

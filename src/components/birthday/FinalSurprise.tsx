@@ -14,15 +14,15 @@ export const FinalSurprise = () => {
     const { config } = useBirthdayStore();
     const { isHindi, isBengali, isFrench, language } = useTranslation();
     const isMobile = useIsMobile();
-    const allMemories = config.specialMemories || [];
     const memories = useMemo(() => {
+        const allMemories = config.specialMemories || [];
         return allMemories
             .map(m => ({
                 text: m.text,
                 image: m.image ? normalizeImageUrl(m.image) : undefined,
             }))
             .filter(m => m.text && (isRealImageUrl(m.image) || !m.image));
-    }, [allMemories]);
+    }, [config.specialMemories]);
     const hasRealMemories = memories.length > 0 && memories.some(m => isRealImageUrl(m.image));
     const primaryColor = config.favoriteColor || "#ff0080";
     const isValidVideo = isValidVideoUrl(config.finalVideoUrl);

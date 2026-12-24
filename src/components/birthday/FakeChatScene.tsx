@@ -140,7 +140,6 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
     const { name, relationship, favoriteColor, gender } = config;
 
     const isMale = gender === "male";
-    const isFemale = gender === "female";
     const primaryColor = favoriteColor || "#FF2A6D";
 
     const basicText = t("common.happyBirthday");
