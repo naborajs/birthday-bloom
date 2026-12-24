@@ -1,19 +1,22 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import { MotionGlobalConfig } from 'framer-motion';
 import { FakeChatScene } from '@/components/birthday/FakeChatScene';
 import { useBirthdayStore } from '@/features/core/store/useBirthdayStore';
 
 // Mock SoundManager to prevent audio exceptions
-vi.mock('@/components/birthday/SoundManager', () => ({
-    useSoundManager: () => ({
+vi.mock('@/components/birthday/SoundManager', () => {
+    // Same object on every render like the real hook, otherwise each keystroke restarts the typing
+    const sounds = {
         playType: vi.fn(),
         playWhoosh: vi.fn(),
         playReveal: vi.fn(),
         playPop: vi.fn(),
         playFanfare: vi.fn(),
         startMusic: vi.fn(),
-    }),
-}));
+    };
+    return { useSoundManager: () => sounds };
+});
 
 describe('FakeChatScene Component (Instagram DM Style)', () => {
     beforeEach(() => {
@@ -30,6 +33,11 @@ describe('FakeChatScene Component (Instagram DM Style)', () => {
                 birthdayDate: new Date('2026-07-14'),
             },
         });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        MotionGlobalConfig.skipAnimations = false;
     });
 
     it('renders Instagram DM header with story ring avatar, contact name, and action icons', () => {
@@ -96,6 +104,25 @@ describe('FakeChatScene Component (Instagram DM Style)', () => {
         expect(backspaceBtn).toBeTruthy();
         const keyboardSendBtn = screen.getByRole('button', { name: /keyboard send/i });
         expect(keyboardSendBtn).toBeTruthy();
+    });
+
+    it('types Hindi conjuncts as whole characters', async () => {
+        vi.useFakeTimers();
+        MotionGlobalConfig.skipAnimations = true;
+        useBirthdayStore.setState({
+            config: { ...useBirthdayStore.getState().config, language: 'hi' },
+        });
+        render(<FakeChatScene onComplete={vi.fn()} />);
+
+        const typed: string[] = [];
+        for (let i = 0; i < 80; i++) {
+            await act(() => vi.advanceTimersByTimeAsync(25));
+            typed.push(screen.getByTestId('keypad-predictive-bar').textContent ?? '');
+        }
+
+        // जन्मदिन goes straight from ज to जन्म, never through a dangling जन्
+        expect(typed.some((text) => text.includes('"जन्म"'))).toBe(true);
+        expect(typed.some((text) => text.includes('"जन्"'))).toBe(false);
     });
 });
 

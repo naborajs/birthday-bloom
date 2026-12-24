@@ -5,6 +5,7 @@ import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useTranslation } from "@/i18n";
 import { getTemplateEmojiKit } from "@/config/emojiKits";
 import { normalizeImageUrl } from "@/utils/mediaUtils";
+import { splitGraphemes } from "@/utils/textUtils";
 import {
     ChevronLeft,
     Phone,
@@ -321,9 +322,9 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
 
         const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-        // Convert to code-point arrays so multi-byte emojis (💝, 🌟) never split into surrogate halves ()
-        const basicChars = Array.from(basicText);
-        const heartfeltChars = Array.from(heartfeltText);
+        // Type whole characters so emojis and Hindi/Bengali conjuncts never show up half finished
+        const basicChars = splitGraphemes(basicText);
+        const heartfeltChars = splitGraphemes(heartfeltText);
 
         const runSequence = async () => {
             // Initial breathing pause
