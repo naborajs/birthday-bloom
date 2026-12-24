@@ -183,7 +183,7 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
               id="passcode-input"
               aria-label={t('common.enterPasscodePlaceholder')}
               type="text"
-              inputMode="text"
+              inputMode={isNumericFormat ? "numeric" : "text"}
               value={password}
               onChange={handleInputChange}
               placeholder={isNumericFormat ? "••••" : t('common.enterPasscodePlaceholder')}

@@ -988,7 +988,7 @@ describe("Tier 4: Real-World Celebration Workload Scenarios", () => {
 
     // Canonical & Viewport
     expect(html).toContain('<link rel="canonical" href="https://birthday-bloom.vercel.app/" />');
-    expect(html).toContain('name="viewport" content="width=device-width, initial-scale=1.0"');
+    expect(html).toContain('name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"');
 
     // OpenGraph & Twitter
     expect(html).toContain('property="og:title"');

@@ -106,6 +106,35 @@ describe('FakeChatScene Component (Instagram DM Style)', () => {
         expect(keyboardSendBtn).toBeTruthy();
     });
 
+    it("renders accessible Skip control that instantly completes the scene", async () => {
+        vi.useFakeTimers();
+        MotionGlobalConfig.skipAnimations = true;
+        const onComplete = vi.fn();
+        render(<FakeChatScene onComplete={onComplete} />);
+
+        const skip = screen.getByRole('button', { name: /skip/i });
+        fireEvent.click(skip);
+
+        await act(() => vi.advanceTimersByTimeAsync(300));
+        expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it("portals floating hearts to document.body so the transformed phone frame cannot clip them", () => {
+        MotionGlobalConfig.skipAnimations = true;
+        const onComplete = vi.fn();
+        const { container } = render(<FakeChatScene onComplete={onComplete} />);
+
+        const badge = screen.getByRole('button', { name: /Floating celebration badge 1/i });
+        fireEvent.click(badge);
+
+        const hearts = document.querySelectorAll('[data-testid="floating-heart"]');
+        expect(hearts.length).toBeGreaterThan(0);
+        hearts.forEach((heart) => {
+            expect(heart.parentElement).toBe(document.body);
+            expect(container.contains(heart)).toBe(false);
+        });
+    });
+
     it('types Hindi conjuncts as whole characters', async () => {
         vi.useFakeTimers();
         MotionGlobalConfig.skipAnimations = true;

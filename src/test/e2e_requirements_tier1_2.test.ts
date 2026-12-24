@@ -906,7 +906,7 @@ describe("Tier 1: Feature Coverage (Opaque-Box Requirement Verification)", () =>
     it("12.5: index.html contains meta description and mobile viewport configuration", () => {
       const indexPath = path.join(rootDir, "index.html");
       const html = fs.readFileSync(indexPath, "utf-8");
-      expect(html).toContain('name="viewport" content="width=device-width, initial-scale=1.0"');
+      expect(html).toContain('name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"');
       expect(html).toContain('name="description"');
     });
   });

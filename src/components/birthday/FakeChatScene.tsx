@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, memo } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSoundManager } from "./SoundManager";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
@@ -465,11 +466,27 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center select-none bg-black/80 sm:backdrop-blur-sm p-2 sm:p-6 overflow-hidden"
+            className="fixed inset-0 z-50 flex items-center justify-center select-none bg-black/80 sm:backdrop-blur-sm overflow-hidden"
             style={{
                 perspective: "1400px",
+                paddingTop: "max(0.5rem, env(safe-area-inset-top))",
+                paddingRight: "max(0.5rem, env(safe-area-inset-right))",
+                paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
+                paddingLeft: "max(0.5rem, env(safe-area-inset-left))",
             }}
         >
+            {/* Accessible Skip / Reveal All control */}
+            {phase !== "done" && (
+                <button
+                    type="button"
+                    onClick={handleInstantComplete}
+                    aria-label={t("common.skip")}
+                    className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-50 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-sm text-white/80 hover:text-white text-[11px] font-semibold tracking-wide transition-all active:scale-95"
+                >
+                    {t("common.skip")}
+                </button>
+            )}
+
             {/* ── Seamless Atmospheric Dark Romantic Backdrop ── */}
             <div
                 className="absolute inset-0 pointer-events-none opacity-95 transition-opacity duration-1000"
@@ -497,7 +514,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                     transform: "perspective(1400px) rotateX(1.8deg) rotateY(-1.2deg)",
                     boxShadow: "0 30px 90px rgba(0,0,0,0.92), 0 0 35px rgba(255,42,109,0.12), inset 0 1px 2px rgba(255,255,255,0.35)",
                 }}
-                className="relative w-[92vw] max-w-[362px] h-[83dvh] max-h-[720px] sm:max-w-[388px] sm:h-[87vh] sm:max-h-[790px] mb-8 sm:mb-2 p-[4px] sm:p-[5px] rounded-[44px] sm:rounded-[50px] bg-gradient-to-br from-[#2D242B] via-[#171115] to-[#251D23] flex flex-col will-change-transform animate-subtle-float"
+                className="relative w-[92vw] max-w-[362px] h-[83dvh] max-h-[720px] sm:max-w-[388px] sm:h-[87vh] sm:max-h-[790px] mb-8 sm:mb-2 p-[4px] sm:p-[5px] rounded-[44px] sm:rounded-[50px] bg-gradient-to-br from-[#2D242B] via-[#171115] to-[#251D23] flex flex-col"
             >
                 {/* 3D Parallax Floating Template Emoji Orbs Around Smartphone Bezel */}
                 {[
@@ -1174,7 +1191,10 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                     </AnimatePresence>
 
                     {/* iOS Home Indicator Bar */}
-                    <div className="relative z-20 bg-[#18181D]/95 pb-1.5 pt-1 flex justify-center shrink-0">
+                    <div
+                        className="relative z-20 bg-[#18181D]/95 pb-1.5 pt-1 flex justify-center shrink-0"
+                        style={{ paddingBottom: "max(0.375rem, env(safe-area-inset-bottom))" }}
+                    >
                         <div className="w-28 h-1 rounded-full bg-white/30" />
                     </div>
 
@@ -1186,14 +1206,14 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, scale: 1.05 }}
                                 transition={{ type: "spring", stiffness: 280, damping: 22 }}
-                                className="absolute inset-x-3 sm:inset-x-4 top-[24%] z-30 flex flex-col items-center"
+                                className="absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain"
                             >
                                 {/* Glowing Ambient Aura Halo */}
-                                <div className="absolute -inset-3 rounded-[32px] bg-gradient-to-r from-rose-500/35 via-pink-500/25 to-amber-500/35 blur-xl -z-10 animate-pulse pointer-events-none" />
+                                <div className="absolute inset-x-3 rounded-[32px] bg-gradient-to-r from-rose-500/35 via-pink-500/25 to-amber-500/35 blur-xl -z-10 animate-pulse pointer-events-none" />
 
                                 {/* Glassmorphic Card Container */}
                                 <div
-                                    className="relative w-full overflow-hidden p-5 sm:p-6 rounded-[26px] bg-gradient-to-b from-[#210927]/[0.96] via-[#140618]/[0.98] to-[#0B020E]/[0.98] border border-rose-400/40 backdrop-blur-sm text-center"
+                                    className="relative w-full max-h-full overflow-y-auto my-auto p-4 sm:p-6 rounded-[26px] bg-gradient-to-b from-[#210927]/[0.96] via-[#140618]/[0.98] to-[#0B020E]/[0.98] border border-rose-400/40 backdrop-blur-sm text-center"
                                     style={{ boxShadow: "0 25px 70px rgba(0,0,0,0.95), 0 0 35px rgba(244,63,94,0.35), inset 0 1px 2px rgba(255,255,255,0.35)" }}
                                 >
                                     {/* Shimmer line on top rim */}
@@ -1253,7 +1273,14 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                         )}
                     </AnimatePresence>
 
-                    {/* ── Interactive Floating Hearts Overlay (Burst on Double-Tap/Click) ── */}
+                    {/* Floating hearts are portaled to document.body below so the
+                        transformed phone frame never clips or offsets them. */}
+                </div>
+            </motion.div>
+
+            {/* ── Interactive Floating Hearts Overlay (Burst on Double-Tap/Click) ── */}
+            {typeof document !== "undefined" &&
+                createPortal(
                     <AnimatePresence>
                         {floatingHearts.map((heart) => (
                             <motion.div
@@ -1266,14 +1293,16 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                     x: heart.x + (Math.random() - 0.5) * 40,
                                 }}
                                 transition={{ duration: 1.1, ease: "easeOut" }}
-                                className="fixed z-50 pointer-events-none text-rose-500 drop-shadow-[0_0_12px_rgba(255,42,109,0.9)]"
+                                style={{ position: "fixed", left: 0, top: 0 }}
+                                className="z-[60] pointer-events-none text-rose-500 drop-shadow-[0_0_12px_rgba(255,42,109,0.9)]"
+                                data-testid="floating-heart"
                             >
                                 <Heart size={heart.size} fill="#FF2A6D" />
                             </motion.div>
                         ))}
-                    </AnimatePresence>
-                </div>
-            </motion.div>
+                    </AnimatePresence>,
+                    document.body
+                )}
         </div>
     );
 };
