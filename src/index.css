@@ -47,7 +47,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-display, 'Quicksand'), sans-serif;
+    font-family: var(--font-body, 'Quicksand'), sans-serif;
     overflow-x: hidden;
     transition: background 1.5s ease-in-out;
     position: relative;
@@ -175,10 +175,6 @@
 
   40% {
     transform: translate(3px, -3px) rotate(0.3deg);
-  }
-
-  100% {
-    transform: translate(0, 0) rotate(0deg);
   }
 }
 
@@ -424,6 +420,7 @@
 .text-gradient-romantic {
   background: linear-gradient(135deg, #ffe4ec 0%, #ff6584 50%, #ff8da1 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
