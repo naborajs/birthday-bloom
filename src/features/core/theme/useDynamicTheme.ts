@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useBirthdayStore } from '../store/useBirthdayStore';
 import { hexToRGB, hexToHSL, getContrastForeground } from '@/utils/colorUtils';
 
+const clampLightness = (value: number): number => Math.min(100, Math.max(0, value));
+
 export const useDynamicTheme = () => {
     const { favoriteColor, relationship, gender } = useBirthdayStore((state) => state.config);
     useEffect(() => {
@@ -10,6 +12,7 @@ export const useDynamicTheme = () => {
         const { r, g, b } = hexToRGB(favoriteColor);
         const primaryForeground = getContrastForeground(favoriteColor);
         const primaryForegroundHsl = primaryForeground === '#000000' ? '0 0% 0%' : '0 0% 100%';
+        const primaryLightness = clampLightness(l);
 
         let bgGradient: string;
         let glowEffect: string;
@@ -53,15 +56,53 @@ export const useDynamicTheme = () => {
             cardRadius = '2rem';
         }
 
-        let genderVars: string;
+        let glowIntensity: string;
+        let glassBlur: string;
+        let accentSoft: string | null = null;
         if (gender === 'female') {
-            genderVars = `--glow-intensity: 1.2; --glass-blur: 25px; --color-accent-soft: hsl(${h}, ${s * 0.85}%, ${l * 1.2}%);`;
+            glowIntensity = '1.2';
+            glassBlur = '25px';
+            accentSoft = `hsl(${h}, ${s * 0.85}%, ${clampLightness(l * 1.2)}%)`;
         } else if (gender === 'male') {
-            genderVars = `--glow-intensity: 0.8; --glass-blur: 15px; --color-accent-soft: hsl(${h}, ${s}%, ${l * 0.8}%);`;
+            glowIntensity = '0.8';
+            glassBlur = '15px';
+            accentSoft = `hsl(${h}, ${s}%, ${clampLightness(l * 0.8)}%)`;
         } else {
-            genderVars = `--glow-intensity: 1; --glass-blur: 20px;`;
+            glowIntensity = '1';
+            glassBlur = '20px';
         }
 
-        root.style.cssText = `--primary: ${h} ${s}% ${l}%; --primary-foreground: ${primaryForegroundHsl}; --color-primary: hsl(${h}, ${s}%, ${l}%); --color-primary-foreground: ${primaryForeground}; --color-primary-rgb: ${r}, ${g}, ${b}; --color-primary-low: hsl(${h}, ${s}%, ${l * 0.5}%); --color-primary-glow: hsla(${h}, ${s}%, ${l}%, 0.4); --bg-gradient: ${bgGradient}; --glow-effect: ${glowEffect}; --glass-opacity: ${glassOpacity}; --font-display: ${fontDisplay}; --font-body: ${fontBody}; --font-quote: ${fontQuote}; --animation-pacing: ${animationPacing}; --particle-speed: ${particleSpeed}; --card-radius: ${cardRadius}; ${genderVars}`;
+        const themeVars: Record<string, string> = {
+            '--primary': `${h} ${s}% ${primaryLightness}%`,
+            '--primary-foreground': primaryForegroundHsl,
+            '--color-primary': `hsl(${h}, ${s}%, ${primaryLightness}%)`,
+            '--color-primary-foreground': primaryForeground,
+            '--color-primary-rgb': `${r}, ${g}, ${b}`,
+            '--color-primary-low': `hsl(${h}, ${s}%, ${clampLightness(l * 0.5)}%)`,
+            '--color-primary-glow': `hsla(${h}, ${s}%, ${primaryLightness}%, 0.4)`,
+            '--bg-gradient': bgGradient,
+            '--glow-effect': glowEffect,
+            '--glass-opacity': glassOpacity,
+            '--font-display': fontDisplay,
+            '--font-body': fontBody,
+            '--font-quote': fontQuote,
+            '--animation-pacing': animationPacing,
+            '--particle-speed': particleSpeed,
+            '--card-radius': cardRadius,
+            '--glow-intensity': glowIntensity,
+            '--glass-blur': glassBlur,
+        };
+
+        if (accentSoft !== null) {
+            themeVars['--color-accent-soft'] = accentSoft;
+        }
+
+        Object.entries(themeVars).forEach(([property, value]) => {
+            root.style.setProperty(property, value);
+        });
+
+        if (accentSoft === null) {
+            root.style.removeProperty('--color-accent-soft');
+        }
     }, [favoriteColor, relationship, gender]);
 };
