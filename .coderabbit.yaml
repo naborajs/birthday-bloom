@@ -15,6 +15,9 @@ reviews:
     drafts: false
     base_branches:
       - "^main$"
+      - "^feat/.*"
+      - "^fix/.*"
+      - "^perf/.*"
   path_filters:
     - "!**/node_modules/**"
     - "!**/dist/**"

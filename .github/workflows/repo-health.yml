@@ -44,12 +44,20 @@ jobs:
             const isBotUser = (user) =>
               !user || user.type === 'Bot' || exemptUsers.has(user.login);
 
-            // 1. MERGE MILESTONE CELEBRATIONS (Event: PR closed/merged)
+            // 1. MERGE MILESTONE CELEBRATIONS (Event: PR closed/merged into main only)
             if (context.eventName === 'pull_request') {
               const pr = context.payload.pull_request;
               if (!pr || !pr.merged || !config.metrics?.enableMilestoneCelebrations) return;
+              if (pr.base?.ref !== 'main') {
+                console.log(`Skipping milestone celebration for non-main base branch (${pr.base?.ref}).`);
+                return;
+              }
               if (isBotUser(pr.user)) {
                 console.log(`Skipping milestone celebration for bot user ${pr.user?.login}.`);
+                return;
+              }
+              if (pr.user?.login === owner) {
+                console.log(`Skipping milestone celebration for repository owner @${owner}.`);
                 return;
               }
 
@@ -70,7 +78,7 @@ jobs:
                 }
 
                 const searchResult = await github.rest.search.issuesAndPullRequests({
-                  q: `repo:${owner}/${repo} is:pr is:merged author:${author}`,
+                  q: `repo:${owner}/${repo} is:pr is:merged base:main author:${author}`,
                 });
                 const mergeCount = searchResult.data.total_count;
 
