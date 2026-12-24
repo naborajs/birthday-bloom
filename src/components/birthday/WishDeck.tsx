@@ -186,7 +186,7 @@ const WishCard = ({
                                 </p>
                             </div>
                         ) : (
-                            <p className="font-handwritten text-xl sm:text-2xl md:text-[1.65rem] text-[#2B1B0E] leading-relaxed tracking-wide">
+                            <p className="font-handwritten text-xl sm:text-2xl md:text-[1.65rem] text-[#2B1B0E] leading-relaxed tracking-wide select-text">
                                 {isTop ? (
                                     <>
                                         {graphemes.slice(0, displayedChars).join("")}

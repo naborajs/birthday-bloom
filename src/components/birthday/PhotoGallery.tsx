@@ -312,7 +312,7 @@ export const PhotoGallery = () => {
 
         
         {photos.length > 1 && (
-          <div className="flex flex-wrap sm:flex-nowrap justify-center mt-8 sm:mt-20 gap-3 sm:gap-8 px-2">
+          <div className="flex flex-wrap justify-center mt-8 sm:mt-20 gap-3 sm:gap-8 px-2">
             {photos.map((photo, i) => (<motion.div key={i} role="button" tabIndex={0} aria-label={`View photo ${i + 1}: ${photo.caption}`} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveIndex(i); } }} onClick={() => setActiveIndex(i)} whileHover={!isMobile ? { scale: 1.15, y: -10, rotate: i % 2 === 0 ? 2 : -2 } : undefined} whileTap={{ scale: 0.9 }} className={`relative cursor-pointer rounded-2xl sm:rounded-3xl overflow-hidden w-16 h-16 sm:w-28 sm:h-28 md:w-40 md:h-40 border-2 sm:border-4 transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-primary ${i === activeIndex ? "border-primary scale-105 sm:scale-110 shadow-[0_12px_30px_rgba(var(--color-primary-rgb,255,107,107),0.4)]" : "border-transparent opacity-40 hover:opacity-100"}`}>
                 <img
                   src={fallbackUrls[photo.key] || photo.src}
@@ -347,6 +347,36 @@ export const PhotoGallery = () => {
                 referrerPolicy="no-referrer"
                 className="w-full max-h-[82vh] sm:max-h-[85vh] object-contain rounded-3xl sm:rounded-[2.5rem] shadow-[0_100px_200px_-50px_rgba(0,0,0,1)] border border-white/10"
               />
+              {photos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous enlarged photo"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const prev = (lightbox - 1 + photos.length) % photos.length;
+                      setLightbox(prev);
+                      setActiveIndex(prev);
+                    }}
+                    className="absolute left-2 sm:-left-16 top-1/2 -translate-y-1/2 w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-black/60 hover:bg-primary backdrop-blur-sm border border-white/20 flex items-center justify-center text-white text-2xl sm:text-3xl transition-all shadow-2xl z-50"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next enlarged photo"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const next = (lightbox + 1) % photos.length;
+                      setLightbox(next);
+                      setActiveIndex(next);
+                    }}
+                    className="absolute right-2 sm:-right-16 top-1/2 -translate-y-1/2 w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-black/60 hover:bg-primary backdrop-blur-sm border border-white/20 flex items-center justify-center text-white text-2xl sm:text-3xl transition-all shadow-2xl z-50"
+                  >
+                    ›
+                  </button>
+                </>
+              )}
               <div className="text-center mt-4 sm:mt-12">
                 <p className="font-display text-2xl sm:text-4xl md:text-6xl text-white font-black italic tracking-tighter drop-shadow-2xl">
                   {photos[lightbox].caption}

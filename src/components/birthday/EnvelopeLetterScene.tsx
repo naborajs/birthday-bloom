@@ -212,6 +212,12 @@ export const EnvelopeLetterScene = ({
         [letterGraphemes, typedLength]
     );
 
+    const handleRevealAll = () => {
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+        setTypedLength(letterGraphemes.length);
+        setIsTypingDone(true);
+    };
+
     return (
         <div className="relative w-full max-w-xl mx-auto px-4 py-6 sm:py-8 flex flex-col items-center justify-center min-h-[480px] sm:min-h-[520px]">
             <AnimatePresence mode="wait">
@@ -303,7 +309,7 @@ export const EnvelopeLetterScene = ({
                         initial={{ opacity: 0, scale: 0.88, y: 60 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative w-full max-w-lg max-h-[84dvh] overflow-y-auto rounded-[2.5rem] p-6 sm:p-11 shadow-[0_35px_100px_-15px_rgba(0,0,0,0.95),0_0_0_1px_rgba(218,165,32,0.3),inset_0_0_60px_rgba(180,130,70,0.14)] border-2 border-[#D4AF37]/50 text-[#2B1B17] select-none"
+                        className="relative w-full max-w-lg max-h-[84dvh] overflow-y-auto rounded-[2.5rem] p-6 sm:p-11 shadow-[0_35px_100px_-15px_rgba(0,0,0,0.95),0_0_0_1px_rgba(218,165,32,0.3),inset_0_0_60px_rgba(180,130,70,0.14)] border-2 border-[#D4AF37]/50 text-[#2B1B17]"
                         style={{
                             backgroundColor: "#FAF3E3",
                             backgroundImage: `
@@ -379,8 +385,22 @@ export const EnvelopeLetterScene = ({
                             </div>
                         </div>
 
+                        {/* Reveal-all control for repeat visitors */}
+                        {!isTypingDone && (
+                            <div className="relative z-10 flex justify-center mb-4">
+                                <button
+                                    type="button"
+                                    onClick={handleRevealAll}
+                                    aria-label={isFrench ? "Tout afficher" : isBengali ? "সব দেখান" : isHindi ? "सब दिखाएं" : "Reveal All"}
+                                    className="px-4 py-1.5 rounded-full bg-[#5C3215]/10 hover:bg-[#5C3215]/20 border border-[#D4AF37]/40 text-[#5C3215] text-xs font-semibold tracking-wide transition-colors active:scale-95"
+                                >
+                                    {isFrench ? "Tout afficher" : isBengali ? "সব দেখান" : isHindi ? "सब दिखाएं" : "Reveal All"}
+                                </button>
+                            </div>
+                        )}
+
                         {/* Live Handwritten Cursive Text Body on Parchment */}
-                        <div className="relative z-10 font-script text-xl sm:text-2xl md:text-[1.65rem] text-[#24120B] leading-relaxed sm:leading-[1.75] tracking-wide min-h-[220px] whitespace-pre-line select-none font-medium drop-shadow-[0_0.5px_1px_rgba(255,255,255,0.7)]">
+                        <div className="relative z-10 font-script text-xl sm:text-2xl md:text-[1.65rem] text-[#24120B] leading-relaxed sm:leading-[1.75] tracking-wide min-h-[220px] whitespace-pre-line select-text font-medium drop-shadow-[0_0.5px_1px_rgba(255,255,255,0.7)]">
                             {displayedContent}
                             {!isTypingDone && (
                                 <span className="inline-block w-[2.5px] h-[1.1em] ml-1 bg-[#C9184A] animate-blink align-middle shadow-[0_0_8px_rgba(201,24,74,0.7)]" />

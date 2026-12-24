@@ -121,6 +121,22 @@ describe("Interactive Features: EnvelopeLetterScene and BalloonPopGame", () => {
             expect(screen.getByText(/Queen|Muse|grace|warmth|Aria/i)).toBeInTheDocument();
         });
 
+        it("reveals the whole letter immediately with the Reveal All control", () => {
+            const onComplete = vi.fn();
+            render(<EnvelopeLetterScene autoOpen={true} onComplete={onComplete} />);
+
+            act(() => {
+                vi.advanceTimersByTime(2000);
+            });
+
+            const revealAll = screen.getByRole("button", { name: /Reveal All/i });
+            act(() => {
+                fireEvent.click(revealAll);
+            });
+
+            expect(screen.getByRole("button", { name: /Continue Celebration/i })).toBeInTheDocument();
+        });
+
         it("renders French localized letter when language is fr", async () => {
             useBirthdayStore.setState({
                 config: {

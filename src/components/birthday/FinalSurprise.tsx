@@ -75,7 +75,7 @@ export const FinalSurprise = () => {
                       }
                       imgEl.style.opacity = '0.35';
                     }}
-                    className="w-full h-full object-cover rounded-2xl grayscale group-hover:grayscale-0 transition-all duration-700"
+                    className={`w-full h-full object-cover rounded-2xl transition-all duration-700 ${isMobile ? "" : "grayscale group-hover:grayscale-0"}`}
                   />
                 ) : (<div className="w-full h-full flex items-center justify-center bg-white/5 rounded-2xl">
                     <Camera size={48} className="text-white/10"/>

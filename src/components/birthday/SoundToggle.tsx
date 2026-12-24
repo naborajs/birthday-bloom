@@ -43,7 +43,7 @@ export const SoundToggle = () => {
             onClick={handleToggle}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.92 }}
-            className="fixed top-4 right-4 sm:top-6 sm:right-6 z-40 p-2.5 sm:p-3 rounded-full bg-black/40 hover:bg-black/50 border border-white/25 backdrop-blur-sm text-white shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-primary"
+            className="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] sm:top-[max(1.5rem,env(safe-area-inset-top))] sm:right-[max(1.5rem,env(safe-area-inset-right))] z-40 p-2.5 sm:p-3 rounded-full bg-black/40 hover:bg-black/50 border border-white/25 backdrop-blur-sm text-white shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-primary"
         >
             {isMuted ? (
                 <VolumeX size={18} className="text-white/80" />
