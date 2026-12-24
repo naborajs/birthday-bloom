@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-US"
+early_access: false
+
+reviews:
+  # Balanced mode: catches real bugs and beginner/AI mistakes without noisy nitpicks.
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "^main$"
+      - "^feat/.*"
+      - "^fix/.*"
+      - "^perf/.*"
+  path_filters:
+    - "!**/node_modules/**"
+    - "!**/dist/**"
+    - "!package-lock.json"
+    - "!docs/media/**"
+    - "!obsidian-docs/**"
+    - "!**/*.png"
+    - "!**/*.jpg"
+    - "!**/*.jpeg"
+    - "!**/*.webp"
+    - "!**/*.mp4"
+    - "!**/*.gif"
+  path_instructions:
+    - path: "src/**/*.css"
+      instructions: |
+        - Production CSS bundle must stay strictly under 100 KiB (enforced by src/test/challenger_perf_lifecycle.test.ts). Flag dead @keyframes, unused classes, or bloated rules.
+        - Preserve prefers-reduced-motion handling and mobile safe-area spacing.
+    - path: "tailwind.config.ts"
+      instructions: |
+        - Flag invalid or non-existent Tailwind utility classes or theme tokens that would break CSS variables.
+    - path: "src/components/**"
+      instructions: |
+        - Check for mobile overflow/clipping issues (portrait 390x844 and landscape 844x390), duplicate controls/buttons, and overlapping fixed elements.
+        - Flag missing unmount cleanups for timers, requestAnimationFrame, event listeners, or Three.js resources.
+        - Flag hardcoded birthday names, dates, or recipient-specific text (keep customization env-driven via useBirthdayStore).
+        - Flag duplicate static SVG IDs inside reusable components (prefer React's useId()).
+        - Flag broken, fake, or local filesystem image/asset paths.
+    - path: "src/pages/**"
+      instructions: |
+        - Check responsive layout, error/fallback states, and avoid hardcoded personal values or wrong dev port assumptions (dev server runs on http://localhost:5000).
+    - path: "src/features/core/**"
+      instructions: |
+        - Verify safe fallbacks in env parsing, clean TypeScript types, and zero leaked secrets or hardcoded tokens.
+        - Keep Vite env usage scoped to VITE_* public variables only.
+    - path: "src/i18n/**"
+      instructions: |
+        - Preserve emoji and Indic conjunct grapheme safety (reuse shared grapheme helpers instead of raw string splitting).
+    - path: "src/config/**"
+      instructions: |
+        - Keep templates relationship-agnostic (partner, friend, sibling, parent, grandparent) and flag typos or broken template keys.
+    - path: "src/test/**"
+      instructions: |
+        - Flag any weakened assertions, skipped tests, or loosened performance/CSS bundle budget thresholds.
+    - path: ".github/**"
+      instructions: |
+        - Flag overly broad workflow permissions, shell expression injection, or unsafe pull_request_target checkouts of untrusted fork code.
+    - path: "vercel.json"
+      instructions: |
+        - Verify CSP headers, security headers, and routing rewrites stay intact without weakening security.
+
+chat:
+  auto_reply: true

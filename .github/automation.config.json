@@ -1,6 +1,6 @@
 {
   "exemptions": {
-    "users": ["dependabot[bot]", "renovate[bot]", "github-actions[bot]", "dependabot", "renovate"],
+    "users": ["dependabot[bot]", "renovate[bot]", "github-actions[bot]", "coderabbitai[bot]", "vercel[bot]", "dependabot", "renovate"],
     "roles": ["admin", "maintain", "write"]
   },
   "issues": {
@@ -22,8 +22,11 @@
   },
   "prs": {
     "maxOpen": 5,
-    "staleDays": 14,
-    "reminderDays": 3
+    "reminderDays": 3,
+    "warnDays": 7,
+    "closeStaleDays": 14,
+    "maintainerPingDays": 3,
+    "maintainerRepingDays": 7
   },
   "complexityLevels": {
     "trivial": { "maxLines": 10, "maxFiles": 1 },
@@ -90,7 +93,7 @@
     { "name": "accessibility", "color": "5319e7", "description": "Accessibility (WCAG) compatibility and fixes" },
     { "name": "customization", "color": "bfd4f2", "description": "Environment variables, templates, and asset customization" },
     { "name": "refactor", "color": "fef2c0", "description": "Refactoring code style, file structure, or performance" },
-    { "name": "ci-cd", "color": "fbca04", "description": "GitHub Actions, Vercel, Netlify, Docker configuration" },
+    { "name": "ci-cd", "color": "fbca04", "description": "GitHub Actions, Vercel, and Docker configuration" },
     { "name": "test", "color": "bfdadc", "description": "Adding or updating tests" },
     { "name": "chore", "color": "cfd3d7", "description": "Routine tasks, maintenance, build tasks" },
     { "name": "style", "color": "bfd4f2", "description": "Changes that do not affect the meaning of the code" },
