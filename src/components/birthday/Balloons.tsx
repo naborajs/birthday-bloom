@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useId } from "react";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useIsMobile } from "@/hooks/use-mobile";
 interface Balloon {
@@ -13,6 +13,7 @@ interface Balloon {
 export const Balloons = ({ count = 20 }: {
     count?: number;
 }) => {
+    const uid = useId().replace(/:/g, "");
     const [balloons, setBalloons] = useState<Balloon[]>([]);
     const { config } = useBirthdayStore();
     const { relationship, reducedMotion } = config;
@@ -47,12 +48,12 @@ export const Balloons = ({ count = 20 }: {
             }}>
           <svg width={b.size} height={b.size * 1.6} viewBox="0 0 50 80" className="drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]">
             <defs>
-              <radialGradient id={`grad-${b.id}`} cx="30%" cy="30%" r="50%">
+              <radialGradient id={`${uid}-grad-${b.id}`} cx="30%" cy="30%" r="50%">
                 <stop offset="0%" stopColor="white" stopOpacity="0.4"/>
                 <stop offset="100%" stopColor={b.color} stopOpacity="0.7"/>
               </radialGradient>
             </defs>
-            <ellipse cx="25" cy="25" rx="22" ry="25" fill={`url(#grad-${b.id})`}/>
+            <ellipse cx="25" cy="25" rx="22" ry="25" fill={`url(#${uid}-grad-${b.id})`}/>
             <ellipse cx="25" cy="25" rx="22" ry="25" fill={b.color} opacity="0.3"/>
             
             

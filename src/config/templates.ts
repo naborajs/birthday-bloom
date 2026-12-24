@@ -82,7 +82,7 @@ We've watched you grow, overcome, and succeed, and our pride in you knows no bou
 Happy Birthday. May your day be filled with the same warmth and joy you bring to all of us every day.
 
 With All Our Love,
-Your Family`,
+[Your Name]`,
     sibling: (name: string) => `To My Amazing Sibling, ${name},
 
 From fighting over the TV remote to having each other's backs when it really matters, we've shared a lifetime of memories. You're the one person who knows all my embarrassing childhood stories and still chooses to be seen in public with me! 😂
@@ -97,7 +97,7 @@ Love Always,
 
 Growing up with you taught me what it means to have a true ally. You've been my protector, my rival, my challenge, and ultimately, my greatest supporter. The memories we've built together—from childhood adventures to navigating adulthood—are woven into the fabric of who I am today.
 
-Your strength has inspired me, your humor has lifted me, and your unwavering loyalty has anchored me. You don't just have my back; you have my heart. Through every ups and downs, you've remained a constant presence I can always count on.
+Your strength has inspired me, your humor has lifted me, and your unwavering loyalty has anchored me. You don't just have my back; you have my heart. Through all the ups and downs, you've remained a constant presence I can always count on.
 
 On your birthday, I celebrate not just the man you've become, but the incredible journey we've shared. Here's to more laughter, more memories, and a lifetime of brotherhood.
 

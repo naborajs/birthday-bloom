@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useId } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useSoundManager } from "./SoundManager";
@@ -108,6 +108,12 @@ const LEAVES = [
 ];
 
 export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
+    const uid = useId().replace(/:/g, "");
+    const haloId = `${uid}-hg-halo`;
+    const barkId = `${uid}-bark`;
+    const barkLightId = `${uid}-bl`;
+    const heartFillId = `${uid}-hf`;
+    const heartSheenId = `${uid}-hs`;
     const [stage, setStage] = useState(0);
     const [activeMsg, setActiveMsg] = useState<string | null>(null);
     const [isInView, setIsInView] = useState(() => (
@@ -250,28 +256,28 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
                         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", zIndex: 10 }}
                     >
                         <defs>
-                            <radialGradient id="hg-halo" cx="50%" cy="50%" r="50%">
+                            <radialGradient id={haloId} cx="50%" cy="50%" r="50%">
                                 <stop offset="0%" stopColor="hsl(345, 90%, 70%)" stopOpacity="0.45" />
                                 <stop offset="60%" stopColor="hsl(345, 88%, 65%)" stopOpacity="0.18" />
                                 <stop offset="100%" stopColor="hsl(345, 85%, 60%)" stopOpacity="0" />
                             </radialGradient>
-                            <linearGradient id="bark" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <linearGradient id={barkId} x1="0%" y1="0%" x2="100%" y2="0%">
                                 <stop offset="0%"   stopColor="hsl(22,35%,18%)" />
                                 <stop offset="35%"  stopColor="hsl(22,44%,36%)" />
                                 <stop offset="65%"  stopColor="hsl(22,40%,30%)" />
                                 <stop offset="100%" stopColor="hsl(22,30%,20%)" />
                             </linearGradient>
-                            <linearGradient id="bl" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <linearGradient id={barkLightId} x1="0%" y1="0%" x2="100%" y2="0%">
                                 <stop offset="0%"   stopColor="hsl(30,55%,58%)" stopOpacity="0" />
                                 <stop offset="40%"  stopColor="hsl(30,55%,58%)" stopOpacity="0.4" />
                                 <stop offset="100%" stopColor="hsl(30,55%,58%)" stopOpacity="0" />
                             </linearGradient>
-                            <radialGradient id="hf" cx="35%" cy="28%" r="65%">
+                            <radialGradient id={heartFillId} cx="35%" cy="28%" r="65%">
                                 <stop offset="0%"   stopColor="hsl(350,95%,82%)" />
                                 <stop offset="60%"  stopColor="hsl(345,88%,68%)" />
                                 <stop offset="100%" stopColor="hsl(340,80%,55%)" />
                             </radialGradient>
-                            <radialGradient id="hs" cx="30%" cy="25%" r="50%">
+                            <radialGradient id={heartSheenId} cx="30%" cy="25%" r="50%">
                                 <stop offset="0%"   stopColor="white" stopOpacity="0.55" />
                                 <stop offset="100%" stopColor="white" stopOpacity="0" />
                             </radialGradient>
@@ -279,14 +285,14 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
 
                         <motion.path
                             d="M 138 300 C 136 260 139 220 142 185 C 144 175 147 168 150 165 C 153 168 156 175 158 185 C 161 220 164 260 162 300 Z"
-                            fill="url(#bark)"
+                            fill={`url(#${barkId})`}
                             initial={{ scaleY: 0 }} animate={{ scaleY: stage >= 1 ? 1 : 0 }}
                             transition={{ duration: 1.5, ease: "easeOut" }}
                             style={{ transformOrigin: "150px 300px" }}
                         />
                         <motion.path
                             d="M 149 300 C 148 260 149 220 149.5 185 C 149.8 175 150 168 150 165 C 150 168 150.2 175 150.5 185 C 151 220 152 260 151 300 Z"
-                            fill="url(#bl)"
+                            fill={`url(#${barkLightId})`}
                             initial={{ scaleY: 0 }} animate={{ scaleY: stage >= 1 ? 1 : 0 }}
                             transition={{ duration: 1.5, ease: "easeOut" }}
                             style={{ transformOrigin: "150px 300px" }}
@@ -298,10 +304,10 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
                             { d: "M 150 165 C 150 140 150 108 150 52",  w: 11, dl: 0.4 },
                         ].map((b, i) => (
                             <g key={`mb-${i}`}>
-                                <motion.path d={b.d} fill="none" stroke="url(#bark)" strokeWidth={b.w} strokeLinecap="round"
+                                <motion.path d={b.d} fill="none" stroke={`url(#${barkId})`} strokeWidth={b.w} strokeLinecap="round"
                                     initial={{ pathLength: 0 }} animate={{ pathLength: stage >= 1 ? 1 : 0 }}
                                     transition={{ duration: 1.3, delay: b.dl }} />
-                                <motion.path d={b.d} fill="none" stroke="url(#bl)" strokeWidth={b.w * 0.3} strokeLinecap="round"
+                                <motion.path d={b.d} fill="none" stroke={`url(#${barkLightId})`} strokeWidth={b.w * 0.3} strokeLinecap="round"
                                     initial={{ pathLength: 0 }} animate={{ pathLength: stage >= 1 ? 1 : 0 }}
                                     transition={{ duration: 1.3, delay: b.dl + 0.06 }} />
                             </g>
@@ -316,10 +322,10 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
                             { d: "M 150  78 C 164  58  176  44 190  32", w: 5, dl: 1.7 },
                         ].map((b, i) => (
                             <g key={`sb-${i}`}>
-                                <motion.path d={b.d} fill="none" stroke="url(#bark)" strokeWidth={b.w} strokeLinecap="round"
+                                <motion.path d={b.d} fill="none" stroke={`url(#${barkId})`} strokeWidth={b.w} strokeLinecap="round"
                                     initial={{ pathLength: 0 }} animate={{ pathLength: stage >= 2 ? 1 : 0 }}
                                     transition={{ duration: 1.0, delay: b.dl }} />
-                                <motion.path d={b.d} fill="none" stroke="url(#bl)" strokeWidth={b.w * 0.3} strokeLinecap="round"
+                                <motion.path d={b.d} fill="none" stroke={`url(#${barkLightId})`} strokeWidth={b.w * 0.3} strokeLinecap="round"
                                     initial={{ pathLength: 0 }} animate={{ pathLength: stage >= 2 ? 1 : 0 }}
                                     transition={{ duration: 1.0, delay: b.dl + 0.06 }} />
                             </g>
@@ -353,9 +359,9 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
                                         </g>
                                     ) : (
                                         <g>
-                                            <circle cx="0" cy="2" r="20" fill="url(#hg-halo)" style={{ pointerEvents: "none" }} />
-                                            <path d={HEART} fill="url(#hf)" />
-                                            <path d={HEART} fill="url(#hs)" style={{ pointerEvents: "none" }} />
+                                            <circle cx="0" cy="2" r="20" fill={`url(#${haloId})`} style={{ pointerEvents: "none" }} />
+                                            <path d={HEART} fill={`url(#${heartFillId})`} />
+                                            <path d={HEART} fill={`url(#${heartSheenId})`} style={{ pointerEvents: "none" }} />
                                         </g>
                                     )}
                                 </g>

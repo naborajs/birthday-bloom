@@ -125,7 +125,7 @@ export const WISH_TEMPLATES: WishTemplate[] = [
   { id: 'un2', tone: 'playful', relationship: 'uncle', text: 'To {name}, the fun uncle who always lets me bend the rules. Have a great birthday!', icon: '🎡' },
   { id: 'un3', tone: 'silly', relationship: 'uncle', text: 'Happy birthday, {name}! Let us hope you never grow up.', icon: '🛹' },
   { id: 'un4', tone: 'sincere', relationship: 'uncle', text: 'Uncle {name}, I always look forward to seeing you. Wishing you the best birthday ever.', icon: '🎉' },
-  { id: 'un5', tone: 'poetic', relationship: 'uncle', text: 'A steady presence and a guiding light. Happy birthday to my wonderful uncle, {name}.', icon: '灯' }, // wait, lamp emoji is 🪔 or 🏮, let's use 🌟
+  { id: 'un5', tone: 'poetic', relationship: 'uncle', text: 'A steady presence and a guiding light. Happy birthday to my wonderful uncle, {name}.', icon: '🌟' },
   { id: 'un6', tone: 'playful', relationship: 'uncle', text: 'Happy birthday, {name}! You are basically a dad but way cooler and with fewer rules.', icon: '🎸' },
   { id: 'un7', tone: 'sincere', relationship: 'uncle', text: 'To {name}, hoping your birthday is filled with as much happiness as you bring to others.', icon: '😊' },
   { id: 'un8', tone: 'silly', relationship: 'uncle', text: 'Happy birthday, {name}! Try not to embarrass us too much today.', icon: '🙈' },
@@ -192,7 +192,7 @@ export const WISH_TEMPLATES: WishTemplate[] = [
 
   // MENTOR
   { id: 'me1', tone: 'sincere', relationship: 'mentor', text: 'Happy birthday, {name}. Your guidance has profoundly impacted my life and career.', icon: '🧭' },
-  { id: 'me2', tone: 'poetic', relationship: 'mentor', text: 'To {name}, a beacon of wisdom illuminating the path for others. Wishing you a beautiful birthday.', icon: '🪧' },
+  { id: 'me2', tone: 'poetic', relationship: 'mentor', text: 'To {name}, a beacon of wisdom illuminating the path for others. Wishing you a beautiful birthday.', icon: '💡' },
   { id: 'me3', tone: 'playful', relationship: 'mentor', text: 'Happy birthday, {name}! Thanks for tolerating all my endless questions.', icon: '❓' },
   { id: 'me4', tone: 'sincere', relationship: 'mentor', text: '{name}, I am so grateful for your patience and your belief in me. Have a fantastic birthday.', icon: '🙏' },
   { id: 'me5', tone: 'poetic', relationship: 'mentor', text: 'Great leaders plant trees under whose shade they do not expect to sit. Happy birthday, {name}.', icon: '🌲' },

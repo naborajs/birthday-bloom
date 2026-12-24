@@ -524,7 +524,7 @@ describe("Adversarial Stress Test: Performance, Physics & Lifecycle Safety", () 
       });
 
       const { container, unmount } = render(React.createElement(HeartTree));
-      const radialGradient = container.querySelector("radialGradient#hg-halo");
+      const radialGradient = container.querySelector('radialGradient[id$="-hg-halo"]');
       const gaussianBlur = container.querySelector("feGaussianBlur");
       expect(radialGradient).not.toBeNull();
       expect(gaussianBlur).toBeNull();

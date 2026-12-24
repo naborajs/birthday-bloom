@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef, useMemo, useId } from "react";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useTranslation } from "@/i18n";
 interface HeartProgressionProps {
@@ -19,6 +19,8 @@ const HeartSVG = ({ stage, glowing }: {
     stage: number;
     glowing: boolean;
 }) => {
+    const uid = useId().replace(/:/g, "");
+    const heartGradId = `${uid}-heartGrad`;
     const segments = [
         "M100,30 C100,10 75,0 50,20",
         "M100,30 C100,10 125,0 150,20",
@@ -28,14 +30,14 @@ const HeartSVG = ({ stage, glowing }: {
     const visiblePaths = segments.slice(0, stage);
     return (<svg viewBox="0 0 200 140" className="w-full h-full" style={{ filter: glowing ? "drop-shadow(0 0 30px hsl(330, 85%, 60%)) drop-shadow(0 0 60px hsl(330, 85%, 50%))" : "drop-shadow(0 0 10px hsl(330, 85%, 60%, 0.3))" }}>
       <defs>
-        <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={heartGradId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="hsl(330, 85%, 65%)"/>
           <stop offset="50%" stopColor="hsl(350, 80%, 60%)"/>
           <stop offset="100%" stopColor="hsl(330, 85%, 55%)"/>
         </linearGradient>
       </defs>
-      {stage === 4 && (<path d={FullHeartPath} fill="url(#heartGrad)" className="animate-heart-fill"/>)}
-      {visiblePaths.map((d, i) => (<path key={i} d={d} fill="none" stroke="url(#heartGrad)" strokeWidth={stage === 4 ? "4" : "3"} strokeLinecap="round" className="transition-all duration-1000" style={{ strokeDasharray: 200, strokeDashoffset: 0, animation: `heart-draw 1.5s ease-out ${i * 0.3}s both` }}/>))}
+      {stage === 4 && (<path d={FullHeartPath} fill={`url(#${heartGradId})`} className="animate-heart-fill"/>)}
+      {visiblePaths.map((d, i) => (<path key={i} d={d} fill="none" stroke={`url(#${heartGradId})`} strokeWidth={stage === 4 ? "4" : "3"} strokeLinecap="round" className="transition-all duration-1000" style={{ strokeDasharray: 200, strokeDashoffset: 0, animation: `heart-draw 1.5s ease-out ${i * 0.3}s both` }}/>))}
       {glowing && <circle cx="100" cy="65" r="50" fill="hsl(330,85%,60%)" opacity="0.15" className="animate-pulse"/>}
     </svg>);
 };
@@ -58,6 +60,10 @@ const evalMergeEase = (t: number): number => {
 const FourCornerMerge = ({ onDone }: {
     onDone: () => void;
 }) => {
+    const uid = useId().replace(/:/g, "");
+    const fluffyBodyId = `${uid}-fluffyHeartBody`;
+    const fluffyHighlightId = `${uid}-fluffyHeartHighlight`;
+    const fluffyRimId = `${uid}-fluffyHeartRim`;
     const [phase, setPhase] = useState<"fly-in" | "merging" | "merged" | "pop" | "text">("fly-in");
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -236,7 +242,7 @@ const FourCornerMerge = ({ onDone }: {
             <svg viewBox="0 0 200 165" className="w-28 h-24 md:w-40 md:h-32" style={{ filter: "drop-shadow(0 14px 28px rgba(255, 42, 109, 0.55)) drop-shadow(0 0 18px rgba(255, 130, 180, 0.45))" }}>
               <defs>
                 {/* 3D Fluffy Plush Heart Radial Shading */}
-                <radialGradient id="fluffyHeartBody" cx="35%" cy="28%" r="72%" fx="32%" fy="24%">
+                <radialGradient id={fluffyBodyId} cx="35%" cy="28%" r="72%" fx="32%" fy="24%">
                   <stop offset="0%" stopColor="#ffd9ea"/>
                   <stop offset="18%" stopColor="#ff7ab3"/>
                   <stop offset="52%" stopColor="#ff2a78"/>
@@ -244,13 +250,13 @@ const FourCornerMerge = ({ onDone }: {
                   <stop offset="100%" stopColor="#75042d"/>
                 </radialGradient>
                 {/* Soft Top-Left Specular Cushion Highlight */}
-                <radialGradient id="fluffyHeartHighlight" cx="34%" cy="26%" r="36%">
+                <radialGradient id={fluffyHighlightId} cx="34%" cy="26%" r="36%">
                   <stop offset="0%" stopColor="#ffffff" stopOpacity="0.82"/>
                   <stop offset="55%" stopColor="#ffc2de" stopOpacity="0.28"/>
                   <stop offset="100%" stopColor="#ffffff" stopOpacity="0"/>
                 </radialGradient>
                 {/* Warm Bottom Bounce Light */}
-                <linearGradient id="fluffyHeartRim" x1="0%" y1="0%" x2="0%" y2="100%">
+                <linearGradient id={fluffyRimId} x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35"/>
                   <stop offset="65%" stopColor="#ff5e9e" stopOpacity="0"/>
                   <stop offset="100%" stopColor="#ff9ec7" stopOpacity="0.35"/>
@@ -259,14 +265,14 @@ const FourCornerMerge = ({ onDone }: {
               {/* Soft outer plush halo */}
               <path
                 d="M100,42 C100,14 66,2 38,24 C8,48 22,94 100,148 C178,94 192,48 162,24 C134,2 100,14 100,42 Z"
-                fill="url(#fluffyHeartBody)"
-                stroke="url(#fluffyHeartRim)"
+                fill={`url(#${fluffyBodyId})`}
+                stroke={`url(#${fluffyRimId})`}
                 strokeWidth="3"
               />
               {/* 3D Fluffy Specular Sheen */}
               <path
                 d="M100,42 C100,14 66,2 38,24 C8,48 22,94 100,148 C178,94 192,48 162,24 C134,2 100,14 100,42 Z"
-                fill="url(#fluffyHeartHighlight)"
+                fill={`url(#${fluffyHighlightId})`}
               />
               {/* Glossy Pill Reflection on Left Lobe */}
               <ellipse cx="62" cy="42" rx="18" ry="10" transform="rotate(-28 62 42)" fill="#ffffff" opacity="0.45"/>
