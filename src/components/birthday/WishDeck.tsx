@@ -9,6 +9,7 @@ import {
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useTranslation } from "@/i18n";
 import { getWishDeck, WRITE_YOUR_OWN_CARD, type WishTemplate } from "@/config/wishTemplates";
+import { splitGraphemes } from "@/utils/textUtils";
 import { Heart, X, Send, Pencil, RotateCcw } from "lucide-react";
 
 /* ──────────────────────────────────────────────
@@ -48,6 +49,7 @@ const WishCard = ({
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const startedWritingRef = useRef(false);
     const fullText = wish.text;
+    const graphemes = useMemo(() => splitGraphemes(fullText), [fullText]);
     const isBlankCard = wish.id === "write-your-own";
 
     // Reset handwriting only when the card identity/text changes or becomes the top card
@@ -65,7 +67,7 @@ const WishCard = ({
             startedWritingRef.current = true;
             timerRef.current = setInterval(() => {
                 setDisplayedChars((prev) => {
-                    if (prev >= fullText.length) {
+                    if (prev >= graphemes.length) {
                         if (timerRef.current) clearInterval(timerRef.current);
                         return prev;
                     }
@@ -77,7 +79,7 @@ const WishCard = ({
             clearTimeout(delay);
             if (timerRef.current) clearInterval(timerRef.current);
         };
-    }, [isTop, isInView, fullText, isBlankCard]);
+    }, [isTop, isInView, graphemes, isBlankCard]);
 
     const handleDragEnd = (_e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
         if (Math.abs(info.offset.x) > SWIPE_THRESHOLD || Math.abs(info.velocity.x) > SWIPE_VELOCITY) {
@@ -91,7 +93,7 @@ const WishCard = ({
 
     const scale = 1 - stackIndex * 0.04;
     const yOffset = stackIndex * 10;
-    const isWritingDone = displayedChars >= fullText.length;
+    const isWritingDone = displayedChars >= graphemes.length;
 
     return (
         <motion.div
@@ -187,7 +189,7 @@ const WishCard = ({
                             <p className="font-handwritten text-xl sm:text-2xl md:text-[1.65rem] text-[#2B1B0E] leading-relaxed tracking-wide">
                                 {isTop ? (
                                     <>
-                                        {fullText.slice(0, displayedChars)}
+                                        {graphemes.slice(0, displayedChars).join("")}
                                         {!isWritingDone && (
                                             <span className="inline-block ml-0.5 opacity-70 animate-pulse text-base">✒️</span>
                                         )}

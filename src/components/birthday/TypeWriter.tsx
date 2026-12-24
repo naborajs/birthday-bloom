@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { splitGraphemes } from "@/utils/textUtils";
 
 interface TypeWriterProps {
     text: string;
@@ -8,23 +9,6 @@ interface TypeWriterProps {
     onComplete?: () => void;
     cursor?: boolean;
 }
-
-interface GraphemeSegmenter {
-    segment(input: string): Iterable<{ segment: string }>;
-}
-
-interface IntlWithSegmenter {
-    Segmenter: new (locales?: string | string[], options?: { granularity: "grapheme" | "word" | "sentence" }) => GraphemeSegmenter;
-}
-
-const splitGraphemes = (str: string): string[] => {
-    if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
-        const segmenter = new (Intl as unknown as IntlWithSegmenter).Segmenter(undefined, { granularity: "grapheme" });
-        return Array.from(segmenter.segment(str), (s) => s.segment);
-    }
-    const match = str.match(/[\s\S][\u0300-\u036f\u0900-\u097f\u0980-\u09ff]*/g);
-    return match || Array.from(str);
-};
 
 export const TypeWriter = ({ text, speed = 45, delay = 0, className = "", onComplete, cursor = true, }: TypeWriterProps) => {
     const graphemes = useMemo(() => splitGraphemes(text), [text]);

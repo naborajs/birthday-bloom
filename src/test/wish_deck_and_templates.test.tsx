@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, cleanup } from "@testing-library/react";
 import { WishDeck } from "@/components/birthday/WishDeck";
 import {
@@ -65,6 +65,7 @@ describe("WishDeck Component", () => {
 
     afterEach(() => {
         cleanup();
+        vi.useRealTimers();
         useBirthdayStore.setState({
             config: {
                 name: "Alex",
@@ -88,6 +89,25 @@ describe("WishDeck Component", () => {
         expect(screen.getByText(/Wishes for You/i)).toBeInTheDocument();
         expect(screen.getByLabelText(/Skip this wish/i)).toBeInTheDocument();
         expect(screen.getByLabelText(/Select this wish/i)).toBeInTheDocument();
+    });
+
+    it("writes an emoji in one go, never half of it", () => {
+        const family = "👨‍👩‍👧‍👦";
+        vi.useFakeTimers();
+        useBirthdayStore.setState({
+            config: { ...useBirthdayStore.getState().config, name: `Aria ${family}` },
+        });
+        const { container } = render(<WishDeck />);
+        const topCard = container.querySelector("p.font-handwritten");
+
+        for (let i = 0; i < 200; i++) {
+            act(() => {
+                vi.advanceTimersByTime(28);
+            });
+            const written = topCard?.textContent ?? "";
+            expect(written.includes("👨")).toBe(written.includes(family));
+        }
+        expect(topCard?.textContent).toContain(family);
     });
 
     it("allows selecting a wish and entering confirmation state", () => {
