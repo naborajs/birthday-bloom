@@ -359,10 +359,53 @@ async function runPRMode() {
 
   // 5. Status Labels
   const currentPRLabels = (pr.labels || []).map((l) => l.name);
+  let readyForReReview = false;
+  let lastChangesRequestedMs = 0;
+  let latestCommitMs = 0;
+
+  // Check if contributor pushed new commits after a maintainer requested changes
+  if (!isBot && !isDraft && currentPRLabels.includes('status:changes-requested')) {
+    try {
+      const reviews = await apiPaginate(
+        `/repos/${owner}/${repo}/pulls/${pullNumber}/reviews`,
+        100,
+        5
+      );
+      const commits = await apiPaginate(
+        `/repos/${owner}/${repo}/pulls/${pullNumber}/commits`,
+        100,
+        5
+      );
+
+      for (const r of reviews) {
+        if (r.user?.type === 'Bot' || exemptedUsers.includes(r.user?.login)) continue;
+        if ((r.state || '').toUpperCase() === 'CHANGES_REQUESTED' && r.submitted_at) {
+          const ts = new Date(r.submitted_at).getTime();
+          if (ts > lastChangesRequestedMs) lastChangesRequestedMs = ts;
+        }
+      }
+
+      for (const c of commits) {
+        const rawDate = c.commit?.committer?.date || c.commit?.author?.date;
+        if (rawDate) {
+          const ts = new Date(rawDate).getTime();
+          if (ts > latestCommitMs) latestCommitMs = ts;
+        }
+      }
+
+      if (lastChangesRequestedMs > 0 && latestCommitMs > lastChangesRequestedMs) {
+        readyForReReview = true;
+      }
+    } catch (err) {
+      console.warn('Could not check re-review commit timestamps:', err.message);
+    }
+  }
+
+  const hasChangesRequested =
+    currentPRLabels.includes('status:changes-requested') && !readyForReReview;
+  const hasApproved = currentPRLabels.includes('status:approved');
   const hasReviewDecision =
-    currentPRLabels.includes('status:approved') ||
-    currentPRLabels.includes('status:ready-to-merge') ||
-    currentPRLabels.includes('status:changes-requested');
+    hasApproved || currentPRLabels.includes('status:ready-to-merge') || hasChangesRequested;
 
   if (isDraft) {
     desiredExclusive.add('status:draft');
@@ -380,17 +423,42 @@ async function runPRMode() {
     additiveLabels.add('status:changes-requested');
   }
 
-  // F. Sync Labels on GitHub (never delete manual labels)
+  // F. Sync Labels on GitHub (never delete manual labels except resolved status transitions)
   const allDesired = new Set([...desiredExclusive, ...additiveLabels]);
 
   const labelsToRemove = currentPRLabels.filter(
     (name) => EXCLUSIVE_LABELS.has(name) && !desiredExclusive.has(name)
   );
-  // Also preserve current status:needs-review if CI status wasn't computed yet
+  // Also preserve current status:ci-failing if CI status wasn't computed yet
   const finalRemovals =
     ciAction === 'completed' || isDraft
-      ? labelsToRemove
+      ? [...labelsToRemove]
       : labelsToRemove.filter((name) => name !== 'status:ci-failing');
+
+  if (readyForReReview && !failedChecks && currentPRLabels.includes('status:changes-requested')) {
+    if (!finalRemovals.includes('status:changes-requested')) {
+      finalRemovals.push('status:changes-requested');
+    }
+  }
+
+  // Keep status:ready-to-merge synced when CI completes on an approved PR
+  if (hasApproved && !isDraft) {
+    const hasConflict = pr.mergeable_state === 'dirty';
+    if (
+      ciConclusion === 'success' &&
+      !failedChecks &&
+      !hasConflict &&
+      !currentPRLabels.includes('status:ready-to-merge')
+    ) {
+      allDesired.add('status:ready-to-merge');
+    } else if (
+      (ciConclusion === 'failure' || ciConclusion === 'timed_out' || hasConflict || failedChecks) &&
+      currentPRLabels.includes('status:ready-to-merge') &&
+      !finalRemovals.includes('status:ready-to-merge')
+    ) {
+      finalRemovals.push('status:ready-to-merge');
+    }
+  }
 
   const labelsToAdd = [...allDesired].filter((name) => !currentPRLabels.includes(name));
 
@@ -408,6 +476,45 @@ async function runPRMode() {
     await apiRequest(`/repos/${owner}/${repo}/issues/${pullNumber}/labels`, 'POST', {
       labels: labelsToAdd,
     });
+  }
+
+  // F2. Check linked issues for conflicts or missing in-progress label
+  const linkedIssueNumbers = new Set();
+  const linkText = `${title}\n${pr.body || ''}`;
+  const linkRegex = /(?:closes|fixes|resolves)\s+#(\d+)/gi;
+  let linkMatch;
+  while ((linkMatch = linkRegex.exec(linkText)) !== null) {
+    linkedIssueNumbers.add(Number(linkMatch[1]));
+  }
+
+  const linkedIssueWarnings = [];
+  if (!isBot && linkedIssueNumbers.size > 0) {
+    for (const issueNum of linkedIssueNumbers) {
+      try {
+        const linkedIssue = await apiRequest(`/repos/${owner}/${repo}/issues/${issueNum}`);
+        if (!linkedIssue || linkedIssue.pull_request || linkedIssue.state !== 'open') continue;
+
+        const humanAssignees = (linkedIssue.assignees || []).filter(
+          (a) => a.type !== 'Bot' && !exemptedUsers.includes(a.login)
+        );
+        const assignedToOther = humanAssignees.filter((a) => a.login !== author);
+        if (assignedToOther.length > 0 && !humanAssignees.some((a) => a.login === author)) {
+          const owners = assignedToOther.map((a) => `@${a.login}`).join(', ');
+          linkedIssueWarnings.push(
+            `#${issueNum} is currently assigned to ${owners} — please confirm in the issue thread to avoid duplicate work.`
+          );
+        } else {
+          const issueLabels = (linkedIssue.labels || []).map((l) => l.name);
+          if (!issueLabels.includes('status: in-progress')) {
+            await apiRequest(`/repos/${owner}/${repo}/issues/${issueNum}/labels`, 'POST', {
+              labels: ['status: in-progress'],
+            });
+          }
+        }
+      } catch (err) {
+        console.warn(`Could not inspect linked issue #${issueNum}:`, err.message);
+      }
+    }
   }
 
   // G. Post or Update a Single PR Dashboard Comment (skip bots like Dependabot)
@@ -429,7 +536,7 @@ async function runPRMode() {
   const hasTemplateSections =
     /PR Information|Type of Change/i.test(bodyText) &&
     /Contributor Checklist/i.test(bodyText);
-  const hasLinkedIssue = /(closes|fixes|resolves)\s+#\d+/i.test(bodyText);
+  const hasLinkedIssue = linkedIssueNumbers.size > 0;
   const touchesUI = detectedAreas.includes('area:frontend') || detectedAreas.includes('area: 3d-webgl');
   const hasVisualEvidence = /!\[.*\]\(.*\)|<img\s|<video\s|user-attachments\/assets/i.test(bodyText);
 
@@ -443,6 +550,9 @@ async function runPRMode() {
   }
 
   let notices = '';
+  if (linkedIssueWarnings.length > 0) {
+    notices += `\n> [!NOTE]\n> **Linked issue check**: ${linkedIssueWarnings.join(' ')}\n`;
+  }
   if (detectedLevel === 'pr-level:advanced' || detectedLevel === 'pr-level:major') {
     notices += `\n> [!WARNING]\n> **Large PR**: ${totalLines} lines across ${changedFilesCount} files — review may take a little longer.\n`;
   }
@@ -459,9 +569,12 @@ Thanks for the PR, @${author}!
 | Files | Diff | Type | Size | CI | Review |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | \`${changedFilesCount}\` | \`+${additions}/-${deletions}\` | ${typeDisplay} | ${levelDisplay} | ${ciDisplay} | ${reviewTimeBinDisplay} |
-${templateNote}${notices}`;
+${templateNote}${notices}
+<sub>Automated checks: Vercel preview & CodeRabbit review run automatically below.</sub>`;
 
   let existingCommentId = null;
+  let alreadyPingedForSha = false;
+  const reReviewMarker = headSha ? `<!-- re-review-ping:${headSha} -->` : null;
   try {
     const comments = await apiPaginate(
       `/repos/${owner}/${repo}/issues/${pullNumber}/comments`,
@@ -471,7 +584,9 @@ ${templateNote}${notices}`;
     for (const c of comments) {
       if (c.body && c.body.includes('<!-- pr-automation-bot-comment -->')) {
         existingCommentId = c.id;
-        break;
+      }
+      if (reReviewMarker && c.body && c.body.includes(reReviewMarker)) {
+        alreadyPingedForSha = true;
       }
     }
   } catch (err) {
@@ -485,6 +600,12 @@ ${templateNote}${notices}`;
   } else {
     await apiRequest(`/repos/${owner}/${repo}/issues/${pullNumber}/comments`, 'POST', {
       body: commentMarkdown,
+    });
+  }
+
+  if (readyForReReview && reReviewMarker && !alreadyPingedForSha) {
+    await apiRequest(`/repos/${owner}/${repo}/issues/${pullNumber}/comments`, 'POST', {
+      body: `${reReviewMarker}\n@${author} pushed new commits after review feedback — flipped back to \`status:needs-review\` for @${owner}.`,
     });
   }
   console.log(`Updated PR #${pullNumber} triage dashboard successfully.`);

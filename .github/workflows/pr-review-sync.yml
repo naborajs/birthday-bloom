@@ -1,0 +1,199 @@
+name: PR Review Label Sync
+
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to sync review labels for"
+        required: true
+        type: string
+
+permissions:
+  pull-requests: write
+  issues: write
+  contents: read
+
+concurrency:
+  group: pr-review-sync-${{ github.event.pull_request.number || github.event.inputs.pr_number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  sync-review-status:
+    name: Sync PR Review Labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Update status labels from maintainer reviews
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const prNumber = Number(
+              context.payload.inputs?.pr_number || context.payload.pull_request?.number
+            );
+            if (!prNumber || Number.isNaN(prNumber)) {
+              console.log('No pull request number found. Skipping.');
+              return;
+            }
+
+            const reviewerRoles = new Set(['admin', 'maintain', 'write']);
+            const roleCache = new Map();
+
+            const isBot = (user) => !user || user.type === 'Bot';
+
+            const isMaintainer = async (login) => {
+              if (!login) return false;
+              if (roleCache.has(login)) return roleCache.get(login);
+              let allowed = false;
+              try {
+                const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+                  owner,
+                  repo,
+                  username: login,
+                });
+                allowed = reviewerRoles.has(data.permission);
+              } catch {
+                allowed = false;
+              }
+              roleCache.set(login, allowed);
+              return allowed;
+            };
+
+            // Ignore pure bot reviews (e.g., CodeRabbit) so they never override maintainer decisions
+            if (context.eventName === 'pull_request_review') {
+              const actor = context.payload.review?.user;
+              const state = (context.payload.review?.state || '').toLowerCase();
+              if (isBot(actor)) {
+                console.log(`Skipping bot review from ${actor?.login}.`);
+                return;
+              }
+              if (context.payload.action === 'submitted' && state === 'commented') {
+                console.log('Review state is commented; leaving status labels unchanged.');
+                return;
+              }
+              if (!(await isMaintainer(actor.login))) {
+                console.log(`Reviewer @${actor.login} is not a maintainer; skipping label change.`);
+                return;
+              }
+            }
+
+            const { data: pr } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: prNumber,
+            });
+            if (pr.state !== 'open' || pr.draft) {
+              console.log(`PR #${prNumber} is ${pr.state} (draft=${pr.draft}). Skipping.`);
+              return;
+            }
+
+            // Collect the latest formal decision (APPROVED / CHANGES_REQUESTED) per maintainer
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner,
+              repo,
+              pull_number: prNumber,
+              per_page: 100,
+            });
+
+            const latestDecisionByUser = new Map();
+            for (const review of reviews) {
+              if (isBot(review.user)) continue;
+              const state = (review.state || '').toUpperCase();
+              if (state === 'APPROVED' || state === 'CHANGES_REQUESTED' || state === 'DISMISSED') {
+                if (!(await isMaintainer(review.user.login))) continue;
+                const submittedAt = new Date(review.submitted_at || 0).getTime();
+                const prev = latestDecisionByUser.get(review.user.login);
+                if (!prev || submittedAt >= prev.submittedAt) {
+                  latestDecisionByUser.set(review.user.login, { state, submittedAt });
+                }
+              }
+            }
+
+            const decisions = [...latestDecisionByUser.values()].map((d) => d.state);
+            const hasChangesRequested = decisions.includes('CHANGES_REQUESTED');
+            const hasApproval = decisions.includes('APPROVED');
+
+            const managedLabels = new Set([
+              'status:needs-review',
+              'status:changes-requested',
+              'status:approved',
+              'status:ready-to-merge',
+            ]);
+            const currentLabels = (pr.labels || []).map((l) => l.name);
+            const desired = new Set();
+
+            if (hasChangesRequested) {
+              desired.add('status:changes-requested');
+            } else if (hasApproval) {
+              desired.add('status:approved');
+
+              // Check CI Quality Checks + mergeability before marking ready-to-merge
+              let ciPassed = false;
+              let ciFailed = false;
+              try {
+                const { data: checks } = await github.rest.checks.listForRef({
+                  owner,
+                  repo,
+                  ref: pr.head.sha,
+                  per_page: 100,
+                });
+                const qualityRun = (checks.check_runs || [])
+                  .filter((c) => c.name === 'Quality Checks')
+                  .sort((a, b) => new Date(b.started_at || 0) - new Date(a.started_at || 0))[0];
+                if (qualityRun?.status === 'completed') {
+                  ciPassed = qualityRun.conclusion === 'success';
+                  ciFailed =
+                    qualityRun.conclusion === 'failure' || qualityRun.conclusion === 'timed_out';
+                }
+              } catch (err) {
+                console.warn('Could not read check runs:', err.message);
+              }
+
+              const hasConflict =
+                pr.mergeable_state === 'dirty' || currentLabels.includes('status:merge-conflict');
+              const hasCIFailingLabel = currentLabels.includes('status:ci-failing');
+
+              if (ciPassed && !hasConflict && !ciFailed && !hasCIFailingLabel) {
+                desired.add('status:ready-to-merge');
+              }
+            } else {
+              if (!currentLabels.includes('status:ci-failing')) {
+                desired.add('status:needs-review');
+              }
+            }
+
+            const toRemove = currentLabels.filter(
+              (name) => managedLabels.has(name) && !desired.has(name)
+            );
+            const toAdd = [...desired].filter((name) => !currentLabels.includes(name));
+
+            for (const label of toRemove) {
+              try {
+                await github.rest.issues.removeLabel({
+                  owner,
+                  repo,
+                  issue_number: prNumber,
+                  name: label,
+                });
+              } catch (err) {
+                if (err.status !== 404) {
+                  console.warn(`Could not remove label "${label}":`, err.message);
+                }
+              }
+            }
+
+            if (toAdd.length > 0) {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: prNumber,
+                labels: toAdd,
+              });
+            }
+
+            console.log(
+              `PR #${prNumber} review labels synced. Added: [${toAdd.join(', ')}], Removed: [${toRemove.join(', ')}]`
+            );

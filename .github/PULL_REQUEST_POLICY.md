@@ -102,7 +102,7 @@ graph TD
    * **`refactor`**: Refactoring code style, file structure, or performance.
    * **`chore`**: Routine tasks, maintenance, build tasks.
    * **`test`**: Adding or updating tests.
-   * **`ci-cd`**: GitHub Actions, Vercel, Netlify, Docker configuration.
+   * **`ci-cd`**: GitHub Actions, Vercel, and Docker configuration.
    * **`style`**: Changes that do not affect the meaning of the code.
    * **`performance`**: Performance regression or improvement.
 
@@ -128,6 +128,6 @@ graph TD
 5. **Contributor Context**:
    Applies **`first-time-contributor`** if the author has no prior merged PRs, or **`returning-contributor`** if they do.
 
-6. **Automated Feedback Dashboard**:
-   A bot comment is posted and updated in-place on every PR, listing the change metrics table, flagging critical warnings (large PR, unrelated areas, merge conflicts, failing CI), and detailing the next-step instructions.
+6. **Automated Feedback Dashboard & Lifecycle**:
+   A bot comment is posted and updated in-place on every PR, listing the change metrics table, template/screenshot/linked-issue checks, and critical warnings (large PR, merge conflicts, failing CI). **CodeRabbit** (`chill` mode via `.coderabbit.yaml`) provides automated first-pass code feedback, **`pr-review-sync.yml`** updates status labels from maintainer reviews, and **`repo-health.yml`** tracks real human activity (pings maintainers at 3d; follows up with contributors at 3d/7d and closes inactive contributor-blocked PRs at 14d while reopening linked issues).
 
