@@ -106,17 +106,11 @@ describe('FakeChatScene Component (Instagram DM Style)', () => {
         expect(keyboardSendBtn).toBeTruthy();
     });
 
-    it("renders accessible Skip control that instantly completes the scene", async () => {
-        vi.useFakeTimers();
+    it("does not render a duplicate Skip control (Index provides the bottom-right Skip button)", () => {
         MotionGlobalConfig.skipAnimations = true;
-        const onComplete = vi.fn();
-        render(<FakeChatScene onComplete={onComplete} />);
+        render(<FakeChatScene onComplete={vi.fn()} />);
 
-        const skip = screen.getByRole('button', { name: /skip/i });
-        fireEvent.click(skip);
-
-        await act(() => vi.advanceTimersByTimeAsync(300));
-        expect(onComplete).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole('button', { name: /skip/i })).toBeNull();
     });
 
     it("portals floating hearts to document.body so the transformed phone frame cannot clip them", () => {

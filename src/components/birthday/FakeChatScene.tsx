@@ -475,18 +475,6 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                 paddingLeft: "max(0.5rem, env(safe-area-inset-left))",
             }}
         >
-            {/* Accessible Skip / Reveal All control */}
-            {phase !== "done" && (
-                <button
-                    type="button"
-                    onClick={handleInstantComplete}
-                    aria-label={t("common.skip")}
-                    className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-50 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-sm text-white/80 hover:text-white text-[11px] font-semibold tracking-wide transition-all active:scale-95"
-                >
-                    {t("common.skip")}
-                </button>
-            )}
-
             {/* ── Seamless Atmospheric Dark Romantic Backdrop ── */}
             <div
                 className="absolute inset-0 pointer-events-none opacity-95 transition-opacity duration-1000"
@@ -822,7 +810,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                 >
                                     <div
                                         onClick={(e) => handleDoubleTapMessage("sent", e)}
-                                        className="relative px-4 py-2.5 rounded-[20px] rounded-br-[4px] text-white text-[13px] sm:text-[14px] font-normal normal-case tracking-normal shadow-[0_6px_22px_rgba(225,48,108,0.42)] leading-snug border border-white/20 overflow-hidden cursor-pointer active:scale-[0.98] transition-transform"
+                                        className="relative max-w-full px-4 py-2.5 rounded-[20px] rounded-br-[4px] text-white text-[13px] sm:text-[14px] font-normal normal-case tracking-normal shadow-[0_6px_22px_rgba(225,48,108,0.42)] leading-snug border border-white/20 overflow-hidden cursor-pointer active:scale-[0.98] transition-transform"
                                         style={{
                                             background: "linear-gradient(135deg, #7F00FF 0%, #E100FF 36%, #FF1361 72%, #FFA033 100%)",
                                         }}
@@ -832,7 +820,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                         <div className="flex flex-col gap-1.5 text-left">
                                             <span>{sentMessageText}</span>
                                             {/* Rich Instagram DM Link Preview Card */}
-                                            <div className="mt-1 p-2 rounded-xl bg-black/40 border border-white/20 backdrop-blur-md flex items-center gap-2.5 text-left shadow-md">
+                                            <div className="mt-1 p-2 rounded-xl bg-black/40 border border-white/20 backdrop-blur-md flex items-center gap-2.5 min-w-0 text-left shadow-md">
                                                 <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center text-sm shrink-0 shadow-inner">
                                                     🎁
                                                 </div>
