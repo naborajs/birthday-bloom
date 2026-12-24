@@ -162,10 +162,17 @@ If you want to work on something, comment on the issue first so others know it's
 ### 🕒 The 48-Hour Assignment Rule
 
 To keep issues moving quickly and ensure the project remains active:
-1. When you are assigned an issue, you have **48 hours** to show activity (e.g., commenting on your progress, or linking a Draft PR).
-2. If there is no activity for 48 hours, our bot will ping you to check your status.
-3. If another **24 hours** pass (72 hours total) with no response, the bot will automatically **unassign** you.
-4. Don't worry! If you were just busy, you can always comment `/assign` again to take it back if no one else has claimed it.
+1. You can hold up to **3** open assigned issues without an open PR at a time (maintainers are exempt).
+2. When you are assigned an issue, you have **48 hours** to show activity (e.g., commenting on your progress, or linking a Draft PR).
+3. If there is no activity for 48 hours, our bot will ping you to check your status.
+4. If another **24 hours** pass (72 hours total) with no response, the bot will automatically **unassign** you.
+5. Don't worry! If you were just busy, you can always comment `/assign` again to take it back if no one else has claimed it.
+
+### 🔄 PR Follow-Up & AI Review Flow
+
+- Every non-draft PR automatically receives a **Vercel preview link**, **CI checks**, and a first-pass **CodeRabbit** review (`chill` mode) to help catch common bugs early.
+- When a maintainer submits a review, labels update automatically. Pushing new commits after requested changes flips the PR back to `status:needs-review` and pings the maintainer.
+- If a PR is waiting on **your** changes, draft completion, CI fixes, or conflict resolution: our bot checks in at **3 days**, sends a final warning at **7 days**, and closes the PR at **14 days** while reopening any linked issue for other contributors. PRs waiting on **maintainer** review or merge are never auto-closed.
 
 ---
 

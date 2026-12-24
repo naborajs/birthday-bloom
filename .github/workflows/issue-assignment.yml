@@ -6,6 +6,8 @@ on:
 
 permissions:
   issues: write
+  pull-requests: read
+  contents: read
 
 jobs:
   auto-assign:
@@ -17,10 +19,24 @@ jobs:
       github.event.issue.state == 'open' &&
       github.event.comment.user.type != 'Bot'
     steps:
+      - name: Checkout automation config
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/automation.config.json
+          sparse-checkout-cone-mode: false
+
       - name: Process Assignment Command
         uses: actions/github-script@v9
         with:
           script: |
+            const fs = require('fs');
+            let config = {};
+            try {
+              config = JSON.parse(fs.readFileSync('.github/automation.config.json', 'utf8'));
+            } catch (err) {
+              console.warn('Using default assignment settings:', err.message);
+            }
+
             const owner = context.repo.owner;
             const repo = context.repo.repo;
             const issueNumber = context.payload.issue.number;
@@ -113,6 +129,63 @@ jobs:
               return;
             }
 
+            // Enforce maxOpenWithoutPR for non-maintainers to prevent issue hoarding
+            const exemptRoles = new Set(config.exemptions?.roles || ['admin', 'maintain', 'write']);
+            const maxOpenWithoutPR = config.issues?.maxOpenWithoutPR ?? 3;
+            const warnAfterHours = config.assignments?.warnAfterHours || 48;
+            const unassignAfterHours = config.assignments?.unassignAfterHours || 72;
+
+            let isMaintainer = false;
+            try {
+              const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel({
+                owner,
+                repo,
+                username: user,
+              });
+              isMaintainer = exemptRoles.has(perm.permission);
+            } catch {
+              isMaintainer = false;
+            }
+
+            if (!isMaintainer && maxOpenWithoutPR > 0) {
+              const userIssues = await github.paginate(github.rest.issues.listForRepo, {
+                owner,
+                repo,
+                state: 'open',
+                assignee: user,
+                per_page: 100,
+              });
+              const openAssigned = userIssues.filter((i) => !i.pull_request);
+
+              if (openAssigned.length >= maxOpenWithoutPR) {
+                const openPRs = await github.paginate(github.rest.pulls.list, {
+                  owner,
+                  repo,
+                  state: 'open',
+                  per_page: 100,
+                });
+                const withoutPR = openAssigned.filter((assignedIssue) => {
+                  const refRegex = new RegExp(`#${assignedIssue.number}\\b`);
+                  return !openPRs.some(
+                    (pr) =>
+                      pr.user?.login === user &&
+                      (refRegex.test(pr.title || '') || refRegex.test(pr.body || ''))
+                  );
+                });
+
+                if (withoutPR.length >= maxOpenWithoutPR) {
+                  const list = withoutPR.map((i) => `#${i.number}`).join(', ');
+                  await github.rest.issues.createComment({
+                    owner,
+                    repo,
+                    issue_number: issueNumber,
+                    body: `Hi @${user}! You already have **${withoutPR.length}** open assigned issues without a PR (${list}).\n\nPlease open a PR for one of them or comment \`/unassign\` on one you're no longer working on before picking up another.`,
+                  });
+                  return;
+                }
+              }
+            }
+
             await github.rest.issues.addAssignees({
               owner,
               repo,
@@ -135,5 +208,5 @@ jobs:
               owner,
               repo,
               issue_number: issueNumber,
-              body: `Assigned to you, @${user}!\n\nPlease follow [CONTRIBUTING.md](https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md) and link \`Closes #${issueNumber}\` in your PR. Comment \`/unassign\` anytime if you need to step away (idle assignments reopen after 72h).`,
+              body: `Assigned to you, @${user}!\n\nPlease follow [CONTRIBUTING.md](https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md) and link \`Closes #${issueNumber}\` in your PR. Comment \`/unassign\` anytime if you need to step away (we check in at ${warnAfterHours}h and reopen idle assignments at ${unassignAfterHours}h).`,
             });

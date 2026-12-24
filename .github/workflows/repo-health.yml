@@ -97,6 +97,10 @@ jobs:
             if (context.eventName === 'schedule' || context.eventName === 'workflow_dispatch') {
               const issueStaleDays = config.issues?.staleDays || 14;
               const prReminderDays = config.prs?.reminderDays || 3;
+              const prWarnDays = config.prs?.warnDays || 7;
+              const prCloseDays = config.prs?.closeStaleDays || 14;
+              const maintainerPingDays = config.prs?.maintainerPingDays || 3;
+              const maintainerRepingDays = config.prs?.maintainerRepingDays || 7;
               const warnAfterHours = config.assignments?.warnAfterHours || 48;
               const unassignAfterHours = config.assignments?.unassignAfterHours || 72;
               const exemptLabels = new Set(
@@ -112,16 +116,15 @@ jobs:
 
               const now = new Date();
               const nowMs = now.getTime();
-              const issueStaleDate = new Date(nowMs - issueStaleDays * 24 * 60 * 60 * 1000)
-                .toISOString()
-                .split('T')[0];
-              const prReminderDate = new Date(nowMs - prReminderDays * 24 * 60 * 60 * 1000)
+              const msPerDay = 24 * 60 * 60 * 1000;
+              const issueStaleDate = new Date(nowMs - issueStaleDays * msPerDay)
                 .toISOString()
                 .split('T')[0];
 
               console.log('Running Repository Health Sweep...');
               console.log(`Issue stale cutoff: < ${issueStaleDate}`);
-              console.log(`PR reminder cutoff: < ${prReminderDate}`);
+              console.log(`PR follow-up schedule: ${prReminderDays}d remind / ${prWarnDays}d warn / ${prCloseDays}d close`);
+              console.log(`Maintainer review ping: ${maintainerPingDays}d (repeat every ${maintainerRepingDays}d)`);
               console.log(`Exempt labels: ${[...exemptLabels].join(', ')}`);
 
               // A. STALE ISSUES (never mark starter, help-wanted, security, or assigned issues stale)
@@ -157,52 +160,213 @@ jobs:
                 console.error('Error sweeping stale issues:', e);
               }
 
-              // B. PR REMINDERS (exclude drafts and bots, paginate comments)
+              // B. PR FOLLOW-UP, MAINTAINER PINGS & AUTO-CLOSE WITH LINKED ISSUE RELEASE
               try {
-                const stalePRsQuery = `repo:${owner}/${repo} is:pr is:open -is:draft updated:<${prReminderDate}`;
-                const stalePRs = await github.paginate(
-                  github.rest.search.issuesAndPullRequests,
-                  { q: stalePRsQuery, per_page: 50 }
-                );
+                const allOpenPRs = await github.paginate(github.rest.pulls.list, {
+                  owner,
+                  repo,
+                  state: 'open',
+                  per_page: 100,
+                });
 
-                for (const item of stalePRs) {
-                  if (isBotUser(item.user)) continue;
+                for (const pr of allOpenPRs) {
+                  if (isBotUser(pr.user)) continue;
 
-                  const comments = await github.paginate(github.rest.issues.listComments, {
-                    owner,
-                    repo,
-                    issue_number: item.number,
-                    per_page: 100,
-                  });
+                  const prNumber = pr.number;
+                  const author = pr.user.login;
+                  const labels = (pr.labels || []).map((l) => l.name);
 
-                  const sortedComments = comments.sort(
-                    (a, b) => new Date(b.created_at) - new Date(a.created_at)
-                  );
-                  const lastComment = sortedComments[0] || null;
-                  const isBotLastComment =
-                    lastComment &&
-                    lastComment.user?.type === 'Bot' &&
-                    lastComment.body?.includes('<!-- stale-ping -->');
+                  const [comments, reviews, commits] = await Promise.all([
+                    github.paginate(github.rest.issues.listComments, {
+                      owner,
+                      repo,
+                      issue_number: prNumber,
+                      per_page: 100,
+                    }),
+                    github.paginate(github.rest.pulls.listReviews, {
+                      owner,
+                      repo,
+                      pull_number: prNumber,
+                      per_page: 100,
+                    }),
+                    github.paginate(github.rest.pulls.listCommits, {
+                      owner,
+                      repo,
+                      pull_number: prNumber,
+                      per_page: 100,
+                    }),
+                  ]);
 
-                  if (!isBotLastComment) {
-                    console.log(`Sending reminder for PR #${item.number}`);
-                    const labels = (item.labels || []).map((l) => l.name);
-                    const author = item.user.login;
-                    let reminderMsg = `<!-- stale-ping -->\n### Inactivity Notice\n\nFriendly reminder: this PR has had no activity for ${prReminderDays} days.`;
-
-                    if (labels.includes('status:changes-requested')) {
-                      reminderMsg += `\n\nHi @${author}, this PR looks like it is waiting on updates from review feedback. Let us know if you need any help!`;
-                    } else if (labels.includes('status:needs-review')) {
-                      reminderMsg += `\n\nHi maintainers! This PR is ready and waiting for review.`;
-                    } else {
-                      reminderMsg += `\n\nLet us know if you are still working on this or need a hand getting it merged!`;
+                  // Compute true last HUMAN activity (ignores bot comments/label edits!)
+                  const activityTimes = [new Date(pr.created_at).getTime()];
+                  for (const c of comments) {
+                    if (!isBotUser(c.user)) {
+                      activityTimes.push(new Date(c.created_at).getTime());
                     }
+                  }
+                  for (const r of reviews) {
+                    if (!isBotUser(r.user) && r.submitted_at) {
+                      activityTimes.push(new Date(r.submitted_at).getTime());
+                    }
+                  }
+                  for (const commit of commits) {
+                    const rawDate = commit.commit?.committer?.date || commit.commit?.author?.date;
+                    if (rawDate) activityTimes.push(new Date(rawDate).getTime());
+                  }
+                  const lastHumanActivityMs = Math.max(...activityTimes);
+                  const daysInactive = (nowMs - lastHumanActivityMs) / msPerDay;
+
+                  // Determine whether the ball is in the contributor's court or maintainer's court
+                  const waitingOnContributor =
+                    Boolean(pr.draft) ||
+                    labels.includes('status:changes-requested') ||
+                    labels.includes('status:merge-conflict') ||
+                    labels.includes('status:ci-failing');
+
+                  if (!waitingOnContributor) {
+                    // Never warn or close a PR that is waiting on the maintainer!
+                    if (daysInactive < maintainerPingDays) continue;
+
+                    const maintainerPings = comments
+                      .filter(
+                        (c) =>
+                          c.user?.type === 'Bot' &&
+                          c.body?.includes('<!-- maintainer-review-ping -->')
+                      )
+                      .map((c) => new Date(c.created_at).getTime());
+                    const lastPingMs =
+                      maintainerPings.length > 0 ? Math.max(...maintainerPings) : 0;
+                    const daysSincePing = lastPingMs ? (nowMs - lastPingMs) / msPerDay : Infinity;
+
+                    if (lastPingMs <= lastHumanActivityMs || daysSincePing >= maintainerRepingDays) {
+                      const readyToMerge =
+                        labels.includes('status:approved') ||
+                        labels.includes('status:ready-to-merge');
+                      const pingText = readyToMerge
+                        ? `<!-- maintainer-review-ping -->\nFriendly reminder for @${owner}: this PR is approved and has been waiting to be merged for **${Math.floor(daysInactive)} days**.`
+                        : `<!-- maintainer-review-ping -->\nFriendly reminder for @${owner}: this PR has been waiting for review for **${Math.floor(daysInactive)} days**.`;
+
+                      console.log(`Pinging @${owner} for PR #${prNumber} (${daysInactive.toFixed(1)}d waiting).`);
+                      await github.rest.issues.createComment({
+                        owner,
+                        repo,
+                        issue_number: prNumber,
+                        body: pingText,
+                      });
+                    }
+                    continue;
+                  }
+
+                  // Ball is in contributor's court: 3d check-in -> 7d final warning -> 14d close & free issue
+                  const markerTimes = (marker) =>
+                    comments
+                      .filter((c) => c.user?.type === 'Bot' && c.body?.includes(marker))
+                      .map((c) => new Date(c.created_at).getTime());
+
+                  const remind3Times = markerTimes('<!-- pr-inactive-3d -->').filter(
+                    (t) => t > lastHumanActivityMs
+                  );
+                  const warn7Times = markerTimes('<!-- pr-inactive-7d -->').filter(
+                    (t) => t > lastHumanActivityMs
+                  );
+                  const lastWarn7Ms = warn7Times.length > 0 ? Math.max(...warn7Times) : null;
+                  const daysSinceWarn7 = lastWarn7Ms ? (nowMs - lastWarn7Ms) / msPerDay : 0;
+                  const minGraceAfterWarn = Math.max(1, prCloseDays - prWarnDays);
+
+                  if (
+                    daysInactive >= prCloseDays &&
+                    lastWarn7Ms &&
+                    daysSinceWarn7 >= minGraceAfterWarn
+                  ) {
+                    console.log(`Auto-closing inactive PR #${prNumber} after ${daysInactive.toFixed(1)}d.`);
+                    await github.rest.issues.createComment({
+                      owner,
+                      repo,
+                      issue_number: prNumber,
+                      body: `<!-- pr-inactive-closed -->\nClosing this PR for now since there has been no activity for **${prCloseDays} days** after review feedback/updates were requested.\n\nNo worries at all @${author} — comment anytime if you'd like to continue and reopen it!`,
+                    });
+                    await github.rest.pulls.update({
+                      owner,
+                      repo,
+                      pull_number: prNumber,
+                      state: 'closed',
+                    });
+
+                    // Free any linked issues assigned to this author so others can pick them up
+                    const linkedNums = new Set();
+                    const linkRegex = /(?:closes|fixes|resolves)\s+#(\d+)/gi;
+                    const text = `${pr.title || ''}\n${pr.body || ''}`;
+                    let match;
+                    while ((match = linkRegex.exec(text)) !== null) {
+                      linkedNums.add(Number(match[1]));
+                    }
+
+                    for (const issueNum of linkedNums) {
+                      try {
+                        const { data: linkedIssue } = await github.rest.issues.get({
+                          owner,
+                          repo,
+                          issue_number: issueNum,
+                        });
+                        if (!linkedIssue || linkedIssue.pull_request || linkedIssue.state !== 'open') {
+                          continue;
+                        }
+                        const assignees = (linkedIssue.assignees || []).map((a) => a.login);
+                        if (!assignees.includes(author)) continue;
+
+                        await github.rest.issues.removeAssignees({
+                          owner,
+                          repo,
+                          issue_number: issueNum,
+                          assignees: [author],
+                        });
+                        if (assignees.length === 1) {
+                          try {
+                            await github.rest.issues.removeLabel({
+                              owner,
+                              repo,
+                              issue_number: issueNum,
+                              name: 'status: in-progress',
+                            });
+                          } catch {
+                            // Ignore if already removed
+                          }
+                        }
+                        await github.rest.issues.createComment({
+                          owner,
+                          repo,
+                          issue_number: issueNum,
+                          body: `PR #${prNumber} was closed due to inactivity, so this issue is open to the community again. Comment \`/assign\` to pick it up!`,
+                        });
+                      } catch (err) {
+                        console.warn(`Could not release linked issue #${issueNum}:`, err.message);
+                      }
+                    }
+                  } else if (daysInactive >= prWarnDays && warn7Times.length === 0) {
+                    console.log(`Sending ${prWarnDays}d final warning on PR #${prNumber}.`);
+                    await github.rest.issues.createComment({
+                      owner,
+                      repo,
+                      issue_number: prNumber,
+                      body: `<!-- pr-inactive-7d -->\nHi @${author}, just checking in again — there has been no update on this PR for **${prWarnDays} days**.\n\nIf you're still working on it, please push an update or leave a quick comment. Otherwise, this PR will be closed in **${Math.max(1, prCloseDays - prWarnDays)} days** and any linked issue will be reopened for others.`,
+                    });
+                  } else if (
+                    daysInactive >= prReminderDays &&
+                    remind3Times.length === 0 &&
+                    warn7Times.length === 0
+                  ) {
+                    console.log(`Sending ${prReminderDays}d check-in on PR #${prNumber}.`);
+                    let reason = 'updates';
+                    if (labels.includes('status:changes-requested')) reason = 'review feedback changes';
+                    else if (labels.includes('status:merge-conflict')) reason = 'merge conflict resolution';
+                    else if (labels.includes('status:ci-failing')) reason = 'fixing the failing CI checks';
+                    else if (pr.draft) reason = 'marking ready for review when finished';
 
                     await github.rest.issues.createComment({
                       owner,
                       repo,
-                      issue_number: item.number,
-                      body: reminderMsg,
+                      issue_number: prNumber,
+                      body: `<!-- pr-inactive-3d -->\nHi @${author}, friendly check-in — this PR has been waiting on ${reason} for **${prReminderDays} days**.\n\nDo you still want to continue? Let us know if you need any help!`,
                     });
                   }
                 }
