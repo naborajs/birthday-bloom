@@ -196,13 +196,6 @@ const rawPhotoSources = [
     import.meta.env.VITE_IMAGE_1,
     import.meta.env.VITE_IMAGE_2,
     import.meta.env.VITE_IMAGE_3,
-    (import.meta.env as Record<string, unknown>).PHOTOS,
-    (import.meta.env as Record<string, unknown>).PHOTO,
-    (import.meta.env as Record<string, unknown>).PHOTOGRAPHS,
-    (import.meta.env as Record<string, unknown>).PHOTOGRAPH,
-    (import.meta.env as Record<string, unknown>).PHOTO_1,
-    (import.meta.env as Record<string, unknown>).PHOTO_2,
-    (import.meta.env as Record<string, unknown>).PHOTO_3,
 ];
 
 const collectedPhotos: string[] = [];
@@ -251,25 +244,14 @@ const envMemories = import.meta.env.VITE_SPECIAL_MEMORIES
 const envPassword = parseEnvString(
     import.meta.env.VITE_PASSWORD,
     import.meta.env.VITE_PASS,
-    import.meta.env.VITE_PASSCODE,
-    (import.meta.env as Record<string, unknown>).PASSWORD,
-    (import.meta.env as Record<string, unknown>).PASS
+    import.meta.env.VITE_PASSCODE
 );
-const envPasswordHint = parseEnvString(
-    import.meta.env.VITE_PASSWORD_HINT,
-    import.meta.env.VITE_HINT,
-    (import.meta.env as Record<string, unknown>).PASSWORD_HINT,
-    (import.meta.env as Record<string, unknown>).HINT
-);
+const envPasswordHint = parseEnvString(import.meta.env.VITE_PASSWORD_HINT);
 const envPasswordFormat = parseEnvString(
     import.meta.env.VITE_PASSWORD_FORMAT,
-    import.meta.env.VITE_DATE_FORMAT,
-    (import.meta.env as Record<string, unknown>).PASSWORD_FORMAT
+    import.meta.env.VITE_DATE_FORMAT
 ) || 'MMDD';
-const rawPasswordRequired = import.meta.env.VITE_PASSWORD_REQUIRED ??
-    import.meta.env.VITE_LOCKED ??
-    (import.meta.env as Record<string, unknown>).PASSWORD_REQUIRED ??
-    (import.meta.env as Record<string, unknown>).LOCKED;
+const rawPasswordRequired = import.meta.env.VITE_PASSWORD_REQUIRED;
 const envPasswordRequired = rawPasswordRequired !== undefined
     ? parseEnvBoolean(rawPasswordRequired, false)
     : undefined;
