@@ -29,7 +29,7 @@ const resolveLetterTemplate = (
     if (relationship === 'friend') {
         if (isFemale) return catalog.friend.friendly(name);
         if (isMale) return catalog.friend.legend(name);
-        return catalog.friend.romantic(name);
+        return catalog.friend.friendly(name);
     }
     if (relationship === 'sibling') return catalog.sibling(name);
     if (relationship === 'brother') return catalog.brother(name);
