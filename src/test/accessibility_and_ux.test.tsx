@@ -3,6 +3,7 @@ import { act, render, screen, fireEvent, within } from "@testing-library/react";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { PhotoGallery } from "@/components/birthday/PhotoGallery";
 import { BalloonPopGame } from "@/components/birthday/BalloonPopGame";
+import { PasswordUnlock } from "@/components/birthday/PasswordUnlock";
 import { ShareCelebrationModal } from "@/components/birthday/ShareCelebrationModal";
 
 // Mock canvas-confetti
@@ -36,6 +37,7 @@ vi.mock("framer-motion", async () => {
         ...actual,
         AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
         motion: {
+            p: (props: Record<string, unknown>) => <p {...filterMotionProps(props)} />,
             span: () => <span />,
             h2: ({ children }: React.PropsWithChildren) => <h2>{children}</h2>,
             div: ({ children, className, onClick, onKeyDown, role, tabIndex, style, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
@@ -66,6 +68,22 @@ vi.mock("framer-motion", async () => {
 });
 
 describe("Accessibility & Keyboard Navigation Suite", () => {
+    it("refreshes the alert when the same wrong passcode is submitted twice", () => {
+        render(<PasswordUnlock onUnlock={vi.fn()} />);
+        const input = screen.getByRole("textbox");
+        const submit = screen.getByRole("button", { name: "Unlock" });
+        fireEvent.change(input, { target: { value: "wrong-passcode" } });
+        fireEvent.click(submit);
+        const first = screen.getByRole("alert");
+
+        fireEvent.click(submit);
+        expect(screen.getByRole("alert")).not.toBe(first);
+        expect(input).toHaveAccessibleDescription(first.textContent);
+
+        fireEvent.change(input, { target: { value: "another try" } });
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
     describe("BalloonPopGame", () => {
         it("renders balloons as accessible buttons with proper ARIA attributes", () => {
             render(<BalloonPopGame />);
@@ -118,7 +136,7 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
             expect(screen.getByRole("status")).toHaveTextContent("2 / 2: Park");
 
             const first = screen.getByRole("button", { name: /View photo 1/ });
-            first.focus();
+            act(() => first.focus());
             fireEvent.keyDown(first, { key: "ArrowRight" });
             expect(screen.getByRole("button", { name: /View photo 2/ })).toHaveFocus();
             expect(screen.getByRole("status")).toBeEmptyDOMElement();

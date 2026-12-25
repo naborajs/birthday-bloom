@@ -203,7 +203,7 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
             />
           </div>
 
-          {error && (<motion.p id="passcode-error" role="alert" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-red-400 font-semibold text-sm animate-pulse">
+          {error && (<motion.p key={attempts} id="passcode-error" role="alert" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-red-400 font-semibold text-sm animate-pulse">
               {t('common.passcodeIncorrect')}
             </motion.p>)}
 

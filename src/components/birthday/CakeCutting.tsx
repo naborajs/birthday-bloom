@@ -78,7 +78,7 @@ export const CakeCutting = () => {
     const [quoteIndex, setQuoteIndex] = useState(-1);
     const [countdownVal, setCountdownVal] = useState(3);
 
-    const { fireCinematicCelebration } = useConfetti();
+    const { dialogCanvas, fireCinematicCelebration } = useConfetti();
     const { playBoom, playReveal, playPop, playWhoosh } = useSoundManager();
     const { name, age, relationship, gender, favoriteColor } = useBirthdayStore(state => state.config);
     const { t, isHindi, isBengali, isFrench } = useTranslation();
@@ -291,6 +291,7 @@ export const CakeCutting = () => {
                 <AnimatePresence>
                     {phase !== "select" && (
                         <Modal aria-label="3D Cake Cutting Experience" onDismiss={() => setPhase("select")}>
+                          {dialogCanvas}
                           <motion.div
                             initial={{ opacity: 0 }} 
                             animate={{ opacity: 1 }} 

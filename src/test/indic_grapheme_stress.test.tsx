@@ -206,8 +206,8 @@ describe("Adversarial Stress Test: Indic Grapheme Cluster Segmentation & Animati
       const bengaliText = "শুভ জন্মদিন প্রিয় বন্ধু";
       const onCompleteSpy = vi.fn();
 
-      const { container } = render(
-        <KineticText text={bengaliText} animation="zoom-in" onComplete={onCompleteSpy} />
+      const { container, getByRole } = render(
+        <h2><KineticText text={bengaliText} animation="zoom-in" onComplete={onCompleteSpy} /></h2>
       );
 
       // Fast forward start delay
@@ -215,7 +215,7 @@ describe("Adversarial Stress Test: Indic Grapheme Cluster Segmentation & Animati
         vi.advanceTimersByTime(50);
       });
 
-      expect(container.querySelector(".sr-only")).toHaveTextContent(bengaliText);
+      expect(getByRole("heading")).toHaveAccessibleName(bengaliText);
 
       // Verify that word containers have inline-flex and whitespace-nowrap to prevent mid-syllable wrap
       const wordWrappers = container.querySelectorAll(".whitespace-nowrap");
@@ -255,15 +255,15 @@ describe("Adversarial Stress Test: Indic Grapheme Cluster Segmentation & Animati
       ] as const;
 
       for (const anim of animations) {
-        const { container, unmount } = render(
-          <KineticText text={devanagariText} animation={anim} />
+        const { container, getByRole, unmount } = render(
+          <h2><KineticText text={devanagariText} animation={anim} /></h2>
         );
 
         act(() => {
           vi.advanceTimersByTime(50);
         });
 
-        expect(container.querySelector(".sr-only")).toHaveTextContent(devanagariText);
+        expect(getByRole("heading")).toHaveAccessibleName(devanagariText);
 
         const wordWrappers = container.querySelectorAll(".whitespace-nowrap");
         expect(wordWrappers.length).toBe(3); // 3 words: सफलता, और, प्रोत्साहन

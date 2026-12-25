@@ -36,6 +36,7 @@ export const MainBirthday = () => {
     const [giftStage, setGiftStage] = useState<'closed' | 'party' | 'open'>('closed');
     const [shareOpen, setShareOpen] = useState(false);
     const { fireConfetti, fireCannon, fireStars } = useConfetti();
+    const gift = useConfetti();
     const { playReveal, playPop, playBoom, setBgVolume } = useSoundManager();
     const { config } = useBirthdayStore();
     const { t, isHindi, isBengali, isFrench } = useTranslation();
@@ -81,14 +82,14 @@ export const MainBirthday = () => {
             return;
         setGiftStage('party');
         playBoom();
-        fireConfetti();
-        fireStars();
     };
     useEffect(() => {
         if (giftStage !== 'party') return;
+        gift.fireConfetti();
+        gift.fireStars();
         const timer = window.setTimeout(() => setGiftStage('open'), 2000);
         return () => window.clearTimeout(timer);
-    }, [giftStage]);
+    }, [giftStage, gift]);
     useEffect(() => {
         setBgVolume(0.4);
         setTimeout(() => setVisible(true), 100);
@@ -272,6 +273,7 @@ export const MainBirthday = () => {
 
       <AnimatePresence>
         {giftStage !== 'closed' && <Modal aria-label={t('gift.title')} onDismiss={() => setGiftStage('closed')}>
+          {gift.dialogCanvas}
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/95 ${isMobile ? "" : "backdrop-blur-md"} p-6`} onClick={() => setGiftStage('closed')}>
             <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} transition={{ duration: 0.35 }} aria-live="polite" className="relative w-full max-w-3xl rounded-[2.5rem] border border-white/10 bg-black/90 p-6 sm:p-8 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] max-h-[calc(100vh-4rem)] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
               {giftStage === 'party' ? (<div className="flex flex-col gap-6 text-center min-h-[42vh] justify-center">
