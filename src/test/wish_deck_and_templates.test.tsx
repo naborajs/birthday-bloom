@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, cleanup } from "@testing-library/react";
 import { WishDeck } from "@/components/birthday/WishDeck";
+import { getHighlySpecificLetter } from "@/features/core/store/SuperPersonalizedLogic";
+import { EMOTIONAL_LETTERS } from "@/config/templates";
 import {
     WISH_TEMPLATES,
     getWishDeck,
@@ -204,5 +206,19 @@ describe("WishDeck Component", () => {
         act(() => {
             fireEvent.click(useWishBtn);
         });
+    });
+});
+
+describe("getHighlySpecificLetter friend gender routing", () => {
+    it("routes friend + female, male, and other without falling back to romantic", () => {
+        const femaleLetter = getHighlySpecificLetter("Aria", "friend", "female");
+        const maleLetter = getHighlySpecificLetter("Leo", "friend", "male");
+        const otherLetter = getHighlySpecificLetter("Sam", "friend", "other");
+
+        const normalize = (s: string) => s.replace(/\[Your Name\]/g, "").trimEnd();
+        expect(femaleLetter).toBe(normalize(EMOTIONAL_LETTERS.friend.friendly("Aria")));
+        expect(maleLetter).toBe(normalize(EMOTIONAL_LETTERS.friend.legend("Leo")));
+        expect(otherLetter).toBe(normalize(EMOTIONAL_LETTERS.friend.friendly("Sam")));
+        expect(otherLetter).not.toBe(normalize(EMOTIONAL_LETTERS.friend.romantic("Sam")));
     });
 });
