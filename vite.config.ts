@@ -36,7 +36,7 @@ export default defineConfig(() => ({
     __BB_PLATFORM__: JSON.stringify(buildPlatform),
     __BB_APP_VERSION__: JSON.stringify(pkgJson.version ?? "unknown"),
   },
-  envPrefix: ['VITE_', 'NEXT_PUBLIC_', 'PHOTO', 'BIRTHDAY_', 'PASSWORD', 'PASS'],
+  envPrefix: ['VITE_'],
   server: {
     host: "0.0.0.0",
     port: 5000,
