@@ -1,13 +1,3 @@
-
-## [3.5.1] - 2026-11-15
-### Architectural Untangling & Modernization
-- **Inverted Dependency Correction**: Moved date parsing to `dateUtils.ts` with pattern formatting, inverting `password.ts` dependency.
-- **Acyclic i18n Architecture**: Isolated `languageUtils.ts` to eliminate circular store cycles.
-- **Domain Normalizers**: Extracted `relationshipUtils.ts` for canonical archetype mapping.
-- **Template Catalog**: Refactored `SuperPersonalizedLogic.ts` to O(1) letter catalog.
-- **Bundle Budget Optimization**: Minified JSON-LD in index.html to 13.18 kB (<15 kB budget).
-- **Test Integrity**: 470/470 tests passing across 24 suites.
-
 # Changelog
 
 🌐 **Canonical Web Documentation**: [Project Changelog & Release Notes](https://naborajs.me/projects/birthday-bloom/docs/changelog) | [Migration Guide](https://naborajs.me/projects/birthday-bloom/docs/migration-guide)
@@ -34,6 +24,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **3D Cake Platter Frustum Framing (`src/components/birthday/CakeCutting.tsx`)**: Adjusted camera framing (`[0, 3.0, 7.6]`, `fov: 42`) and OrbitControls target (`[0, -0.35, 0]`) so the entire porcelain pedestal platter and severed cake slice remain 100% visible without bottom clipping.
 - **Hindi Devanagari Unicode String Integrity (`src/components/birthday/FinalSurprise.tsx`)**: Fixed corrupted mixed-script Bengali-in-Devanagari Unicode escape sequences in the Hindi closing message.
 
+## [3.5.1] - 2026-11-15
+### Architectural Untangling & Modernization
+- **Inverted Dependency Correction**: Moved date parsing to `dateUtils.ts` with pattern formatting, inverting `password.ts` dependency.
+- **Acyclic i18n Architecture**: Isolated `languageUtils.ts` to eliminate circular store cycles.
+- **Domain Normalizers**: Extracted `relationshipUtils.ts` for canonical archetype mapping.
+- **Template Catalog**: Refactored `SuperPersonalizedLogic.ts` to O(1) letter catalog.
+- **Bundle Budget Optimization**: Minified JSON-LD in index.html to 13.18 kB (<15 kB budget).
+- **Test Integrity**: 470/470 tests passing across 24 suites.
+
 ## [3.5.0] — 2026-09-17
 
 ### Added
@@ -47,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Audio Toggle UI Integration (`src/components/birthday/MainBirthday.tsx`)**: Mounted `SoundToggle` onto the main celebration viewport with responsive positioning.
 - **Interactive Component Test Suite (`src/test/sound_toggle_and_quiz.test.tsx`)**: Tested SoundToggle volume control integration and BirthdayQuiz accessibility options under Framer Motion in JSDOM (4 tests).
 - **Automated PR Triage Labeler Workflow (`.github/workflows/labeler.yml`)**: Automatic classification of pull requests using `actions/labeler@v5` mapped against `.github/labeler.yml` paths.
-- **PR Verification Pipeline (`.github/workflows/pr-verify.yml`)**: Continuous integration workflow for pull requests featuring concurrency guards (`cancel-in-progress: true`) to avoid redundant runner usage.
+- **PR Verification Pipeline (`.github/workflows/pr-verify.yml`, later removed)**: Continuous integration workflow for pull requests featuring concurrency guards (`cancel-in-progress: true`) to avoid redundant runner usage.
 
 ### Changed
 - **Modernized GitHub Actions Runners**: Upgraded official action runners to `actions/checkout@v4`, `actions/setup-node@v4`, and `actions/github-script@v7` across `ci.yml`, `issue-assignment.yml`, `repo-health.yml`, and `sync-labels.yml`.

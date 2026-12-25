@@ -24,7 +24,7 @@
   <img src="https://img.shields.io/badge/React-18.3-61dafb?style=flat-square&logo=react&logoColor=black" alt="React 18">
   <img src="https://img.shields.io/badge/TypeScript-5.8-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Three.js-WebGL-000000?style=flat-square&logo=three.js&logoColor=white" alt="Three.js">
-  <img src="https://img.shields.io/badge/Framer_Motion-12-ff0055?style=flat-square&logo=framer&logoColor=white" alt="Framer Motion">
+  <img src="https://img.shields.io/badge/Framer_Motion-13-ff0055?style=flat-square&logo=framer&logoColor=white" alt="Framer Motion">
   <img src="https://img.shields.io/badge/Tailwind_CSS-3.4-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS">
   <img src="https://img.shields.io/badge/Zustand-5.0-brown?style=flat-square" alt="Zustand">
 </p>
@@ -96,7 +96,7 @@ If you ask an AI coding agent to customize Birthday Bloom, tell it this first:
 
 Direct docs:
 
-> 🌐 **Official Web Documentation Portal**: Explore all 38 interactive guides at [https://naborajs.me/projects/birthday-bloom/docs](https://naborajs.me/projects/birthday-bloom/docs)
+> 🌐 **Official Web Documentation Portal**: Explore all 24 guides in `docs/` (and 42 notes in `obsidian-docs/`) at [https://naborajs.me/projects/birthday-bloom/docs](https://naborajs.me/projects/birthday-bloom/docs)
 
 - 🚀 [Zero-Config URL Parameters Guide](https://naborajs.me/projects/birthday-bloom/docs/url-parameters) ([Local](./obsidian-docs/URL-Parameters.md))
 - ⚙️ [Complete Env Customization Guide](https://naborajs.me/projects/birthday-bloom/docs/env-guide) ([Local](./obsidian-docs/ENV_GUIDE.md))
@@ -137,7 +137,7 @@ This project provides a deeply emotional, personalized birthday celebration land
 - **Polaroid Memory Gallery**: A responsive 3D-tilt photo carousel with caption reveals, lightbox support, and an automatic multi-language placeholder card when custom photos are omitted.
 - **Interactive Canvas Fireworks & Ambient Effects**: 60fps HTML5 Canvas 2D fireworks (`PremiumFireworks`), sparkle rain (`SparkleRain`), organic fireflies (`FireflyEffect`), and interactive emoji cursor trails (`EmojiCursorTrail`).
 - **Procedural HeartTree Finale**: An emotional climax drawing an SVG blooming tree with dynamic stage growth and personalized quotes.
-- **53 Environment Variables & Aliases**: 100% customizable without touching source code or JSX via `.env.local` or hosting dashboards.
+- **56 Environment Variables & Aliases**: 100% customizable without touching source code or JSX via `.env.local` or hosting dashboards.
 
 <details>
 <summary><b>🚀 Click to expand: Explainer &amp; Deployment Guide</b></summary>
@@ -248,7 +248,7 @@ If you prefer a visual guide, click the thumbnail below to watch the complete st
 >
 > | Key (Environment Variable) | Example Value | What it controls |
 > | :--- | :--- | :--- |
-> | `VITE_BIRTHDAY_NAME` | `Sarah` | The name of the birthday person (skips setup wizard automatically). |
+> | `VITE_BIRTHDAY_NAME` | `Sarah` | The name of the birthday person. |
 > | `VITE_BIRTHDAY_DATE` | `2026-07-25` | The birthday date in `YYYY-MM-DD` format (sets up countdown & passcode). |
 > | `VITE_BIRTHDAY_RELATIONSHIP` | `friend` | Relationship type (`partner`, `friend`, `sister`, `brother`, `mother`, etc.). |
 > | `VITE_BIRTHDAY_CUSTOM_MESSAGE` | `Have the most wonderful birthday!` | Heartfelt custom message shown before the cake reveal. |
@@ -392,8 +392,7 @@ Birthday Bloom provides culturally authentic celebrations in four languages, adj
 
 | Bengali Preset (বাংলা) | Hindi Preset (हिंदी) | French Preset (Français) |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/18-bengali-preset.png" alt="Bengali Celebration Preset" width="100%"> | <img src="docs/screenshots/19-hindi-preset.png" alt="Hindi Celebration Preset" width="100%"> |
-| <img src="docs/screenshots/20-french-preset.png" alt="French Celebration Preset" width="100%"> |
+| <img src="docs/screenshots/18-bengali-preset.png" alt="Bengali Celebration Preset" width="100%"> | <img src="docs/screenshots/19-hindi-preset.png" alt="Hindi Celebration Preset" width="100%"> | <img src="docs/screenshots/20-french-preset.png" alt="French Celebration Preset" width="100%"> |
 | *শুভ জন্মদিন (Shuvo Jonmodin)* | *जन्मदिन की हार्दिक शुभकामनाएँ* | *Joyeux Anniversaire & Romance* |
 
 ---
@@ -551,7 +550,7 @@ The most complex interactive piece of the platform.
 <div align="center">
   <figure>
     <img src="src/assets/cake%20cutting.png" alt="Birthday Bloom cake cutting screenshot" style="max-width:100%;height:auto;border-radius:18px;box-shadow:0 24px 72px rgba(0,0,0,0.24);" />
-    <figcaption><em>Interactive Cake Cutting stage captured directly from the app experience.</em></figcaption>
+    <figcaption><em>Complete file-by-file responsibility map.</em></figcaption>
   </figure>
 </div>
 
@@ -621,7 +620,7 @@ The primary dashboard that users explore after the intro completes.
 Birthday Bloom is built to be customized using pure Environment Variables (Configuration Engine) and directly modifying assets. You do not need deep React knowledge to make this your own.
 
 ### Updating Personal Assets
-1. Navigate to `/public/assets/birthday/`.
+1. Navigate to `src/assets/birthday/`.
 2. Replace the background images (`birthday-cute.png`, `birthday-gold.png`, etc.) with your own. Ensure they are optimized (WebP format recommended) and less than 500kb each to eliminate load stutter. High resolution images will delay the splash screen logic!
 3. Replace `/public/assets/photo-1.jpg`, `photo-2.jpg`, and `photo-3.jpg` with actual photos of the person. Maintain aspect ratios if possible, or use `object-cover` tailwind classes if you inject custom resolutions.
 
@@ -635,18 +634,18 @@ If the intro is too slow or too fast:
 ---
 <div align="center">
   <figure>
-    <img src="src\assets\env.png" alt="Birthday Bloom environment variables information." style="max-width:100%;height:auto;border-radius:18px;box-shadow:0 24px 72px rgba(0,0,0,0.24);" />
+    <img src="src/assets/env.png" alt="Birthday Bloom environment variables information." style="max-width:100%;height:auto;border-radius:18px;box-shadow:0 24px 72px rgba(0,0,0,0.24);" />
     <figcaption><em>Full env/secrets configuration guide.</em></figcaption>
   </figure>
 </div>
 
 ## 🔐 Environment Variables & Secret Configuration Guide
 
-The entire initialization process is controlled securely via the `.env` paradigm. **If you configure these variables, the website will bypass the setup wizard and immediately start the cinematic experience for the birthday person.**
+The entire initialization process is controlled securely via the `.env` paradigm. **Configuring these variables directly customizes the cinematic experience for the birthday person.**
 
 | Variable Name | Required | Default Value | Description |
 | :--- | :---: | :--- | :--- |
-| `VITE_BIRTHDAY_NAME` | YES | `""` | The primary name of the person you are celebrating. Setting this automatically skips the config wizard. |
+| `VITE_BIRTHDAY_NAME` | YES | `""` | The primary name of the person you are celebrating. |
 | `VITE_BIRTHDAY_AGE` | NO | `null` | The age they are turning. |
 | `VITE_BIRTHDAY_GENDER` | NO | `"other"` | `"male"`, `"female"`, or `"other"`. |
 | `VITE_BIRTHDAY_DATE` | NO | `null` | The specific date of the birthday. |
@@ -700,7 +699,7 @@ To deploy this project to the world for free:
 For developers wanting to run this locally, clone, and fork:
 
 ### Software Requirements
-- Node.js `v18.0.0` or higher
+- Node.js `v20.19.0+` or `v22.12.0+` (required by Vite 8)
 - npm `v9.0.0` or higher
 - Git
 
@@ -723,7 +722,7 @@ For developers wanting to run this locally, clone, and fork:
    ```bash
    npm run dev
    ```
-   *The server will boot on `http://localhost:5173`. Any changes to the `src` folder will trigger an instant Hot-Module-Replacement (HMR) reload in the browser without losing application state.*
+   *The server will boot on `http://localhost:5000`. Any changes to the `src` folder will trigger an instant Hot-Module-Replacement (HMR) reload in the browser without losing application state.*
 
 ---
 
@@ -771,7 +770,7 @@ A: Yes, but you must update the `photos` array in `PhotoGallery.tsx` and add cor
 A: Use the `gh-pages` package or a GitHub Action. Note that client-side routing may require a `404.html` redirect hack.
 
 **Q: Vercel build failed?**
-A: Ensure your Node version is 18+. Check for case-sensitive file imports (e.g., `Component.tsx` vs `component.tsx`).
+A: Ensure your Node version is 20.19+ or 22.12+. Check for case-sensitive file imports (e.g., `Component.tsx` vs `component.tsx`).
 
 **Q: How do I remove the "Naboraj Sarkar" branding?**
 A: You are free to modify the footer in `MainBirthday.tsx`, but keeping a small "Powered by Birthday Bloom" is appreciated!
@@ -780,7 +779,7 @@ A: You are free to modify the footer in `MainBirthday.tsx`, but keeping a small 
 <div align="center">
   <figure>
     <img src="src/assets/file-by-file.png" alt="Birthday Bloom complete file-by-file responsibility map" style="max-width:100%;height:auto;border-radius:18px;box-shadow:0 24px 72px rgba(0,0,0,0.24);" />
-    <figcaption><em>Interactive Cake Cutting stage captured directly from the app experience.</em></figcaption>
+    <figcaption><em>Complete file-by-file responsibility map.</em></figcaption>
   </figure>
 </div>
 
@@ -869,13 +868,16 @@ Similar to Vercel, but ensure you add a `_redirects` file if you use React Route
 ### 3. Docker (Self-Hosted)
 For those who want to host it on their own VPS.
 ```dockerfile
-FROM node:18-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
+COPY package*.json ./
+RUN npm ci
 COPY . .
-RUN npm install && npm run build
+RUN npm run build
 
-FROM nginx:stable-alpine
+FROM nginx:alpine
 COPY --from=build /app/dist /usr/share/nginx/html
+RUN printf 'server {\n  listen 80;\n  root /usr/share/nginx/html;\n  location / { try_files $uri $uri/ /index.html; }\n}\n' > /etc/nginx/conf.d/default.conf
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
 ```
@@ -933,6 +935,7 @@ RUN npm run build
 # Stage 2: Serve
 FROM nginx:alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
+RUN printf 'server {\n  listen 80;\n  root /usr/share/nginx/html;\n  location / { try_files $uri $uri/ /index.html; }\n}\n' > /etc/nginx/conf.d/default.conf
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
 ```
@@ -976,7 +979,7 @@ spec:
 
 <div align="center">
   <figure>
-    <img src="src\assets\footer.png" alt="Birthday Bloom footer CTA" style="max-width:100%;height:auto;border-radius:18px;box-shadow:0 26px 74px rgba(0,0,0,0.26);" />
+    <img src="src/assets/footer.png" alt="Birthday Bloom footer CTA" style="max-width:100%;height:auto;border-radius:18px;box-shadow:0 26px 74px rgba(0,0,0,0.26);" />
     <figcaption><em>Launch your cinematic birthday surprise with env-driven configuration and a modern deployment workflow.</em></figcaption>
   </figure>
 </div>
@@ -1034,14 +1037,14 @@ We have created two animated walkthrough guides to help you contribute to Birthd
 
 🌐 **Official Online Documentation Hub**: [https://naborajs.me/projects/birthday-bloom/docs](https://naborajs.me/projects/birthday-bloom/docs)
 
-Birthday Bloom features a **complete 38-page documentation system** across 9 categories. Every page is accessible online with live interactive labs and simulators, as well as offline in the local `obsidian-docs/` vault:
+Birthday Bloom includes **24 guides in `docs/`** and **42 notes in the local `obsidian-docs/` vault** across 9 categories:
 
 | Category | Canonical Web Route | Local Note | Highlights |
 |---|---|---|---|
 | **1. Get Started** | [/docs/introduction](https://naborajs.me/projects/birthday-bloom/docs/introduction) | [`introduction.md`](./obsidian-docs/introduction.md) | Vision, 4 celebration phases, video tour, tech stack manifest |
-| | [/docs/quick-start](https://naborajs.me/projects/birthday-bloom/docs/quick-start) | [`quick-start.md`](./obsidian-docs/quick-start.md) | 5-min setup, ports 5000/5173, diagnostic matrix |
+| | [/docs/quick-start](https://naborajs.me/projects/birthday-bloom/docs/quick-start) | [`quick-start.md`](./obsidian-docs/quick-start.md) | 5-min setup, port 5000, diagnostic matrix |
 | | [/docs/url-parameters](https://naborajs.me/projects/birthday-bloom/docs/url-parameters) | [`URL-Parameters.md`](./obsidian-docs/URL-Parameters.md) | Zero-config query parameter matrix (`?name=`, `?rel=`, `?color=`) |
-| | [/docs/env-guide](https://naborajs.me/projects/birthday-bloom/docs/env-guide) | [`ENV_GUIDE.md`](./obsidian-docs/ENV_GUIDE.md) | 53-variable comprehensive registry, Vite bundling rules |
+| | [/docs/env-guide](https://naborajs.me/projects/birthday-bloom/docs/env-guide) | [`ENV_GUIDE.md`](./obsidian-docs/ENV_GUIDE.md) | 56-variable comprehensive registry, Vite bundling rules |
 | **2. Architecture** | [/docs/architecture](https://naborajs.me/projects/birthday-bloom/docs/architecture) | [`architecture.md`](./obsidian-docs/architecture.md) | 4-Phase deterministic state machine (`src/pages/Index.tsx`) |
 | | [/docs/architecture-env](https://naborajs.me/projects/birthday-bloom/docs/architecture-env) | [`architecture-env.md`](./obsidian-docs/architecture-env.md) | 3-Tier truth hierarchy (URL > `.env.local` > Defaults) |
 | | [/docs/website-architecture](https://naborajs.me/projects/birthday-bloom/docs/website-architecture) | [`Website-Architecture.md`](./obsidian-docs/Website-Architecture.md) | Vite 5 build graph, Three.js chunk isolation (`three-[hash].js`) |
@@ -1180,7 +1183,7 @@ Birthday Bloom was created and is maintained by **Naboraj Sarkar**. If you find 
 ---
 <div align="center">
   <figure>
-    <img src="src\assets\contribute.png" alt="Birthday Bloom how to contribute info" style="max-width:100%;height:auto;border-radius:18px;box-shadow:0 26px 74px rgba(0,0,0,0.26);" />
+    <img src="src/assets/contribute.png" alt="Birthday Bloom how to contribute info" style="max-width:100%;height:auto;border-radius:18px;box-shadow:0 26px 74px rgba(0,0,0,0.26);" />
     <figcaption><em>Check out the contribution guidelines to get started!</em></figcaption>
   </figure>
 </div>
@@ -1200,8 +1203,8 @@ Developed by Naboraj Sarkar. Contributions and improvements are welcome.
 - 💬 **Telegram** → [@Nishantsarkar10k](https://t.me/Nishantsarkar10k)  
 - 🐦 **Twitter (X)** → [@ItsNaborajs](https://x.com/ItsNaborajs)
 - 📸 **Instagram** → [@naborajs](https://instagram.com/naborajs)
-- 🌐 **Website** → [naborajs.com](https://naborajs.me)  
-- 🐙 **GitHub** → [github.com/naborajs]
+- 🌐 **Website** → [naborajs.me](https://naborajs.me)  
+- 🐙 **GitHub** → [github.com/naborajs](https://github.com/naborajs)
 - 🎥 **YouTube** → [Naboraj Sarkar Channel](https://youtube.com/@nishant_sarkar)
 
 
@@ -1222,6 +1225,6 @@ Thank you to all the incredible people who have contributed to making Birthday B
   <sub>Built with ❤️ by Naboraj Sarkar. © 2024-2026 Naboraj Sarkar.</sub>
 </div>
 
-**[Back to Top ↑](#-birthday-bloom--configurable-birthday-landing-page-v340)**
+**[Back to Top ↑](#-birthday-bloom--configurable-birthday-landing-page-v360)**
 
 <!-- v3.5 Verified Architecture: DAG leaf modules relationshipUtils, languageUtils, dateUtils -->

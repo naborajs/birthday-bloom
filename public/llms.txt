@@ -7,18 +7,18 @@ Official Documentation Portal: https://naborajs.me/projects/birthday-bloom/docs
 ---
 
 ## 🚀 1. SYSTEM OVERVIEW & MISSION
-To provide a premium (1%-tier) cinematic, interactive birthday landing page that non-developers can fully customize using URL query parameters or 53 environment variables (`.env.local` or hosting provider dashboards) without editing codebase files. Supports native localization in **English (en)**, **French (fr)**, **Hindi (hi)**, and **Bengali (bn)** with authentic cultural emotion, respectful Indic honorifics, French poetic elegance, and zero layout overflow.
+To provide a premium (1%-tier) cinematic, interactive birthday landing page that non-developers can fully customize using URL query parameters or 56 environment variables (`.env.local` or hosting provider dashboards) without editing codebase files. Supports native localization in **English (en)**, **French (fr)**, **Hindi (hi)**, and **Bengali (bn)** with authentic cultural emotion, respectful Indic honorifics, French poetic elegance, and zero layout overflow.
 
 ---
 
 ## 🛠 2. TECH STACK & SPECIFICATIONS
 * **Framework:** React 18 / 19 (Concurrent Mode, client-side rendering)
-* **Language:** TypeScript 5.8 (Strict mode)
+* **Language:** TypeScript 5.8 (`strict: false` in `tsconfig.app.json`)
 * **Build System:** Vite 8 (Hot Module Replacement enabled, manual chunking)
 * **Styling:** Tailwind CSS 3.4 + Custom HSL CSS Custom Properties (for dynamic theme injection)
-* **Animation & 3D:** Framer Motion 12+ (physics-spring transitions) + Three.js + React Three Fiber + Drei + React Spring + HTML5 Canvas 2D
+* **Animation & 3D:** Framer Motion 13+ (physics-spring transitions) + Three.js + React Three Fiber + Drei + React Spring + HTML5 Canvas 2D
 * **Icons:** Lucide React
-* **State Management:** Zustand 5+ (centralized store parsing URL parameters and 53 env variables)
+* **State Management:** Zustand 5+ (centralized store parsing URL parameters and 56 env variables)
 * **SEO Engine:** Custom `useDynamicSEO` hook with reactive OpenGraph, Twitter Cards, Canonical links, and Schema.org JSON-LD structured data (WebSite, WebApplication, FAQPage, HowTo, BreadcrumbList, SocialEvent)
 * **Internationalization:** Custom lightweight type-safe i18n engine (`useTranslation()`, `TranslationSchema`)
 * **Testing:** Vitest 3+ (Unit, integration, stress, SEO & empirical challenge tests)
@@ -36,7 +36,7 @@ Birthday Bloom supports instantaneous URL customization for zero-code sharing:
 - `color`: Custom hex theme color (`?color=%23FF6B6B`)
 - `speed`: Pacing (`slow`, `moderate`, `fast`)
 - `sound`: Sound effects toggle (`true`/`false`)
-- `passcode` / `pin`: Optional gate password (`?passcode=1024`)
+- `password` / `pass`: Optional gate password (`?password=1024`)
 
 ---
 
@@ -52,7 +52,7 @@ Birthday Bloom supports instantaneous URL customization for zero-code sharing:
 ## 📂 5. WORKSPACE DIRECTORY STRUCTURE
 ```
 birthday-bloom/
-├── .env.example                # Exhaustive 53 environment variables template
+├── .env.example                # Exhaustive 56 environment variables template
 ├── ENV_GUIDE.md                # Master environment customization reference & recipes
 ├── README.md                   # Project introduction and video guides
 ├── CHANGELOG.md                # Version history
@@ -64,7 +64,7 @@ birthday-bloom/
 │   ├── robots.txt              # Search, Social & AI crawler rules
 │   ├── sitemap.xml             # Multilingual XML sitemap with hreflang
 │   └── site.webmanifest        # PWA web manifest with shortcuts
-├── obsidian-docs/              # Complete 38-note Obsidian documentation vault
+├── obsidian-docs/              # Complete 42-note Obsidian documentation vault
 │   └── DOCUMENTATION_INDEX.md  # Central documentation index
 └── src/                        # Source Code
     ├── components/
@@ -118,15 +118,15 @@ The narrative engine follows a 4-phase sequential state machine:
 
 ---
 
-## 📚 7. OFFICIAL 38-PAGE DOCUMENTATION SYSTEM
+## 📚 7. OFFICIAL DOCUMENTATION SYSTEM (24 `docs/` guides · 42 `obsidian-docs/` notes)
 
 Canonical Web URL Base: `https://naborajs.me/projects/birthday-bloom/docs/*`
 
 ### Category 1: Get Started
 - `https://naborajs.me/projects/birthday-bloom/docs/introduction`: Executive Vision, Storyline Lab, Video Tour, 4 Phases, Tech Manifest.
-- `https://naborajs.me/projects/birthday-bloom/docs/quick-start`: 5-minute setup, ports 5000/5173, terminal lifecycle, diagnostic matrix.
+- `https://naborajs.me/projects/birthday-bloom/docs/quick-start`: 5-minute setup, port 5000, terminal lifecycle, diagnostic matrix.
 - `https://naborajs.me/projects/birthday-bloom/docs/url-parameters`: Zero-config query parameter matrix, sanitization, hex validation.
-- `https://naborajs.me/projects/birthday-bloom/docs/env-guide`: Exhaustive 53-variable registry, Vite bundling, multi-environment hierarchy.
+- `https://naborajs.me/projects/birthday-bloom/docs/env-guide`: Exhaustive 56-variable registry, Vite bundling, multi-environment hierarchy.
 
 ### Category 2: Architecture & Core
 - `https://naborajs.me/projects/birthday-bloom/docs/architecture`: 4-Phase deterministic FSM (`src/pages/Index.tsx`), autoplay mitigation, timer cleanup.
