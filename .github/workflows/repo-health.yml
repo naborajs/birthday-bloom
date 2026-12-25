@@ -18,10 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout config
+      - name: Checkout config & helpers
         uses: actions/checkout@v7
         with:
-          sparse-checkout: .github/automation.config.json
+          sparse-checkout: |
+            .github/automation.config.json
+            .github/scripts/assignment-utils.cjs
           sparse-checkout-cone-mode: false
 
       - name: Run Health Checks
@@ -29,6 +31,12 @@ jobs:
         with:
           script: |
             const fs = require('fs');
+            const path = require('path');
+            const {
+              prReferencesIssue,
+              extractWaitlist,
+              getLastAssigneeActivityMs,
+            } = require(path.join(process.cwd(), '.github/scripts/assignment-utils.cjs'));
             let config;
             try {
               config = JSON.parse(fs.readFileSync('.github/automation.config.json', 'utf8'));
@@ -40,9 +48,76 @@ jobs:
             const owner = context.repo.owner;
             const repo = context.repo.repo;
             const exemptUsers = new Set(config.exemptions?.users || []);
+            const exemptRoles = new Set(config.exemptions?.roles || ['admin', 'maintain', 'write']);
+            const maxOpenWithoutPR = config.issues?.maxOpenWithoutPR ?? 3;
 
             const isBotUser = (user) =>
               !user || user.type === 'Bot' || exemptUsers.has(user.login);
+
+            const pickNextWaitlistUser = async (comments, events, excludeUsers, openPRsList, issueNum) => {
+              const skipped = new Set(excludeUsers);
+              const queue = extractWaitlist(comments, { excludeUsers, events });
+              for (const candidate of queue) {
+                if (skipped.has(candidate)) continue;
+                let eligible = maxOpenWithoutPR <= 0;
+                if (!eligible) {
+                  try {
+                    const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel({
+                      owner,
+                      repo,
+                      username: candidate,
+                    });
+                    if (exemptRoles.has(perm.permission)) eligible = true;
+                  } catch {
+                    // Non-collaborator
+                  }
+                }
+
+                if (!eligible) {
+                  try {
+                    const userIssues = await github.paginate(github.rest.issues.listForRepo, {
+                      owner,
+                      repo,
+                      state: 'open',
+                      assignee: candidate,
+                      per_page: 100,
+                    });
+                    const openAssigned = userIssues.filter((i) => !i.pull_request);
+                    if (openAssigned.length < maxOpenWithoutPR) {
+                      eligible = true;
+                    } else {
+                      const withoutPR = openAssigned.filter(
+                        (assignedIssue) =>
+                          !openPRsList.some(
+                            (pr) =>
+                              pr.user?.login === candidate &&
+                              prReferencesIssue(pr, assignedIssue.number, owner, repo)
+                          )
+                      );
+                      eligible = withoutPR.length < maxOpenWithoutPR;
+                    }
+                  } catch (err) {
+                    console.warn(`Capacity check failed for waitlisted user @${candidate}:`, err.message);
+                  }
+                }
+
+                if (!eligible) continue;
+
+                const { data: updatedIssue } = await github.rest.issues.addAssignees({
+                  owner,
+                  repo,
+                  issue_number: issueNum,
+                  assignees: [candidate],
+                });
+                const actuallyAssigned = (updatedIssue.assignees || []).some(
+                  (a) => a.login.toLowerCase() === candidate.toLowerCase()
+                );
+                if (actuallyAssigned) return candidate;
+                console.warn(`GitHub ignored addAssignees for @${candidate}; trying next waitlisted user.`);
+                skipped.add(candidate);
+              }
+              return null;
+            };
 
             // 1. MERGE MILESTONE CELEBRATIONS (Event: PR closed/merged into main only)
             if (context.eventName === 'pull_request') {
@@ -177,6 +252,7 @@ jobs:
                   per_page: 100,
                 });
 
+                const closedPRNumbers = new Set();
                 for (const pr of allOpenPRs) {
                   if (isBotUser(pr.user)) continue;
 
@@ -299,6 +375,7 @@ jobs:
                       pull_number: prNumber,
                       state: 'closed',
                     });
+                    closedPRNumbers.add(prNumber);
 
                     // Free any linked issues assigned to this author so others can pick them up
                     const linkedNums = new Set();
@@ -308,6 +385,8 @@ jobs:
                     while ((match = linkRegex.exec(text)) !== null) {
                       linkedNums.add(Number(match[1]));
                     }
+
+                    const activeOpenPRs = allOpenPRs.filter((p) => !closedPRNumbers.has(p.number));
 
                     for (const issueNum of linkedNums) {
                       try {
@@ -329,6 +408,36 @@ jobs:
                           assignees: [author],
                         });
                         if (assignees.length === 1) {
+                          const [issueComments, issueEvents] = await Promise.all([
+                            github.paginate(github.rest.issues.listComments, {
+                              owner,
+                              repo,
+                              issue_number: issueNum,
+                              per_page: 100,
+                            }),
+                            github.paginate(github.rest.issues.listEvents, {
+                              owner,
+                              repo,
+                              issue_number: issueNum,
+                              per_page: 100,
+                            }),
+                          ]);
+                          const nextUser = await pickNextWaitlistUser(
+                            issueComments,
+                            issueEvents,
+                            [author],
+                            activeOpenPRs,
+                            issueNum
+                          );
+                          if (nextUser) {
+                            await github.rest.issues.createComment({
+                              owner,
+                              repo,
+                              issue_number: issueNum,
+                              body: `<!-- waitlist-consumed:${nextUser} -->\nPR #${prNumber} was closed due to inactivity.\n\n@${nextUser}, you were next on the waitlist — this issue is now assigned to you! Please follow [CONTRIBUTING.md](https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md) and link \`Closes #${issueNum}\` in your PR. Comment \`/unassign\` anytime if you need to step away (we check in at ${warnAfterHours}h and reopen at ${unassignAfterHours}h).`,
+                            });
+                            continue;
+                          }
                           try {
                             await github.rest.issues.removeLabel({
                               owner,
@@ -419,6 +528,7 @@ jobs:
 
                   const issueRefRegex = new RegExp(`#${issue.number}\\b`);
                   let remainingAssignees = assignees.length;
+                  const removedAssignees = [];
 
                   for (const assigneeObj of assignees) {
                     const assignee = assigneeObj.login;
@@ -435,19 +545,12 @@ jobs:
                     }
 
                     // Determine last meaningful timestamp for THIS assignee (ignoring bot comments/updates!)
-                    const assignedEvents = events
-                      .filter((ev) => ev.event === 'assigned' && ev.assignee?.login === assignee)
-                      .map((ev) => new Date(ev.created_at).getTime());
-
-                    const assigneeCommentTimes = comments
-                      .filter((c) => c.user?.login === assignee)
-                      .map((c) => new Date(c.created_at).getTime());
-
-                    const candidateTimes = [...assignedEvents, ...assigneeCommentTimes];
-                    const lastAssigneeActivityMs =
-                      candidateTimes.length > 0
-                        ? Math.max(...candidateTimes)
-                        : new Date(issue.created_at).getTime();
+                    const lastAssigneeActivityMs = getLastAssigneeActivityMs(
+                      assignee,
+                      events,
+                      comments,
+                      issue.created_at
+                    );
 
                     const hoursSinceActivity = (nowMs - lastAssigneeActivityMs) / (1000 * 60 * 60);
 
@@ -486,6 +589,7 @@ jobs:
                         assignees: [assignee],
                       });
                       remainingAssignees--;
+                      removedAssignees.push(assignee);
                       await github.rest.issues.createComment({
                         owner,
                         repo,
@@ -503,18 +607,35 @@ jobs:
                     }
                   }
 
-                  // Clean up status: in-progress if no assignees remain
-                  const hasInProgress = (issue.labels || []).some((l) => l.name === 'status: in-progress');
-                  if (remainingAssignees <= 0 && hasInProgress) {
-                    try {
-                      await github.rest.issues.removeLabel({
+                  // Count ALL issue assignees (including exempt/bot owners) before handing off
+                  const remainingIssueAssignees = (issue.assignees || []).length - removedAssignees.length;
+                  if (remainingIssueAssignees <= 0) {
+                    const nextUser =
+                      removedAssignees.length > 0
+                        ? await pickNextWaitlistUser(comments, events, removedAssignees, openPRs, issue.number)
+                        : null;
+
+                    if (nextUser) {
+                      await github.rest.issues.createComment({
                         owner,
                         repo,
                         issue_number: issue.number,
-                        name: 'status: in-progress',
+                        body: `<!-- waitlist-consumed:${nextUser} -->\n@${nextUser}, this issue just opened up and you were next on the waitlist — assigned to you!\n\nPlease follow [CONTRIBUTING.md](https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md) and link \`Closes #${issue.number}\` in your PR. Comment \`/unassign\` anytime if you need to step away (we check in at ${warnAfterHours}h and reopen at ${unassignAfterHours}h).`,
                       });
-                    } catch {
-                      // Ignore if already removed
+                    } else {
+                      const hasInProgress = (issue.labels || []).some((l) => l.name === 'status: in-progress');
+                      if (hasInProgress) {
+                        try {
+                          await github.rest.issues.removeLabel({
+                            owner,
+                            repo,
+                            issue_number: issue.number,
+                            name: 'status: in-progress',
+                          });
+                        } catch {
+                          // Ignore if already removed
+                        }
+                      }
                     }
                   }
                 }

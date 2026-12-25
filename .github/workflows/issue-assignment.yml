@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   auto-assign:
-    name: Handle /assign & /unassign
+    name: Handle /assign, /unassign & Waitlist
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: >-
@@ -19,10 +19,12 @@ jobs:
       github.event.issue.state == 'open' &&
       github.event.comment.user.type != 'Bot'
     steps:
-      - name: Checkout automation config
+      - name: Checkout automation config & helpers
         uses: actions/checkout@v7
         with:
-          sparse-checkout: .github/automation.config.json
+          sparse-checkout: |
+            .github/automation.config.json
+            .github/scripts/assignment-utils.cjs
           sparse-checkout-cone-mode: false
 
       - name: Process Assignment Command
@@ -30,6 +32,16 @@ jobs:
         with:
           script: |
             const fs = require('fs');
+            const path = require('path');
+            const {
+              classifyCommentIntent,
+              prReferencesIssue,
+              formatTimeRemaining,
+              estimateReleaseHours,
+              extractWaitlist,
+              getLastAssigneeActivityMs,
+            } = require(path.join(process.cwd(), '.github/scripts/assignment-utils.cjs'));
+
             let config = {};
             try {
               config = JSON.parse(fs.readFileSync('.github/automation.config.json', 'utf8'));
@@ -42,94 +54,6 @@ jobs:
             const issueNumber = context.payload.issue.number;
             const user = context.payload.comment.user.login;
             const rawBody = context.payload.comment.body || '';
-
-            // Strip quoted replies and fenced code blocks so mentions in quotes/docs don't trigger
-            const cleanBody = rawBody
-              .replace(/```[\s\S]*?```/g, '')
-              .split(/\r?\n/)
-              .filter((line) => !line.trimStart().startsWith('>'))
-              .join('\n')
-              .trim();
-
-            if (!cleanBody) return;
-
-            const isNegated = /\b(don'?t|do not|never|shouldn'?t|no need to)\s+(auto[- ]?)?assign\b/i.test(cleanBody);
-            const wantsUnassign = /^\s*\/unassign\b/im.test(cleanBody) || /\b\/unassign\b/i.test(cleanBody);
-            const wantsAssign =
-              !wantsUnassign &&
-              !isNegated &&
-              (
-                /(?:^|\s)\/assign\b/i.test(cleanBody) ||
-                /\b(can i take this|i'?d like to (take|work on) this|i would like to (take|work on) this|assign (this )?(issue )?to me|may i work on this|i want to work on this|i can work on this)\b/i.test(cleanBody)
-              );
-
-            if (!wantsAssign && !wantsUnassign) return;
-
-            // Fetch fresh issue state to avoid race conditions between simultaneous commenters
-            const { data: issue } = await github.rest.issues.get({
-              owner,
-              repo,
-              issue_number: issueNumber,
-            });
-            if (issue.state !== 'open') return;
-
-            const currentAssignees = (issue.assignees || []).map((a) => a.login);
-
-            if (wantsUnassign) {
-              if (!currentAssignees.includes(user)) {
-                console.log(`@${user} requested /unassign on #${issueNumber} but is not assigned.`);
-                return;
-              }
-              await github.rest.issues.removeAssignees({
-                owner,
-                repo,
-                issue_number: issueNumber,
-                assignees: [user],
-              });
-              if (currentAssignees.length === 1) {
-                try {
-                  await github.rest.issues.removeLabel({
-                    owner,
-                    repo,
-                    issue_number: issueNumber,
-                    name: 'status: in-progress',
-                  });
-                } catch {
-                  // Ignore if label was not present
-                }
-              }
-              await github.rest.issues.createComment({
-                owner,
-                repo,
-                issue_number: issueNumber,
-                body: `Thanks for the update, @${user}! You have been unassigned so this issue is open for someone else to pick up.`,
-              });
-              return;
-            }
-
-            // wantsAssign
-            if (currentAssignees.includes(user)) {
-              await github.rest.issues.createComment({
-                owner,
-                repo,
-                issue_number: issueNumber,
-                body: `@${user}, this issue is already assigned to you! Comment \`/unassign\` anytime if you need to release it.`,
-              });
-              return;
-            }
-
-            if (currentAssignees.length > 0) {
-              const owners = currentAssignees.map((login) => `@${login}`).join(', ');
-              await github.rest.issues.createComment({
-                owner,
-                repo,
-                issue_number: issueNumber,
-                body: `Hi @${user}! This issue is currently assigned to ${owners}.\n\nFeel free to pick up another unassigned [\`good first issue\`](https://github.com/${owner}/${repo}/labels/good%20first%20issue) — or check back if this one opens up!`,
-              });
-              return;
-            }
-
-            // Enforce maxOpenWithoutPR for non-maintainers to prevent issue hoarding
             const exemptRoles = new Set(config.exemptions?.roles || ['admin', 'maintain', 'write']);
             const maxOpenWithoutPR = config.issues?.maxOpenWithoutPR ?? 3;
             const warnAfterHours = config.assignments?.warnAfterHours || 48;
@@ -147,42 +71,300 @@ jobs:
               isMaintainer = false;
             }
 
-            if (!isMaintainer && maxOpenWithoutPR > 0) {
+            const intent = classifyCommentIntent(rawBody, { isMaintainer });
+            if (intent === 'none') {
+              console.log(`Comment on #${issueNumber} by @${user} classified as discussion/opinion — staying silent.`);
+              return;
+            }
+
+            // Fetch fresh issue state to avoid race conditions between simultaneous commenters
+            const { data: issue } = await github.rest.issues.get({
+              owner,
+              repo,
+              issue_number: issueNumber,
+            });
+            if (issue.state !== 'open') return;
+
+            const currentAssignees = (issue.assignees || []).map((a) => a.login);
+
+            const hasCapacity = async (login) => {
+              if (maxOpenWithoutPR <= 0) return true;
+              try {
+                const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel({
+                  owner,
+                  repo,
+                  username: login,
+                });
+                if (exemptRoles.has(perm.permission)) return true;
+              } catch {
+                // Non-collaborator
+              }
+
               const userIssues = await github.paginate(github.rest.issues.listForRepo, {
                 owner,
                 repo,
                 state: 'open',
-                assignee: user,
+                assignee: login,
                 per_page: 100,
               });
               const openAssigned = userIssues.filter((i) => !i.pull_request);
+              if (openAssigned.length < maxOpenWithoutPR) return true;
 
-              if (openAssigned.length >= maxOpenWithoutPR) {
-                const openPRs = await github.paginate(github.rest.pulls.list, {
+              const openPRs = await github.paginate(github.rest.pulls.list, {
+                owner,
+                repo,
+                state: 'open',
+                per_page: 100,
+              });
+              const withoutPR = openAssigned.filter(
+                (assignedIssue) =>
+                  !openPRs.some(
+                    (pr) =>
+                      pr.user?.login === login &&
+                      prReferencesIssue(pr, assignedIssue.number, owner, repo)
+                  )
+              );
+              return { ok: withoutPR.length < maxOpenWithoutPR, withoutPR };
+            };
+
+            const assignNextEligibleWaitlistUser = async (comments, events, excludeUsers) => {
+              const skipped = new Set(excludeUsers);
+              const queue = extractWaitlist(comments, { excludeUsers, events });
+              for (const candidate of queue) {
+                if (skipped.has(candidate)) continue;
+                const cap = await hasCapacity(candidate);
+                if (cap !== true && !cap.ok) continue;
+
+                const { data: updatedIssue } = await github.rest.issues.addAssignees({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  assignees: [candidate],
+                });
+                const actuallyAssigned = (updatedIssue.assignees || []).some(
+                  (a) => a.login.toLowerCase() === candidate.toLowerCase()
+                );
+                if (actuallyAssigned) return candidate;
+                console.warn(`GitHub ignored addAssignees for @${candidate}; trying next waitlisted user.`);
+                skipped.add(candidate);
+              }
+              return null;
+            };
+
+            // 1. UNASSIGN (with automatic handoff to next eligible waitlisted contributor)
+            if (intent === 'unassign') {
+              if (!currentAssignees.includes(user)) {
+                console.log(`@${user} requested /unassign on #${issueNumber} but is not assigned.`);
+                return;
+              }
+
+              await github.rest.issues.removeAssignees({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                assignees: [user],
+              });
+
+              if (currentAssignees.length > 1) {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `Thanks for the update, @${user}! You have been unassigned.`,
+                });
+                return;
+              }
+
+              const [comments, events] = await Promise.all([
+                github.paginate(github.rest.issues.listComments, {
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  per_page: 100,
+                }),
+                github.paginate(github.rest.issues.listEvents, {
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  per_page: 100,
+                }),
+              ]);
+              const nextUser = await assignNextEligibleWaitlistUser(comments, events, [user]);
+
+              if (nextUser) {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `<!-- waitlist-consumed:${nextUser} -->\nThanks for the update, @${user}! You have been unassigned.\n\n@${nextUser}, you were next on the waitlist — this issue is now assigned to you! Please follow [CONTRIBUTING.md](https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md) and link \`Closes #${issueNumber}\` in your PR. Comment \`/unassign\` anytime if you need to step away (we check in at ${warnAfterHours}h and reopen at ${unassignAfterHours}h).`,
+                });
+                return;
+              }
+
+              try {
+                await github.rest.issues.removeLabel({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  name: 'status: in-progress',
+                });
+              } catch {
+                // Ignore if label was not present
+              }
+
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `Thanks for the update, @${user}! You have been unassigned so this issue is open for someone else to pick up.`,
+              });
+              return;
+            }
+
+            // 2. ASSIGN / CLAIM INTENT
+            if (currentAssignees.includes(user)) {
+              // Avoid nagging on casual "working on this" updates if already assigned
+              if (/(?:^|\s)\/assign\b/i.test(rawBody)) {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `@${user}, this issue is already assigned to you! Comment \`/unassign\` anytime if you need to release it.`,
+                });
+              }
+              return;
+            }
+
+            // Already assigned to someone else: show exact remaining time or linked PR, and add to FIFO waitlist
+            if (currentAssignees.length > 0) {
+              const owners = currentAssignees.map((login) => `@${login}`).join(', ');
+              const gfiUrl = `https://github.com/${owner}/${repo}/labels/good%20first%20issue`;
+
+              const [comments, events, openPRs] = await Promise.all([
+                github.paginate(github.rest.issues.listComments, {
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  per_page: 100,
+                }),
+                github.paginate(github.rest.issues.listEvents, {
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  per_page: 100,
+                }),
+                github.paginate(github.rest.pulls.list, {
                   owner,
                   repo,
                   state: 'open',
                   per_page: 100,
-                });
-                const withoutPR = openAssigned.filter((assignedIssue) => {
-                  const refRegex = new RegExp(`#${assignedIssue.number}\\b`);
-                  return !openPRs.some(
-                    (pr) =>
-                      pr.user?.login === user &&
-                      (refRegex.test(pr.title || '') || refRegex.test(pr.body || ''))
-                  );
-                });
+                }),
+              ]);
 
-                if (withoutPR.length >= maxOpenWithoutPR) {
-                  const list = withoutPR.map((i) => `#${i.number}`).join(', ');
-                  await github.rest.issues.createComment({
-                    owner,
-                    repo,
-                    issue_number: issueNumber,
-                    body: `Hi @${user}! You already have **${withoutPR.length}** open assigned issues without a PR (${list}).\n\nPlease open a PR for one of them or comment \`/unassign\` on one you're no longer working on before picking up another.`,
-                  });
-                  return;
-                }
+              const linkedPRs = openPRs.filter(
+                (pr) =>
+                  currentAssignees.includes(pr.user?.login) &&
+                  prReferencesIssue(pr, issueNumber, owner, repo)
+              );
+
+              if (linkedPRs.length > 0) {
+                const prList = linkedPRs.map((pr) => `#${pr.number}`).join(', ');
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `Hi @${user}! This issue is already assigned to ${owners} and already has an open PR (${prList}).\n\nPlease don't submit a duplicate PR — feel free to pick up another unassigned [\`good first issue\`](${gfiUrl}), or share any extra thoughts/suggestions right here!`,
+                });
+                return;
+              }
+
+              // Estimate earliest time until release (includes mandatory post-warning grace period)
+              const nowMs = Date.now();
+              let maxRemainingHours = 0;
+              for (const assignee of currentAssignees) {
+                const lastMs = getLastAssigneeActivityMs(assignee, events, comments, issue.created_at);
+                const remaining = estimateReleaseHours(lastMs, comments, assignee, {
+                  warnAfterHours,
+                  unassignAfterHours,
+                  nowMs,
+                });
+                if (remaining > maxRemainingHours) maxRemainingHours = remaining;
+              }
+              const remainingText = formatTimeRemaining(maxRemainingHours);
+
+              // Check/append user to FIFO waitlist (consuming earlier entries on real assigned events)
+              const existingQueue = extractWaitlist(comments, {
+                excludeUsers: currentAssignees,
+                events,
+              });
+              const existingIdx = existingQueue.findIndex(
+                (login) => login.toLowerCase() === user.toLowerCase()
+              );
+
+              if (existingIdx !== -1) {
+                const pos = existingIdx + 1;
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `Hi @${user}! This issue is still assigned to ${owners} (you're already **#${pos}** on the waitlist).\n\nIf there's no update or PR after the inactivity sweep (earliest **${remainingText}**), it will move to the waitlist automatically. Feel free to grab another unassigned [\`good first issue\`](${gfiUrl}) in the meantime!`,
+                });
+                return;
+              }
+
+              const buildWaitlistBody = (pos) => {
+                const waitlistNote =
+                  pos === 1
+                    ? `If there's no update or linked PR after the inactivity sweep (earliest **${remainingText}**), it will be **automatically assigned to you** (#1 on the waitlist).`
+                    : `If there's no update or linked PR after the inactivity sweep (earliest **${remainingText}**), it will move down the waitlist automatically (you're **#${pos}** in queue).`;
+                return `<!-- waitlist-entry:${user} -->\nHi @${user}! This issue is currently assigned to ${owners}.\n\n${waitlistNote}\n\nIn the meantime, feel free to pick up another unassigned [\`good first issue\`](${gfiUrl})!`;
+              };
+
+              const initialPos = existingQueue.length + 1;
+              const { data: posted } = await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: buildWaitlistBody(initialPos),
+              });
+
+              // Reconcile queue position in case a concurrent comment created a waitlist entry simultaneously
+              const freshComments = await github.paginate(github.rest.issues.listComments, {
+                owner,
+                repo,
+                issue_number: issueNumber,
+                per_page: 100,
+              });
+              const reconciledQueue = extractWaitlist(freshComments, {
+                excludeUsers: currentAssignees,
+                events,
+              });
+              const realIdx = reconciledQueue.findIndex(
+                (login) => login.toLowerCase() === user.toLowerCase()
+              );
+              if (realIdx !== -1 && realIdx + 1 !== initialPos) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: posted.id,
+                  body: buildWaitlistBody(realIdx + 1),
+                });
+              }
+              return;
+            }
+
+            // Issue is unassigned — check maxOpenWithoutPR before assigning
+            if (!isMaintainer) {
+              const cap = await hasCapacity(user);
+              if (cap !== true && !cap.ok) {
+                const list = cap.withoutPR.map((i) => `#${i.number}`).join(', ');
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `Hi @${user}! You already have **${cap.withoutPR.length}** open assigned issues without a PR (${list}).\n\nPlease open a PR for one of them or comment \`/unassign\` on one you're no longer working on before picking up another.`,
+                });
+                return;
               }
             }
 
