@@ -37,9 +37,12 @@ This repository uses **Vercel** (preview deploys), **CodeRabbit** (`chill` AI fi
 - **Triggers**: `pull_request_review` (`submitted`, `dismissed`) and `workflow_dispatch`.
 - **Behavior**: Ignores bot reviews and non-maintainers. Syncs `status:changes-requested`, `status:approved`, `status:ready-to-merge` (when `Quality Checks` pass and there are no conflicts), and `status:needs-review` automatically when maintainers submit or dismiss formal reviews.
 
-### `issue-assignment.yml`
+### `issue-assignment.yml` + `.github/scripts/assignment-utils.cjs`
 - **Triggers**: `issue_comment` (`created`).
-- **Behavior**: Handles `/assign` (plus natural requests like "can I take this") and `/unassign` on open issues. Enforces `maxOpenWithoutPR` (3) for non-maintainers, ignores bots/closed issues/PRs/quotes/code blocks, syncs `status: in-progress`, and posts short, direct responses.
+- **Behavior**:
+  - Classifies intent (explicit `/assign`/`/unassign` and implicit claims like *"can I take this"* or *"submitting a PR shortly"*) while staying **silent** on opinions, suggestions, extra bug context, questions, quotes, code spans, and maintainer comments.
+  - On already-assigned issues: links any open assignee PR directly (no duplicate PR), or shows exact remaining time until the 72h inactivity deadline and adds the commenter to a **real FIFO waitlist** (`<!-- waitlist-entry:<user> -->`).
+  - Automatically hands off the issue to the next eligible waitlisted contributor (respecting `maxOpenWithoutPR: 3`) when an assignee uses `/unassign`, times out at 72h, or loses an inactive PR at 14d.
 
 ### `repo-health.yml`
 - **Triggers**: Daily schedule (`0 2 * * *` UTC), `pull_request` (`closed`), and `workflow_dispatch`.

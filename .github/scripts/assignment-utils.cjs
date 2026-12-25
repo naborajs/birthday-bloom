@@ -1,0 +1,164 @@
+/**
+ * Shared helpers for issue assignment intent detection, countdown formatting,
+ * and FIFO waitlist tracking across GitHub Actions workflows.
+ */
+
+const WAITLIST_ENTRY_RE = /<!--\s*waitlist-entry:([A-Za-z0-9-]+)\s*-->/g;
+const WAITLIST_CONSUMED_RE = /<!--\s*waitlist-consumed:([A-Za-z0-9-]+)\s*-->/g;
+
+/**
+ * Strip fenced code blocks, inline code spans, and quoted reply lines so
+ * mentions inside docs or quotes never trigger assignment actions.
+ */
+function stripNoise(rawBody = '') {
+  return String(rawBody)
+    .replace(/```[\s\S]*?```/g, ' ')
+    .split(/\r?\n/)
+    .filter((line) => !line.trimStart().startsWith('>'))
+    .join('\n')
+    .replace(/`[^`]*`/g, ' ')
+    .trim();
+}
+
+/**
+ * Classify a human issue comment into:
+ * - 'unassign': explicit /unassign command
+ * - 'assign': explicit /assign command or clear request/PR-incoming intent
+ * - 'none': opinion, suggestion, bug note, question, or negated mention
+ */
+function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
+  const cleanBody = stripNoise(rawBody);
+  if (!cleanBody) return 'none';
+
+  const hasExplicitUnassign = /(?:^|\s)\/unassign\b/i.test(cleanBody);
+  if (hasExplicitUnassign) return 'unassign';
+
+  const hasExplicitAssign = /(?:^|\s)\/assign\b/i.test(cleanBody);
+  if (hasExplicitAssign) return 'assign';
+
+  // Maintainers discussing an issue shouldn't trigger natural-language auto-replies.
+  if (isMaintainer) return 'none';
+
+  // Ignore negated phrasing ("don't assign", "not working on this", etc.).
+  const isNegated =
+    /\b(don'?t|do not|never|shouldn'?t|no need to|not|won'?t|cannot|can'?t)\s+(auto[- ]?)?(assign|take|taking|work|working|fix|fixing|submit|submitting|open|opening|raise|raising|send|sending)\b/i.test(
+      cleanBody
+    );
+  if (isNegated) return 'none';
+
+  // Clear request to be assigned or clear intent to open a PR.
+  const requestPatterns = [
+    /\b(can|could|may)\s+i\s+(please\s+)?(take|work on|fix|handle|pick up|grab|tackle)\s+(this|it|this issue)\b/i,
+    /\bi('?d| would)\s+like\s+to\s+(take|work on|fix|handle|pick up|grab|tackle)\s+(this|it|this issue)\b/i,
+    /\bi\s+want\s+to\s+(take|work on|fix|handle|pick up|grab|tackle)\s+(this|it|this issue)\b/i,
+    /\bi\s+can\s+(take|work on|fix|handle|pick up|tackle)\s+(this|it|this issue)\b/i,
+    /\b(please\s+)?assign\s+(this(\s+issue)?|it)\s+to\s+me\b/i,
+    /\b(please\s+)?assign\s+me\b/i,
+    /\bcount\s+me\s+in\b/i,
+    /\bi('?m| am)\s+interested\s+in\s+(working on|taking|fixing|this issue)\b/i,
+    /\b(i'?m|i am)\s+(currently\s+)?working\s+on\s+(this|it)\b/i,
+    /\b(i'?ll|i will)\s+(take|work on|fix)\s+(this|it)\b/i,
+    /\b(submitting|opening|raising|sending|creating|preparing)\s+a?\s*(draft\s+)?pr\b/i,
+    /\bi('?ll| will)\s+(submit|open|raise|send|create)\s+a?\s*(draft\s+)?pr\b/i,
+    /\bpr\s+(is\s+)?(incoming|shortly|coming soon|on the way)\b/i,
+  ];
+
+  // Filter out pure opinion/suggestion/question comments that happen not to claim work.
+  if (requestPatterns.some((re) => re.test(cleanBody))) {
+    return 'assign';
+  }
+
+  return 'none';
+}
+
+/**
+ * Format hours remaining until auto-unassignment in a concise human-readable form.
+ */
+function formatTimeRemaining(hoursLeft) {
+  if (!Number.isFinite(hoursLeft) || hoursLeft <= 1) {
+    return 'less than an hour';
+  }
+  const rounded = Math.ceil(hoursLeft);
+  if (rounded >= 24) {
+    const days = Math.floor(rounded / 24);
+    const hrs = rounded % 24;
+    return hrs > 0 ? `~${days}d ${hrs}h` : `~${days}d`;
+  }
+  return `~${rounded}h`;
+}
+
+/**
+ * Extract active FIFO waitlist usernames from bot comments posted on an issue.
+ * Excludes anyone already consumed (handed the issue previously), the departing
+ * user, and anyone currently assigned.
+ */
+function extractWaitlist(comments = [], { excludeUsers = [], minTimestampMs = 0 } = {}) {
+  const excluded = new Set(excludeUsers.map((u) => String(u).toLowerCase()));
+  const lastConsumedAt = new Map();
+
+  for (const c of comments) {
+    if (c.user?.type !== 'Bot' || !c.body) continue;
+    const ts = new Date(c.created_at || 0).getTime();
+    if (ts < minTimestampMs) continue;
+    WAITLIST_CONSUMED_RE.lastIndex = 0;
+    let m;
+    while ((m = WAITLIST_CONSUMED_RE.exec(c.body)) !== null) {
+      const key = m[1].toLowerCase();
+      if (!lastConsumedAt.has(key) || ts > lastConsumedAt.get(key)) {
+        lastConsumedAt.set(key, ts);
+      }
+    }
+  }
+
+  const ordered = [];
+  const seen = new Set();
+  const sorted = [...comments].sort(
+    (a, b) => new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime()
+  );
+
+  for (const c of sorted) {
+    if (c.user?.type !== 'Bot' || !c.body) continue;
+    const ts = new Date(c.created_at || 0).getTime();
+    if (ts < minTimestampMs) continue;
+    WAITLIST_ENTRY_RE.lastIndex = 0;
+    let m;
+    while ((m = WAITLIST_ENTRY_RE.exec(c.body)) !== null) {
+      const login = m[1];
+      const key = login.toLowerCase();
+      const consumedTs = lastConsumedAt.get(key);
+      if (excluded.has(key) || seen.has(key) || (consumedTs !== undefined && consumedTs >= ts)) {
+        continue;
+      }
+      seen.add(key);
+      ordered.push(login);
+    }
+  }
+
+  return ordered;
+}
+
+/**
+ * Compute last activity timestamp for a given assignee using assignment events
+ * and comments authored by that assignee (ignoring bots).
+ */
+function getLastAssigneeActivityMs(assignee, events = [], comments = [], fallbackCreatedAt = 0) {
+  const assignedTimes = events
+    .filter((ev) => ev.event === 'assigned' && ev.assignee?.login === assignee)
+    .map((ev) => new Date(ev.created_at).getTime());
+
+  const commentTimes = comments
+    .filter((c) => c.user?.login === assignee)
+    .map((c) => new Date(c.created_at).getTime());
+
+  const all = [...assignedTimes, ...commentTimes].filter((n) => Number.isFinite(n));
+  if (all.length > 0) return Math.max(...all);
+  return fallbackCreatedAt ? new Date(fallbackCreatedAt).getTime() : Date.now();
+}
+
+module.exports = {
+  stripNoise,
+  classifyCommentIntent,
+  formatTimeRemaining,
+  extractWaitlist,
+  getLastAssigneeActivityMs,
+};
