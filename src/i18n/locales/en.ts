@@ -30,6 +30,7 @@ export const enTranslations: TranslationSchema = {
     splash: {
         specialSurpriseAwaits: "A Special Surprise Awaits...",
         tapAnywhereToBegin: "✨ Tap anywhere to begin ✨",
+        madeWithLove: "✨ Made with Love ✨",
     },
     intro: {
         thisIsForYou: "This is for you...",

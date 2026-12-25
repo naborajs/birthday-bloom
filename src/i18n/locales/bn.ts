@@ -30,6 +30,7 @@ export const bnTranslations: TranslationSchema = {
     splash: {
         specialSurpriseAwaits: "একটি বিশেষ সারপ্রাইজ আপনার জন্য অপেক্ষা করছে...",
         tapAnywhereToBegin: "যাত্রা শুরু করতে যেকোনো জায়গায় ট্যাপ করুন ✨",
+        madeWithLove: "✨ ভালোবাসা দিয়ে তৈরি ✨",
     },
     intro: {
         thisIsForYou: "এটি শুধু এবং শুধুমাত্র আপনার জন্য...",

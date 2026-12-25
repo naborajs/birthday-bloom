@@ -22,18 +22,11 @@ export const SplashScreen = ({ onStart }: SplashScreenProps) => {
         setTimeout(onStart, 700);
     };
 
+    // The whole screen takes a tap. For keyboards and screen readers the button below is the
+    // control, and its click bubbles up to this handler.
     return (
         <div
-            role="button"
-            tabIndex={0}
-            aria-label={t('splash.tapAnywhereToBegin')}
-            onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleTap();
-                }
-            }}
-            className={`fixed inset-0 z-50 flex flex-col items-center justify-center cursor-pointer transition-all duration-700 select-none overflow-hidden focus:outline-none focus:ring-2 focus:ring-primary ${
+            className={`fixed inset-0 z-50 flex flex-col items-center justify-center cursor-pointer transition-all duration-700 select-none overflow-hidden ${
                 tapped ? "opacity-0 scale-105" : "opacity-100 scale-100"
             }`}
             style={{
@@ -76,18 +69,19 @@ export const SplashScreen = ({ onStart }: SplashScreenProps) => {
                         {t('splash.specialSurpriseAwaits')}
                     </span>
                     <span className="font-script text-3xl sm:text-5xl font-bold italic text-gradient-romantic text-glow-rose inline-block animate-subtle-float">
-                        ✨ Made with Love ✨
+                        {t('splash.madeWithLove')}
                     </span>
                 </h2>
 
-                <motion.div
+                <motion.button
+                    type="button"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.96 }}
-                    className="inline-flex items-center gap-3 px-8 py-4 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-white font-medium text-sm sm:text-base tracking-widest uppercase transition-all shadow-[0_10px_30px_rgba(0,0,0,0.4)] hover:shadow-[0_10px_40px_rgba(255,107,107,0.4)]"
+                    className="inline-flex items-center gap-3 px-8 py-4 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-white font-medium text-sm sm:text-base tracking-widest uppercase transition-all shadow-[0_10px_30px_rgba(0,0,0,0.4)] hover:shadow-[0_10px_40px_rgba(255,107,107,0.4)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                     <Sparkles size={18} className="text-primary animate-pulse" />
                     <span>{t('splash.tapAnywhereToBegin')}</span>
-                </motion.div>
+                </motion.button>
             </motion.div>
 
             {/* Subtle Starfield */}

@@ -28,6 +28,7 @@ export interface TranslationSchema {
     splash: {
         specialSurpriseAwaits: string;
         tapAnywhereToBegin: string;
+        madeWithLove: string;
     };
     intro: {
         thisIsForYou: string;
