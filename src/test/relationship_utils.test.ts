@@ -54,6 +54,7 @@ describe('getHighlySpecificLetter', () => {
 
         expect(femaleLetter).toContain('Best Friend');
         expect(maleLetter).toContain('Absolute Legend');
+        expect(otherLetter).toContain('Alex');
         expect(otherLetter).toContain('Best Friend');
         expect(otherLetter).not.toContain('Radiant Soul');
         expect(otherLetter).toBe(femaleLetter);
