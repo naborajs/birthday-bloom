@@ -621,7 +621,7 @@ Birthday Bloom is built to be customized using pure Environment Variables (Confi
 
 ### Updating Personal Assets
 1. Navigate to `src/assets/birthday/`.
-2. Replace the background images (`birthday-cute.png`, `birthday-gold.png`, etc.) with your own. Ensure they are optimized (WebP format recommended) and less than 500kb each to eliminate load stutter. High resolution images will delay the splash screen logic!
+2. Replace the WebP cake images imported by `src/components/birthday/CakeTypes.ts` (`cake-maroon.webp`, `cake-pink.webp`, `birthday-gold.webp`, `cake-green.webp`) with your own WebP files (keep each under 500 KB to avoid slow loads). Run `npm run build` after replacing them so Vite bundles the updated assets.
 3. Replace `/public/assets/photo-1.jpg`, `photo-2.jpg`, and `photo-3.jpg` with actual photos of the person. Maintain aspect ratios if possible, or use `object-cover` tailwind classes if you inject custom resolutions.
 
 ### Modifying the Pacing & Narrative Flow
