@@ -30,6 +30,7 @@ export const hiTranslations: TranslationSchema = {
     splash: {
         specialSurpriseAwaits: "एक खास सरप्राइज आपका इंतज़ार कर रहा है...",
         tapAnywhereToBegin: "✨ शुरू करने के लिए कहीं भी टैप करें ✨",
+        madeWithLove: "✨ प्यार से बनाया गया ✨",
     },
     intro: {
         thisIsForYou: "यह सिर्फ आपके लिए है...",

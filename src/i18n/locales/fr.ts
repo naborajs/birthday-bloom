@@ -29,7 +29,8 @@ export const fr: TranslationSchema = {
     },
     splash: {
         specialSurpriseAwaits: "Une surprise d'anniversaire magique vous attend",
-        tapAnywhereToBegin: "Touchez n'importe où pour commencer ✨"
+        tapAnywhereToBegin: "Touchez n'importe où pour commencer ✨",
+        madeWithLove: "✨ Fait avec amour ✨"
     },
     intro: {
         thisIsForYou: "Ceci est tout spécialement pour vous...",
