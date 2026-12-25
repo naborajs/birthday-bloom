@@ -47,10 +47,15 @@ describe('normalizeGender', () => {
 });
 
 describe('getHighlySpecificLetter', () => {
-    it('routes friend + other separately from friend + female', () => {
-        const otherLetter = getHighlySpecificLetter('Alex', 'friend', 'other', [], 'en', 'Sam');
+    it('routes friend + other to friendly rather than romantic', () => {
         const femaleLetter = getHighlySpecificLetter('Alex', 'friend', 'female', [], 'en', 'Sam');
-        expect(otherLetter).toContain('Alex');
-        expect(otherLetter).not.toBe(femaleLetter);
+        const maleLetter = getHighlySpecificLetter('Alex', 'friend', 'male', [], 'en', 'Sam');
+        const otherLetter = getHighlySpecificLetter('Alex', 'friend', 'other', [], 'en', 'Sam');
+
+        expect(femaleLetter).toContain('Best Friend');
+        expect(maleLetter).toContain('Absolute Legend');
+        expect(otherLetter).toContain('Best Friend');
+        expect(otherLetter).not.toContain('Radiant Soul');
+        expect(otherLetter).toBe(femaleLetter);
     });
 });

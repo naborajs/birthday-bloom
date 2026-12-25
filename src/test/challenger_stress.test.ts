@@ -356,7 +356,7 @@ describe("Adversarial Stress Test: SuperPersonalizedLogic.ts", () => {
       expect(maleFriend).toContain("Absolute Legend");
 
       const otherFriend = getHighlySpecificLetter(testName, "friend", "other");
-      expect(otherFriend).toContain("Radiant Soul");
+      expect(otherFriend).toContain("Best Friend");
     });
 
     it("handles sibling, brother, sister, colleague, and mentor", () => {

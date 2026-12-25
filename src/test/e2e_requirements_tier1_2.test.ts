@@ -103,9 +103,10 @@ describe("Tier 1: Feature Coverage (Opaque-Box Requirement Verification)", () =>
       expect(friendLegend).toContain("Absolute Legend");
       expect(friendLegend).toContain("icon");
 
-      const friendRomantic = getHighlySpecificLetter("Aria", "friend", "other", [], "en", "Leo");
-      expect(friendRomantic).toContain("Aria");
-      expect(friendRomantic).toContain("Radiant Soul");
+      const friendOther = getHighlySpecificLetter("Aria", "friend", "other", [], "en", "Leo");
+      expect(friendOther).toContain("Aria");
+      expect(friendOther).toContain("Unbiological Sister");
+      expect(friendOther).not.toContain("Radiant Soul");
     });
 
     it("1.3: Sibling, brother, and sister templates express deep lifelong shared memory bonds", () => {
