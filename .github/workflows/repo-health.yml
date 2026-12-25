@@ -33,6 +33,7 @@ jobs:
             const fs = require('fs');
             const path = require('path');
             const {
+              prReferencesIssue,
               extractWaitlist,
               getLastAssigneeActivityMs,
             } = require(path.join(process.cwd(), '.github/scripts/assignment-utils.cjs'));
@@ -53,44 +54,67 @@ jobs:
             const isBotUser = (user) =>
               !user || user.type === 'Bot' || exemptUsers.has(user.login);
 
-            const pickNextWaitlistUser = async (comments, excludeUsers, openPRsList) => {
-              const queue = extractWaitlist(comments, { excludeUsers });
+            const pickNextWaitlistUser = async (comments, events, excludeUsers, openPRsList, issueNum) => {
+              const skipped = new Set(excludeUsers);
+              const queue = extractWaitlist(comments, { excludeUsers, events });
               for (const candidate of queue) {
-                if (maxOpenWithoutPR <= 0) return candidate;
-                try {
-                  const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel({
-                    owner,
-                    repo,
-                    username: candidate,
-                  });
-                  if (exemptRoles.has(perm.permission)) return candidate;
-                } catch {
-                  // Non-collaborator
+                if (skipped.has(candidate)) continue;
+                let eligible = maxOpenWithoutPR <= 0;
+                if (!eligible) {
+                  try {
+                    const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel({
+                      owner,
+                      repo,
+                      username: candidate,
+                    });
+                    if (exemptRoles.has(perm.permission)) eligible = true;
+                  } catch {
+                    // Non-collaborator
+                  }
                 }
 
-                try {
-                  const userIssues = await github.paginate(github.rest.issues.listForRepo, {
-                    owner,
-                    repo,
-                    state: 'open',
-                    assignee: candidate,
-                    per_page: 100,
-                  });
-                  const openAssigned = userIssues.filter((i) => !i.pull_request);
-                  if (openAssigned.length < maxOpenWithoutPR) return candidate;
-
-                  const withoutPR = openAssigned.filter((assignedIssue) => {
-                    const refRegex = new RegExp(`#${assignedIssue.number}\\b`);
-                    return !openPRsList.some(
-                      (pr) =>
-                        pr.user?.login === candidate &&
-                        (refRegex.test(pr.title || '') || refRegex.test(pr.body || ''))
-                    );
-                  });
-                  if (withoutPR.length < maxOpenWithoutPR) return candidate;
-                } catch (err) {
-                  console.warn(`Capacity check failed for waitlisted user @${candidate}:`, err.message);
+                if (!eligible) {
+                  try {
+                    const userIssues = await github.paginate(github.rest.issues.listForRepo, {
+                      owner,
+                      repo,
+                      state: 'open',
+                      assignee: candidate,
+                      per_page: 100,
+                    });
+                    const openAssigned = userIssues.filter((i) => !i.pull_request);
+                    if (openAssigned.length < maxOpenWithoutPR) {
+                      eligible = true;
+                    } else {
+                      const withoutPR = openAssigned.filter(
+                        (assignedIssue) =>
+                          !openPRsList.some(
+                            (pr) =>
+                              pr.user?.login === candidate &&
+                              prReferencesIssue(pr, assignedIssue.number, owner, repo)
+                          )
+                      );
+                      eligible = withoutPR.length < maxOpenWithoutPR;
+                    }
+                  } catch (err) {
+                    console.warn(`Capacity check failed for waitlisted user @${candidate}:`, err.message);
+                  }
                 }
+
+                if (!eligible) continue;
+
+                const { data: updatedIssue } = await github.rest.issues.addAssignees({
+                  owner,
+                  repo,
+                  issue_number: issueNum,
+                  assignees: [candidate],
+                });
+                const actuallyAssigned = (updatedIssue.assignees || []).some(
+                  (a) => a.login.toLowerCase() === candidate.toLowerCase()
+                );
+                if (actuallyAssigned) return candidate;
+                console.warn(`GitHub ignored addAssignees for @${candidate}; trying next waitlisted user.`);
+                skipped.add(candidate);
               }
               return null;
             };
@@ -228,6 +252,7 @@ jobs:
                   per_page: 100,
                 });
 
+                const closedPRNumbers = new Set();
                 for (const pr of allOpenPRs) {
                   if (isBotUser(pr.user)) continue;
 
@@ -350,6 +375,7 @@ jobs:
                       pull_number: prNumber,
                       state: 'closed',
                     });
+                    closedPRNumbers.add(prNumber);
 
                     // Free any linked issues assigned to this author so others can pick them up
                     const linkedNums = new Set();
@@ -359,6 +385,8 @@ jobs:
                     while ((match = linkRegex.exec(text)) !== null) {
                       linkedNums.add(Number(match[1]));
                     }
+
+                    const activeOpenPRs = allOpenPRs.filter((p) => !closedPRNumbers.has(p.number));
 
                     for (const issueNum of linkedNums) {
                       try {
@@ -380,20 +408,28 @@ jobs:
                           assignees: [author],
                         });
                         if (assignees.length === 1) {
-                          const issueComments = await github.paginate(github.rest.issues.listComments, {
-                            owner,
-                            repo,
-                            issue_number: issueNum,
-                            per_page: 100,
-                          });
-                          const nextUser = await pickNextWaitlistUser(issueComments, [author], allOpenPRs);
-                          if (nextUser) {
-                            await github.rest.issues.addAssignees({
+                          const [issueComments, issueEvents] = await Promise.all([
+                            github.paginate(github.rest.issues.listComments, {
                               owner,
                               repo,
                               issue_number: issueNum,
-                              assignees: [nextUser],
-                            });
+                              per_page: 100,
+                            }),
+                            github.paginate(github.rest.issues.listEvents, {
+                              owner,
+                              repo,
+                              issue_number: issueNum,
+                              per_page: 100,
+                            }),
+                          ]);
+                          const nextUser = await pickNextWaitlistUser(
+                            issueComments,
+                            issueEvents,
+                            [author],
+                            activeOpenPRs,
+                            issueNum
+                          );
+                          if (nextUser) {
                             await github.rest.issues.createComment({
                               owner,
                               repo,
@@ -571,20 +607,15 @@ jobs:
                     }
                   }
 
-                  // If no assignees remain, hand off to next eligible waitlisted contributor or clear status: in-progress
-                  if (remainingAssignees <= 0) {
+                  // Count ALL issue assignees (including exempt/bot owners) before handing off
+                  const remainingIssueAssignees = (issue.assignees || []).length - removedAssignees.length;
+                  if (remainingIssueAssignees <= 0) {
                     const nextUser =
                       removedAssignees.length > 0
-                        ? await pickNextWaitlistUser(comments, removedAssignees, openPRs)
+                        ? await pickNextWaitlistUser(comments, events, removedAssignees, openPRs, issue.number)
                         : null;
 
                     if (nextUser) {
-                      await github.rest.issues.addAssignees({
-                        owner,
-                        repo,
-                        issue_number: issue.number,
-                        assignees: [nextUser],
-                      });
                       await github.rest.issues.createComment({
                         owner,
                         repo,

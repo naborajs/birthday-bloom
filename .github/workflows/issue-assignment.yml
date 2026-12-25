@@ -35,7 +35,9 @@ jobs:
             const path = require('path');
             const {
               classifyCommentIntent,
+              prReferencesIssue,
               formatTimeRemaining,
+              estimateReleaseHours,
               extractWaitlist,
               getLastAssigneeActivityMs,
             } = require(path.join(process.cwd(), '.github/scripts/assignment-utils.cjs'));
@@ -114,22 +116,37 @@ jobs:
                 state: 'open',
                 per_page: 100,
               });
-              const withoutPR = openAssigned.filter((assignedIssue) => {
-                const refRegex = new RegExp(`#${assignedIssue.number}\\b`);
-                return !openPRs.some(
-                  (pr) =>
-                    pr.user?.login === login &&
-                    (refRegex.test(pr.title || '') || refRegex.test(pr.body || ''))
-                );
-              });
+              const withoutPR = openAssigned.filter(
+                (assignedIssue) =>
+                  !openPRs.some(
+                    (pr) =>
+                      pr.user?.login === login &&
+                      prReferencesIssue(pr, assignedIssue.number, owner, repo)
+                  )
+              );
               return { ok: withoutPR.length < maxOpenWithoutPR, withoutPR };
             };
 
-            const findNextWaitlistCandidate = async (comments, excludeUsers) => {
-              const queue = extractWaitlist(comments, { excludeUsers });
+            const assignNextEligibleWaitlistUser = async (comments, events, excludeUsers) => {
+              const skipped = new Set(excludeUsers);
+              const queue = extractWaitlist(comments, { excludeUsers, events });
               for (const candidate of queue) {
+                if (skipped.has(candidate)) continue;
                 const cap = await hasCapacity(candidate);
-                if (cap === true || cap.ok) return candidate;
+                if (cap !== true && !cap.ok) continue;
+
+                const { data: updatedIssue } = await github.rest.issues.addAssignees({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  assignees: [candidate],
+                });
+                const actuallyAssigned = (updatedIssue.assignees || []).some(
+                  (a) => a.login.toLowerCase() === candidate.toLowerCase()
+                );
+                if (actuallyAssigned) return candidate;
+                console.warn(`GitHub ignored addAssignees for @${candidate}; trying next waitlisted user.`);
+                skipped.add(candidate);
               }
               return null;
             };
@@ -158,21 +175,23 @@ jobs:
                 return;
               }
 
-              const comments = await github.paginate(github.rest.issues.listComments, {
-                owner,
-                repo,
-                issue_number: issueNumber,
-                per_page: 100,
-              });
-              const nextUser = await findNextWaitlistCandidate(comments, [user]);
-
-              if (nextUser) {
-                await github.rest.issues.addAssignees({
+              const [comments, events] = await Promise.all([
+                github.paginate(github.rest.issues.listComments, {
                   owner,
                   repo,
                   issue_number: issueNumber,
-                  assignees: [nextUser],
-                });
+                  per_page: 100,
+                }),
+                github.paginate(github.rest.issues.listEvents, {
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  per_page: 100,
+                }),
+              ]);
+              const nextUser = await assignNextEligibleWaitlistUser(comments, events, [user]);
+
+              if (nextUser) {
                 await github.rest.issues.createComment({
                   owner,
                   repo,
@@ -242,11 +261,10 @@ jobs:
                 }),
               ]);
 
-              const issueRefRegex = new RegExp(`#${issueNumber}\\b`);
               const linkedPRs = openPRs.filter(
                 (pr) =>
                   currentAssignees.includes(pr.user?.login) &&
-                  (issueRefRegex.test(pr.title || '') || issueRefRegex.test(pr.body || ''))
+                  prReferencesIssue(pr, issueNumber, owner, repo)
               );
 
               if (linkedPRs.length > 0) {
@@ -260,19 +278,25 @@ jobs:
                 return;
               }
 
-              // Compute remaining time until the assignee's inactivity deadline
+              // Estimate earliest time until release (includes mandatory post-warning grace period)
               const nowMs = Date.now();
               let maxRemainingHours = 0;
               for (const assignee of currentAssignees) {
                 const lastMs = getLastAssigneeActivityMs(assignee, events, comments, issue.created_at);
-                const elapsedHours = (nowMs - lastMs) / (1000 * 60 * 60);
-                const remaining = unassignAfterHours - elapsedHours;
+                const remaining = estimateReleaseHours(lastMs, comments, assignee, {
+                  warnAfterHours,
+                  unassignAfterHours,
+                  nowMs,
+                });
                 if (remaining > maxRemainingHours) maxRemainingHours = remaining;
               }
               const remainingText = formatTimeRemaining(maxRemainingHours);
 
-              // Check/append user to FIFO waitlist
-              const existingQueue = extractWaitlist(comments, { excludeUsers: currentAssignees });
+              // Check/append user to FIFO waitlist (consuming earlier entries on real assigned events)
+              const existingQueue = extractWaitlist(comments, {
+                excludeUsers: currentAssignees,
+                events,
+              });
               const existingIdx = existingQueue.findIndex(
                 (login) => login.toLowerCase() === user.toLowerCase()
               );
@@ -283,23 +307,49 @@ jobs:
                   owner,
                   repo,
                   issue_number: issueNumber,
-                  body: `Hi @${user}! This issue is still assigned to ${owners} (you're already **#${pos}** on the waitlist).\n\nIf there's no update or PR within **${remainingText}**, it will move to the waitlist automatically. Feel free to grab another unassigned [\`good first issue\`](${gfiUrl}) in the meantime!`,
+                  body: `Hi @${user}! This issue is still assigned to ${owners} (you're already **#${pos}** on the waitlist).\n\nIf there's no update or PR after the inactivity sweep (earliest **${remainingText}**), it will move to the waitlist automatically. Feel free to grab another unassigned [\`good first issue\`](${gfiUrl}) in the meantime!`,
                 });
                 return;
               }
 
-              const newPos = existingQueue.length + 1;
-              const waitlistNote =
-                newPos === 1
-                  ? `If there's no update or linked PR within **${remainingText}** (${unassignAfterHours}h inactivity rule), it will be **automatically assigned to you** (#1 on the waitlist).`
-                  : `If there's no update or linked PR within **${remainingText}** (${unassignAfterHours}h inactivity rule), it will move down the waitlist automatically (you're **#${newPos}** in queue).`;
+              const buildWaitlistBody = (pos) => {
+                const waitlistNote =
+                  pos === 1
+                    ? `If there's no update or linked PR after the inactivity sweep (earliest **${remainingText}**), it will be **automatically assigned to you** (#1 on the waitlist).`
+                    : `If there's no update or linked PR after the inactivity sweep (earliest **${remainingText}**), it will move down the waitlist automatically (you're **#${pos}** in queue).`;
+                return `<!-- waitlist-entry:${user} -->\nHi @${user}! This issue is currently assigned to ${owners}.\n\n${waitlistNote}\n\nIn the meantime, feel free to pick up another unassigned [\`good first issue\`](${gfiUrl})!`;
+              };
 
-              await github.rest.issues.createComment({
+              const initialPos = existingQueue.length + 1;
+              const { data: posted } = await github.rest.issues.createComment({
                 owner,
                 repo,
                 issue_number: issueNumber,
-                body: `<!-- waitlist-entry:${user} -->\nHi @${user}! This issue is currently assigned to ${owners}.\n\n${waitlistNote}\n\nIn the meantime, feel free to pick up another unassigned [\`good first issue\`](${gfiUrl})!`,
+                body: buildWaitlistBody(initialPos),
               });
+
+              // Reconcile queue position in case a concurrent comment created a waitlist entry simultaneously
+              const freshComments = await github.paginate(github.rest.issues.listComments, {
+                owner,
+                repo,
+                issue_number: issueNumber,
+                per_page: 100,
+              });
+              const reconciledQueue = extractWaitlist(freshComments, {
+                excludeUsers: currentAssignees,
+                events,
+              });
+              const realIdx = reconciledQueue.findIndex(
+                (login) => login.toLowerCase() === user.toLowerCase()
+              );
+              if (realIdx !== -1 && realIdx + 1 !== initialPos) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: posted.id,
+                  body: buildWaitlistBody(realIdx + 1),
+                });
+              }
               return;
             }
 
