@@ -37,7 +37,6 @@ export const SoundToggle = () => {
     return (
         <motion.button
             type="button"
-            role="button"
             aria-label={label}
             title={label}
             onClick={handleToggle}
