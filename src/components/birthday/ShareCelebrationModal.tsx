@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { useBirthdayStore, type RelationshipType } from '@/features/core/store/useBirthdayStore';
 import { useTranslation, type SupportedLanguage } from '@/i18n';
-import { toast } from 'sonner';
+import { Modal } from './Modal';
 import { 
   Share2, 
   Copy, 
@@ -32,19 +32,18 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
     (language as SupportedLanguage) || 'en'
   );
   const [customSender, setCustomSender] = useState(config.senderName || '');
-  const [copied, setCopied] = useState(false);
+  const [copyResult, setCopyResult] = useState<{ url: string; copied: boolean } | null>(null);
   const [activeTab, setActiveTab] = useState<'share' | 'customize'>('share');
 
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const handleTabKey = (event: React.KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const otherTab = activeTab === 'share' ? 'customize' : 'share';
+    const next = event.key === 'Home' ? 'share' : event.key === 'End' ? 'customize' : otherTab;
+    setActiveTab(next);
+    document.getElementById(`${next}-tab`)?.focus();
+  };
 
   // Build the share URL with query parameters
   const baseUrl = typeof window !== 'undefined' 
@@ -90,24 +89,24 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
             ? `✨ Birthday Bloom पर एक जादुई जन्मदिन का उत्सव देखें! 🎂🎉`
             : `✨ Check out this magical cinematic birthday celebration experience on Birthday Bloom! 🎂🎉`);
 
+  const copied = copyResult?.url === activeShareUrl ? copyResult.copied : undefined;
+  useEffect(() => {
+    if (!copyResult) return;
+    if (!isOpen || copyResult.url !== activeShareUrl) {
+      setCopyResult(null);
+      return;
+    }
+    if (!copyResult.copied) return;
+    const timer = setTimeout(() => setCopyResult(null), 2500);
+    return () => clearTimeout(timer);
+  }, [copyResult, activeShareUrl, isOpen]);
+
   const handleCopyLink = async () => {
     try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(activeShareUrl);
-        setCopied(true);
-        toast.success(
-          isFrench 
-            ? "Lien copié dans le presse-papier ! ✨" 
-            : isBengali 
-              ? "লিংক কপি করা হয়েছে! ✨" 
-              : isHindi 
-                ? "लिंक कॉपी हो गया! ✨" 
-                : "Celebration link copied! ✨"
-        );
-        setTimeout(() => setCopied(false), 2500);
-      }
+      await navigator.clipboard.writeText(activeShareUrl);
+      setCopyResult({ url: activeShareUrl, copied: true });
     } catch {
-      toast.error("Failed to copy link");
+      setCopyResult({ url: activeShareUrl, copied: false });
     }
   };
 
@@ -161,7 +160,7 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
   if (!isOpen) return null;
 
   return (
-    <AnimatePresence>
+    <Modal aria-labelledby="share-modal-title" onDismiss={onClose}>
       <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
         {/* Backdrop */}
         <motion.div
@@ -174,9 +173,6 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
 
         {/* Modal Window */}
         <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="share-modal-title"
           initial={{ scale: 0.9, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.9, opacity: 0, y: 20 }}
@@ -214,9 +210,14 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
           </div>
 
           {/* Tab Selector */}
-          <div className="flex rounded-xl bg-white/5 p-1 mb-6 border border-white/10">
+          <div role="tablist" aria-labelledby="share-modal-title" onKeyDown={handleTabKey} className="flex rounded-xl bg-white/5 p-1 mb-6 border border-white/10">
             <button
               type="button"
+              id="share-tab"
+              role="tab"
+              aria-selected={activeTab === 'share'}
+              aria-controls="share-panel"
+              tabIndex={activeTab === 'share' ? 0 : -1}
               onClick={() => setActiveTab('share')}
               className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
                 activeTab === 'share'
@@ -229,6 +230,11 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
             </button>
             <button
               type="button"
+              id="customize-tab"
+              role="tab"
+              aria-selected={activeTab === 'customize'}
+              aria-controls="share-panel"
+              tabIndex={activeTab === 'customize' ? 0 : -1}
               onClick={() => setActiveTab('customize')}
               className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
                 activeTab === 'customize'
@@ -241,31 +247,34 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
             </button>
           </div>
 
+          <div id="share-panel" role="tabpanel" aria-labelledby={`${activeTab}-tab`}>
           {/* Customize View */}
           {activeTab === 'customize' && (
             <div className="space-y-4 mb-6 text-left">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                <label htmlFor="share-recipient" className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
                   {isFrench ? "Nom du Destinataire" : isBengali ? "যার জন্মদিন (নাম)" : isHindi ? "जिसका जन्मदिन है (नाम)" : "Recipient Name"}
                 </label>
                 <input
+                  id="share-recipient"
                   type="text"
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
                   placeholder="e.g. Sophia, Rahul, Ananya"
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-white/30 text-sm focus:outline-none focus:border-primary transition-colors"
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-white/30 text-sm focus:border-primary transition-colors"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                  <label htmlFor="share-relationship" className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
                     {isFrench ? "Relation" : isBengali ? "সম্পর্ক" : isHindi ? "रिश्ता" : "Relationship"}
                   </label>
                   <select
+                    id="share-relationship"
                     value={customRel}
                     onChange={(e) => setCustomRel(e.target.value as RelationshipType)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#1a0515] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-primary transition-colors"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#1a0515] border border-white/15 text-white text-xs sm:text-sm focus:border-primary transition-colors"
                   >
                     <option value="partner">Partner / Love 💖</option>
                     <option value="friend">Best Friend / Bestie 🎉</option>
@@ -282,13 +291,14 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                  <label htmlFor="share-language" className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
                     {isFrench ? "Langue" : isBengali ? "ভাষা" : isHindi ? "भाषा" : "Language"}
                   </label>
                   <select
+                    id="share-language"
                     value={customLang}
                     onChange={(e) => setCustomLang(e.target.value as SupportedLanguage)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#1a0515] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-primary transition-colors"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#1a0515] border border-white/15 text-white text-xs sm:text-sm focus:border-primary transition-colors"
                   >
                     <option value="en">English (Global)</option>
                     <option value="bn">বাংলা (Bengali)</option>
@@ -299,15 +309,16 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                <label htmlFor="share-sender" className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
                   {isFrench ? "Votre Nom (Expéditeur)" : isBengali ? "আপনার নাম (শুভেচ্ছক)" : isHindi ? "आपका नाम (शुभचिंतक)" : "Your Name (Optional)"}
                 </label>
                 <input
+                  id="share-sender"
                   type="text"
                   value={customSender}
                   onChange={(e) => setCustomSender(e.target.value)}
                   placeholder="e.g. Alex"
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-white/30 text-sm focus:outline-none focus:border-primary transition-colors"
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-white/30 text-sm focus:border-primary transition-colors"
                 />
               </div>
             </div>
@@ -373,7 +384,7 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
               readOnly
               aria-label="Celebration Share URL"
               value={activeShareUrl}
-              className="flex-1 bg-transparent px-3 text-xs text-white/80 select-all outline-none truncate font-mono"
+              className="flex-1 bg-transparent px-3 text-xs text-white/80 select-all truncate font-mono"
             />
             <button
               type="button"
@@ -386,6 +397,11 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
             </button>
           </div>
 
+          <p role="status" className={copied ? "sr-only" : "text-sm text-white/90"}>
+            {copied && (isFrench ? "Lien copié !" : isBengali ? "লিংক কপি করা হয়েছে!" : isHindi ? "लिंक कॉपी हो गया!" : "Celebration link copied!")}
+            {copied === false && (isFrench ? "Sélectionnez le lien et copiez-le manuellement." : isBengali ? "লিংকটি নির্বাচন করে নিজে কপি করুন।" : isHindi ? "लिंक चुनें और खुद कॉपी करें।" : "Select the link and copy it manually.")}
+          </p>
+
           {/* Native Web Share Button (if supported) */}
           {typeof navigator !== 'undefined' && 'share' in navigator && (
             <button
@@ -397,6 +413,7 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
               {isFrench ? "Partager via les Applications" : isBengali ? "অন্যান্য অ্যাপে শেয়ার করুন" : isHindi ? "अन्य ऐप्स में शेयर करें" : "More Sharing Options"}
             </button>
           )}
+          </div>
 
           {/* Footer Branding */}
           <div className="mt-6 text-center text-[10px] text-white/70 tracking-wider uppercase flex items-center justify-center gap-1.5">
@@ -406,6 +423,6 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
+    </Modal>
   );
 };

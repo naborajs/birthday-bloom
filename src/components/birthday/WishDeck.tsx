@@ -280,6 +280,11 @@ export const WishDeck = () => {
         ? "Vœux pour toi ✨"
         : "Wishes for You ✨";
 
+    const wishLabel = isBengali ? `${name}-এর জন্য জন্মদিনের শুভেচ্ছা লিখুন`
+        : isHindi ? `${name} के लिए जन्मदिन की शुभकामना लिखें`
+        : isFrench ? `Écris un vœu d’anniversaire pour ${name}`
+        : `Write a birthday wish for ${name}`;
+
     const swipeLeft = useCallback(() => {
         setExitDirection("left");
         setTimeout(() => {
@@ -353,6 +358,7 @@ export const WishDeck = () => {
 
     const isAtEnd = currentIndex >= deck.length - 1 && phase === "browsing";
     const visibleCards = deck.slice(currentIndex, currentIndex + 3);
+    const topWish = visibleCards[0];
 
     return (
         <section ref={sectionRef} className="relative z-20 px-4 pb-32">
@@ -377,7 +383,10 @@ export const WishDeck = () => {
             {phase === "browsing" && (
                 <div className="max-w-md mx-auto">
                     {/* Deck container */}
-                    <div className="relative w-full h-[440px] sm:h-[480px] flex items-center justify-center mb-8">
+                    <p role="status" className="sr-only">
+                        {topWish?.text ? `${topWish.tone}: ${topWish.text}` : wishLabel}
+                    </p>
+                    <div aria-hidden="true" className="relative w-full h-[440px] sm:h-[480px] flex items-center justify-center mb-8">
                         <AnimatePresence>
                             {visibleCards.map((wish, i) => {
                                 const realIndex = currentIndex + i;
@@ -510,8 +519,9 @@ export const WishDeck = () => {
                                 ref={textareaRef}
                                 value={customText}
                                 onChange={(e) => setCustomText(e.target.value)}
-                                placeholder={`Write a birthday wish for ${name}...`}
-                                className="w-full h-[240px] sm:h-[280px] bg-transparent resize-none outline-none font-handwritten text-xl sm:text-2xl text-[#2B1B0E] leading-relaxed placeholder:text-[#b8956a]/40"
+                                aria-label={wishLabel}
+                                placeholder={`${wishLabel}...`}
+                                className="w-full h-[240px] sm:h-[280px] bg-transparent resize-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5C3215] font-handwritten text-xl sm:text-2xl text-[#2B1B0E] leading-relaxed placeholder:text-[#b8956a]/40"
                                 maxLength={300}
                             />
                             <div className="text-right text-xs text-[#5C3215]">

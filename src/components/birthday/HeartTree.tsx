@@ -349,7 +349,7 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
                                             clickHeart(e as unknown as React.MouseEvent<SVGGElement>, i);
                                         }
                                     }}
-                                    style={{ cursor: "pointer", outline: "none" }}
+                                    className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                                 >
                                     <circle r="22" fill="transparent" />
                                     {hasPhoto ? (

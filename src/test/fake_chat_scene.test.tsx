@@ -40,31 +40,20 @@ describe('FakeChatScene Component (Instagram DM Style)', () => {
         MotionGlobalConfig.skipAnimations = false;
     });
 
-    it('renders Instagram DM header with story ring avatar, contact name, and action icons', () => {
-        const onComplete = vi.fn();
-        render(<FakeChatScene onComplete={onComplete} />);
+    it('keeps decorative chat icons out of the tab order and accessibility tree', () => {
+        render(<FakeChatScene onComplete={vi.fn()} />);
 
-        // Header and back button
-        expect(screen.getByRole('button', { name: /go back/i })).toBeTruthy();
-        expect(screen.getByText('My Love')).toBeTruthy();
-        expect(screen.getByRole('button', { name: /voice call/i })).toBeTruthy();
-        expect(screen.getByRole('button', { name: /video call/i })).toBeTruthy();
-        expect(screen.getByRole('button', { name: /chat details/i })).toBeTruthy();
-    });
-
-    it('renders Instagram DM message list with timestamp and input bar', () => {
-        const onComplete = vi.fn();
-        render(<FakeChatScene onComplete={onComplete} />);
-
-        // Timestamp
-        expect(screen.getByText(/Today • 12:00 AM/i)).toBeTruthy();
-
-        // Input controls
-        expect(screen.getByRole('button', { name: /open camera/i })).toBeTruthy();
-        expect(screen.getByRole('button', { name: /record voice note/i })).toBeTruthy();
-        expect(screen.getByRole('button', { name: /attach photo/i })).toBeTruthy();
-        expect(screen.getByRole('button', { name: /add sticker or emoji/i })).toBeTruthy();
-        expect(screen.getByRole('button', { name: /send message/i })).toBeTruthy();
+        expect(screen.getByText('My Love')).toBeInTheDocument();
+        expect(screen.getByText(/Today • 12:00 AM/i)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /send message/i })).toBeEnabled();
+        for (const label of [
+            'Go back', 'Voice call', 'Video call', 'Chat details',
+            'Open camera', 'Record voice note', 'Attach photo', 'Add sticker or emoji',
+        ]) {
+            const icon = screen.getByLabelText(label);
+            expect(icon).toBeDisabled();
+            expect(icon).toHaveAttribute('aria-hidden', 'true');
+        }
     });
 
     it('renders simulated iOS status bar with time indicator', () => {
@@ -73,13 +62,29 @@ describe('FakeChatScene Component (Instagram DM Style)', () => {
         expect(screen.getByText('9:41')).toBeTruthy();
     });
 
-    it('handles interaction on message bubbles', () => {
-        const onComplete = vi.fn();
-        render(<FakeChatScene onComplete={onComplete} />);
+    it('lets keyboard users react to a message and activate a heart badge', () => {
+        render(<FakeChatScene onComplete={vi.fn()} />);
+        const message = screen.getByRole('button', { name: /hey my love/i });
+        const badge = screen.getByRole('button', { name: /burst hearts/i });
 
-        const messageEl = screen.getByText(/hey my love/i);
-        expect(messageEl).toBeTruthy();
-        fireEvent.click(messageEl);
+        expect(badge).toBeInstanceOf(HTMLButtonElement);
+        fireEvent.click(badge, { detail: 0 });
+        expect(screen.getAllByTestId('floating-heart').length).toBeGreaterThan(0);
+        expect(message).toBeInstanceOf(HTMLButtonElement);
+        fireEvent.click(message, { detail: 0 });
+        expect(message).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('requires two taps on the same message for a pointer reaction', () => {
+        vi.useFakeTimers();
+        render(<FakeChatScene onComplete={vi.fn()} />);
+        const message = screen.getByRole('button', { name: /hey my love/i });
+
+        fireEvent.click(screen.getByRole('button', { name: /special about today/i }), { detail: 1 });
+        fireEvent.click(message, { detail: 1 });
+        expect(message).toHaveAttribute('aria-pressed', 'false');
+        fireEvent.click(message, { detail: 2 });
+        expect(message).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('renders the interactive virtual mobile keypad, predictive suggestion bar, and key callout magnifier when pressed', () => {

@@ -1,5 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { act, render, screen, fireEvent, within } from "@testing-library/react";
+import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
+import { PhotoGallery } from "@/components/birthday/PhotoGallery";
 import { BalloonPopGame } from "@/components/birthday/BalloonPopGame";
 import { ShareCelebrationModal } from "@/components/birthday/ShareCelebrationModal";
 
@@ -34,6 +36,8 @@ vi.mock("framer-motion", async () => {
         ...actual,
         AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
         motion: {
+            span: () => <span />,
+            h2: ({ children }: React.PropsWithChildren) => <h2>{children}</h2>,
             div: ({ children, className, onClick, onKeyDown, role, tabIndex, style, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
                 <div
                     className={className}
@@ -95,12 +99,66 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
         });
     });
 
+    describe("PhotoGallery", () => {
+        const { config } = useBirthdayStore.getState();
+        afterEach(() => { act(() => useBirthdayStore.setState({ config })); });
+
+        it("only handles arrows within the gallery and enlarged view", () => {
+            useBirthdayStore.setState({ config: {
+                ...config, photos: ["/a.jpg", "/b.jpg"], photoCaptions: ["Beach", "Park"],
+            } });
+            render(<><textarea /><PhotoGallery /></>);
+
+            fireEvent.keyDown(screen.getByRole("textbox"), { key: "ArrowRight" });
+            expect(screen.getByText("Beach")).toBeVisible();
+
+            const open = screen.getByRole("button", { name: /View Large/ });
+            open.focus();
+            fireEvent.keyDown(open, { key: "ArrowRight" });
+            expect(screen.getByRole("status")).toHaveTextContent("2 / 2: Park");
+
+            const first = screen.getByRole("button", { name: /View photo 1/ });
+            first.focus();
+            fireEvent.keyDown(first, { key: "ArrowRight" });
+            expect(screen.getByRole("button", { name: /View photo 2/ })).toHaveFocus();
+            expect(screen.getByRole("status")).toBeEmptyDOMElement();
+            fireEvent.click(open);
+            const dialog = within(screen.getByRole("dialog"));
+            expect(dialog.getByRole("img", { name: "Park" })).toBeVisible();
+            fireEvent.keyDown(dialog.getByRole("button", { name: /Close/ }), { key: "ArrowLeft" });
+            expect(dialog.getByRole("img", { name: "Beach" })).toBeVisible();
+        });
+    });
+
     describe("ShareCelebrationModal", () => {
-        it("closes modal on Escape key press", () => {
+        it("shows a manual fallback without clipboard access and clears it when the link changes", async () => {
+            render(<ShareCelebrationModal isOpen onClose={vi.fn()} />);
+            const dialog = within(screen.getByRole("dialog"));
+            fireEvent.click(dialog.getByRole("button", { name: "Copy share link" }));
+            expect(await dialog.findByText(/copy it manually/i)).toHaveAttribute("role", "status");
+
+            fireEvent.click(dialog.getByRole("tab", { name: "Customize Surprise" }));
+            fireEvent.change(dialog.getByLabelText("Recipient Name"), { target: { value: "Alex" } });
+            expect(dialog.getByRole("status")).toBeEmptyDOMElement();
+        });
+
+        it("changes tabs with the keyboard and labels the customization fields", () => {
+            render(<ShareCelebrationModal isOpen onClose={vi.fn()} />);
+            const quick = screen.getByRole("tab", { name: "Quick Share" });
+            fireEvent.keyDown(quick, { key: "ArrowRight" });
+            expect(screen.getByRole("tab", { selected: true })).toHaveFocus();
+            const panel = within(screen.getByRole("tabpanel", { name: "Customize Surprise" }));
+            expect(panel.getByRole("textbox", { name: "Recipient Name" })).toBeVisible();
+            expect(panel.getByRole("textbox", { name: "Your Name (Optional)" })).toBeVisible();
+            expect(panel.getByRole("combobox", { name: "Relationship" })).toBeVisible();
+            expect(panel.getByRole("combobox", { name: "Language" })).toBeVisible();
+        });
+
+        it("closes when the browser cancels the dialog on Escape", () => {
             const onClose = vi.fn();
             render(<ShareCelebrationModal isOpen={true} onClose={onClose} />);
 
-            fireEvent.keyDown(window, { key: "Escape" });
+            fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
             expect(onClose).toHaveBeenCalledTimes(1);
         });
 
@@ -111,6 +169,7 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
             const dialog = screen.getByRole("dialog");
             expect(dialog).toBeInTheDocument();
             expect(dialog).toHaveAttribute("aria-modal", "true");
+            expect(dialog).toHaveAccessibleName(/Share Celebration/);
         });
     });
 });

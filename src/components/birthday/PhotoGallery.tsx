@@ -5,10 +5,12 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useTranslation } from "@/i18n";
 import { Sparkles } from "lucide-react";
 import { isRealImageUrl, normalizeImageUrl } from "@/utils/mediaUtils";
+import { Modal } from "./Modal";
 
 export const PhotoGallery = () => {
     const [activeIndex, setActiveIndex] = useState(0);
-    const [lightbox, setLightbox] = useState<number | null>(null);
+    const [announcement, setAnnouncement] = useState("");
+    const [lightboxOpen, setLightboxOpen] = useState(false);
     const [photoRatios, setPhotoRatios] = useState<Record<string, number>>({});
     const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
     const [fallbackUrls, setFallbackUrls] = useState<Record<string, string>>({});
@@ -165,41 +167,36 @@ export const PhotoGallery = () => {
     }, [photos.length]);
 
     useEffect(() => {
-        if (!isInView || lightbox !== null || photos.length <= 1)
+        if (!isInView || lightboxOpen || photos.length <= 1)
             return;
         const interval = setInterval(() => {
+            if (sectionRef.current?.contains(document.activeElement)) return;
+            setAnnouncement("");
             setActiveIndex((prev) => (prev + 1) % photos.length);
         }, autoAdvanceDelay);
         return () => clearInterval(interval);
-    }, [isInView, lightbox, photos.length, autoAdvanceDelay]);
+    }, [isInView, lightboxOpen, photos.length, autoAdvanceDelay]);
 
-    useEffect(() => {
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                setLightbox(null);
-            }
-            if (photos.length > 1) {
-                if (event.key === 'ArrowRight') {
-                    if (lightbox !== null) {
-                        setLightbox((prev) => (prev !== null ? (prev + 1) % photos.length : null));
-                        setActiveIndex((prev) => (prev + 1) % photos.length);
-                    } else {
-                        setActiveIndex((prev) => (prev + 1) % photos.length);
-                    }
-                }
-                if (event.key === 'ArrowLeft') {
-                    if (lightbox !== null) {
-                        setLightbox((prev) => (prev !== null ? (prev - 1 + photos.length) % photos.length : null));
-                        setActiveIndex((prev) => (prev - 1 + photos.length) % photos.length);
-                    } else {
-                        setActiveIndex((prev) => (prev - 1 + photos.length) % photos.length);
-                    }
-                }
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [lightbox, photos.length]);
+    const movePhoto = (step: number) => {
+        const next = (activeIndex + step + photos.length) % photos.length;
+        setActiveIndex(next);
+        if (!lightboxOpen) setAnnouncement(`${next + 1} / ${photos.length}: ${photos[next].caption}`);
+    };
+
+    const handlePhotoKey = (event: React.KeyboardEvent) => {
+        if (photos.length < 2 || (!lightboxOpen && !isInView)) return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        const step = event.key === "ArrowRight" ? 1 : -1;
+        const thumbnails = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button[aria-pressed]"));
+        const index = thumbnails.findIndex(button => button === event.target);
+        if (index === -1) return movePhoto(step);
+
+        const next = (index + step + thumbnails.length) % thumbnails.length;
+        thumbnails[next].focus();
+        setActiveIndex(next);
+    };
 
     // If no real photos are configured, show a beautiful, personalized empty state
     if (photos.length === 0) {
@@ -241,14 +238,21 @@ export const PhotoGallery = () => {
     }
 
     return (<>
-      <section ref={sectionRef} className="relative z-20 px-4 py-16 sm:py-32 max-w-7xl mx-auto overflow-hidden" aria-label="Photo Memories Gallery">
+      <section
+        ref={sectionRef}
+        onKeyDown={handlePhotoKey}
+        onBlur={() => setAnnouncement("")}
+        className="relative z-20 px-4 py-16 sm:py-32 max-w-7xl mx-auto overflow-hidden"
+        aria-label="Photo Memories Gallery"
+      >
+        <span role="status" className="sr-only">{announcement}</span>
         <motion.h2 initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="font-display text-4xl sm:text-6xl md:text-8xl lg:text-[10rem] font-black text-center mb-12 sm:mb-24 bg-gradient-to-b from-white via-white/80 to-white/20 bg-clip-text text-transparent drop-shadow-2xl">
           {t('memories.title')}
         </motion.h2>
 
         <motion.div onMouseEnter={handleMouseEnter} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} style={{ rotateX, rotateY, perspective: 1000 }} className={`relative group ${isMobile ? '' : 'cursor-none'}`}>
           <AnimatePresence mode="wait">
-            <motion.div key={activeIndex} initial={isMobile ? { opacity: 1, scale: 1, rotateY: 0 } : { opacity: 0, scale: 0.94, rotateY: -12 }} animate={{ opacity: 1, scale: 1, rotateY: 0 }} exit={isMobile ? undefined : { opacity: 0, scale: 1.06, rotateY: 12 }} transition={{ duration: transitionDuration, ease: [0.22, 1, 0.36, 1] }} style={{ aspectRatio: photoRatios[photos[activeIndex].key] ?? 16 / 9 }} className="relative rounded-[3rem] overflow-hidden shadow-[0_60px_120px_-20px_rgba(0,0,0,0.8)] border border-white/10 max-h-[75vh] max-w-4xl mx-auto flex items-center justify-center bg-black/40" onClick={() => setLightbox(activeIndex)}>
+            <motion.div key={activeIndex} initial={isMobile ? { opacity: 1, scale: 1, rotateY: 0 } : { opacity: 0, scale: 0.94, rotateY: -12 }} animate={{ opacity: 1, scale: 1, rotateY: 0 }} exit={isMobile ? undefined : { opacity: 0, scale: 1.06, rotateY: 12 }} transition={{ duration: transitionDuration, ease: [0.22, 1, 0.36, 1] }} style={{ aspectRatio: photoRatios[photos[activeIndex].key] ?? 16 / 9 }} className="relative rounded-[3rem] overflow-hidden shadow-[0_60px_120px_-20px_rgba(0,0,0,0.8)] border border-white/10 max-h-[75vh] max-w-4xl mx-auto flex items-center justify-center bg-black/40">
               {failedImages[photos[activeIndex].key] ? (
                 <div className="w-full h-full min-h-[350px] flex flex-col items-center justify-center p-8 bg-white/5 backdrop-blur-sm sm:backdrop-blur-md text-center">
                   <div className="w-20 h-20 rounded-full bg-white/10 flex items-center justify-center text-4xl mb-4">📸</div>
@@ -296,14 +300,20 @@ export const PhotoGallery = () => {
               </motion.div>
             </motion.div>
           </AnimatePresence>
+          <button
+            type="button"
+            aria-label={`${t('memories.viewLarge')}: ${photos[activeIndex].caption}`}
+            aria-haspopup="dialog"
+            onClick={() => setLightboxOpen(true)}
+            className="absolute inset-0 mx-auto w-full max-w-4xl cursor-inherit rounded-[3rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          />
 
-          
           {photos.length > 1 && (
-            <div className="absolute inset-0 flex items-center justify-between px-3 sm:px-8 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300 pointer-events-none">
-              <button aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); setActiveIndex((activeIndex - 1 + photos.length) % photos.length); }} className="pointer-events-auto w-11 h-11 sm:w-20 sm:h-20 rounded-full bg-black/50 backdrop-blur-sm sm:backdrop-blur-md border border-white/15 flex items-center justify-center text-white text-2xl sm:text-4xl hover:bg-primary active:scale-90 transition-all shadow-2xl">
+            <div className="absolute inset-0 flex items-center justify-between px-3 sm:px-8 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-all duration-300 pointer-events-none">
+              <button aria-label="Previous photo" onClick={() => movePhoto(-1)} className="pointer-events-auto w-11 h-11 sm:w-20 sm:h-20 rounded-full bg-black/50 backdrop-blur-sm sm:backdrop-blur-md border border-white/15 flex items-center justify-center text-white text-2xl sm:text-4xl hover:bg-primary active:scale-90 transition-all shadow-2xl">
                 ‹
               </button>
-              <button aria-label="Next photo" onClick={(e) => { e.stopPropagation(); setActiveIndex((activeIndex + 1) % photos.length); }} className="pointer-events-auto w-11 h-11 sm:w-20 sm:h-20 rounded-full bg-black/50 backdrop-blur-sm sm:backdrop-blur-md border border-white/15 flex items-center justify-center text-white text-2xl sm:text-4xl hover:bg-primary active:scale-90 transition-all shadow-2xl">
+              <button aria-label="Next photo" onClick={() => movePhoto(1)} className="pointer-events-auto w-11 h-11 sm:w-20 sm:h-20 rounded-full bg-black/50 backdrop-blur-sm sm:backdrop-blur-md border border-white/15 flex items-center justify-center text-white text-2xl sm:text-4xl hover:bg-primary active:scale-90 transition-all shadow-2xl">
                 ›
               </button>
             </div>
@@ -313,7 +323,7 @@ export const PhotoGallery = () => {
         
         {photos.length > 1 && (
           <div className="flex flex-wrap justify-center mt-8 sm:mt-20 gap-3 sm:gap-8 px-2">
-            {photos.map((photo, i) => (<motion.div key={i} role="button" tabIndex={0} aria-label={`View photo ${i + 1}: ${photo.caption}`} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveIndex(i); } }} onClick={() => setActiveIndex(i)} whileHover={!isMobile ? { scale: 1.15, y: -10, rotate: i % 2 === 0 ? 2 : -2 } : undefined} whileTap={{ scale: 0.9 }} className={`relative cursor-pointer rounded-2xl sm:rounded-3xl overflow-hidden w-16 h-16 sm:w-28 sm:h-28 md:w-40 md:h-40 border-2 sm:border-4 transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-primary ${i === activeIndex ? "border-primary scale-105 sm:scale-110 shadow-[0_12px_30px_rgba(var(--color-primary-rgb,255,107,107),0.4)]" : "border-transparent opacity-40 hover:opacity-100"}`}>
+            {photos.map((photo, i) => (<motion.button key={i} type="button" aria-pressed={i === activeIndex} aria-label={`View photo ${i + 1}: ${photo.caption}`} onClick={() => setActiveIndex(i)} whileHover={!isMobile ? { scale: 1.15, y: -10, rotate: i % 2 === 0 ? 2 : -2 } : undefined} whileTap={{ scale: 0.9 }} className={`relative cursor-pointer rounded-2xl sm:rounded-3xl overflow-hidden w-16 h-16 sm:w-28 sm:h-28 md:w-40 md:h-40 border-2 sm:border-4 transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-primary ${i === activeIndex ? "border-primary scale-105 sm:scale-110 shadow-[0_12px_30px_rgba(var(--color-primary-rgb,255,107,107),0.4)]" : "border-transparent opacity-40 hover:opacity-100"}`}>
                 <img
                   src={fallbackUrls[photo.key] || photo.src}
                   alt={photo.caption || `Celebration photo memory thumbnail ${i + 1}`}
@@ -331,18 +341,19 @@ export const PhotoGallery = () => {
                   }}
                   className="w-full h-full object-cover"
                 />
-                {i === activeIndex && (<motion.div layoutId="active-thumb-glow" className="absolute inset-0 bg-primary/10 pointer-events-none"/>)}
-              </motion.div>))}
+                {i === activeIndex && (<motion.span layoutId="active-thumb-glow" className="absolute inset-0 bg-primary/10 pointer-events-none"/>)}
+              </motion.button>))}
           </div>
         )}
       </section>
 
       <AnimatePresence>
-        {lightbox !== null && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/[0.96] sm:backdrop-blur-md p-4 sm:p-8" onClick={() => setLightbox(null)}>
+        {lightboxOpen && <Modal aria-label={t('memories.title')} onDismiss={() => setLightboxOpen(false)} onKeyDown={handlePhotoKey}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/[0.96] sm:backdrop-blur-md p-4 sm:p-8" onClick={() => setLightboxOpen(false)}>
             <motion.div initial={{ scale: 0.7, opacity: 0, rotateX: 20 }} animate={{ scale: 1, opacity: 1, rotateX: 0 }} exit={{ scale: 1.2, opacity: 0 }} className="relative max-w-7xl w-full" onClick={(e) => e.stopPropagation()}>
               <img
-                src={fallbackUrls[photos[lightbox].key] || photos[lightbox].src}
-                alt={photos[lightbox].caption}
+                src={fallbackUrls[photos[activeIndex].key] || photos[activeIndex].src}
+                alt={photos[activeIndex].caption}
                 decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full max-h-[82vh] sm:max-h-[85vh] object-contain rounded-3xl sm:rounded-[2.5rem] shadow-[0_100px_200px_-50px_rgba(0,0,0,1)] border border-white/10"
@@ -352,12 +363,7 @@ export const PhotoGallery = () => {
                   <button
                     type="button"
                     aria-label="Previous enlarged photo"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const prev = (lightbox - 1 + photos.length) % photos.length;
-                      setLightbox(prev);
-                      setActiveIndex(prev);
-                    }}
+                    onClick={() => movePhoto(-1)}
                     className="absolute left-2 sm:-left-16 top-1/2 -translate-y-1/2 w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-black/60 hover:bg-primary backdrop-blur-sm border border-white/20 flex items-center justify-center text-white text-2xl sm:text-3xl transition-all shadow-2xl z-50"
                   >
                     ‹
@@ -365,28 +371,24 @@ export const PhotoGallery = () => {
                   <button
                     type="button"
                     aria-label="Next enlarged photo"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const next = (lightbox + 1) % photos.length;
-                      setLightbox(next);
-                      setActiveIndex(next);
-                    }}
+                    onClick={() => movePhoto(1)}
                     className="absolute right-2 sm:-right-16 top-1/2 -translate-y-1/2 w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-black/60 hover:bg-primary backdrop-blur-sm border border-white/20 flex items-center justify-center text-white text-2xl sm:text-3xl transition-all shadow-2xl z-50"
                   >
                     ›
                   </button>
                 </>
               )}
-              <div className="text-center mt-4 sm:mt-12">
+              <div aria-live="polite" className="text-center mt-4 sm:mt-12">
                 <p className="font-display text-2xl sm:text-4xl md:text-6xl text-white font-black italic tracking-tighter drop-shadow-2xl">
-                  {photos[lightbox].caption}
+                  {photos[activeIndex].caption}
                 </p>
               </div>
-              <button aria-label="Close enlarged photo view" onClick={() => setLightbox(null)} className="absolute top-4 right-4 md:-top-12 md:-right-12 w-12 h-12 md:w-20 md:h-20 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/15 flex items-center justify-center text-white text-xl md:text-3xl transition-all shadow-2xl z-50">
+              <button aria-label="Close enlarged photo view" onClick={() => setLightboxOpen(false)} className="absolute top-4 right-4 md:-top-12 md:-right-12 w-12 h-12 md:w-20 md:h-20 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/15 flex items-center justify-center text-white text-xl md:text-3xl transition-all shadow-2xl z-50">
                 ✕
               </button>
             </motion.div>
-          </motion.div>)}
+          </motion.div>
+        </Modal>}
       </AnimatePresence>
     </>);
 };
