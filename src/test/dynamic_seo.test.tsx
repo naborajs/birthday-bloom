@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import React from "react";
 import { render, act, cleanup } from "@testing-library/react";
 import { parseBirthdayUrlParams } from "@/features/core/store/urlParams";
@@ -133,6 +133,73 @@ describe("Dynamic SEO, URL Parameters & Viral Sharing Test Suite", () => {
       expect(schema.organizer.name).toBe("Priya");
       expect(schema.about.name).toBe("Rahul");
       expect(schema.inLanguage).toBe("hi");
+    });
+
+    it.each([
+      ["hindi", "hi"],
+      ["Bengali", "bn"],
+      ["french", "fr"],
+      ["fr-CA", "fr"],
+      ["klingon", "en"],
+    ])("sets <html lang> for %s to %s", (language, expected) => {
+      act(() => {
+        render(<SEOTestComponent config={{ ...initialConfig, language: language as BirthdayConfig["language"] }} />);
+      });
+
+      expect(document.documentElement.lang).toBe(expected);
+      const schema = JSON.parse(document.getElementById("birthday-bloom-dynamic-ldjson")?.textContent || "{}");
+      expect(schema.inLanguage).toBe(expected);
+    });
+
+    it("keeps secrets and tracking parameters out of public metadata", () => {
+      window.history.replaceState(
+        {},
+        "",
+        "/?name=Sophia&password=s3cret&pass=s3cret&hint=our-day&phase=main&utm_source=share&utm_medium=social&lang=fr#letter"
+      );
+      try {
+        act(() => {
+          render(<SEOTestComponent config={{ ...initialConfig, name: "Sophia", language: "fr" }} />);
+        });
+      } finally {
+        window.history.replaceState({}, "", "/");
+      }
+
+      const expected = `${window.location.origin}/?name=Sophia&lang=fr`;
+      expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(expected);
+      expect(document.querySelector('meta[property="og:url"]')?.getAttribute("content")).toBe(expected);
+      expect(document.getElementById("birthday-bloom-dynamic-ldjson")?.textContent).not.toContain("s3cret");
+      expect(document.head.innerHTML).not.toContain("our-day");
+    });
+
+    it("uses the current domain for the preview images", () => {
+      act(() => {
+        render(<SEOTestComponent config={initialConfig} />);
+      });
+
+      const expected = `${window.location.origin}/og-image.jpg`;
+      expect(document.querySelector('meta[property="og:image"]')?.getAttribute("content")).toBe(expected);
+      expect(document.querySelector('meta[name="twitter:image"]')?.getAttribute("content")).toBe(expected);
+      const schema = JSON.parse(document.getElementById("birthday-bloom-dynamic-ldjson")?.textContent || "{}");
+      expect(schema.image).toBe(expected);
+    });
+
+    it("keeps the JSON-LD start date when the config changes", () => {
+      const startDate = () =>
+        JSON.parse(document.getElementById("birthday-bloom-dynamic-ldjson")?.textContent || "{}").startDate;
+      vi.useFakeTimers();
+      try {
+        const { rerender } = render(<SEOTestComponent config={{ ...initialConfig, name: "Sophia" }} />);
+        const first = startDate();
+        vi.advanceTimersByTime(60_000);
+        rerender(<SEOTestComponent config={{ ...initialConfig, name: "Elena" }} />);
+
+        expect(document.title).toContain("Elena");
+        expect(first).toBeTruthy();
+        expect(startDate()).toBe(first);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 

@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { motion, AnimatePresence, useIsPresent } from 'framer-motion';
 import { useBirthdayStore, type RelationshipType } from '@/features/core/store/useBirthdayStore';
 import { useTranslation, type SupportedLanguage } from '@/i18n';
+import { DEFAULT_SITE_URL } from '@/utils/urlUtils';
 import { Modal } from './Modal';
 import { 
   Share2, 
@@ -74,7 +75,7 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
   // Build the share URL with query parameters
   const baseUrl = typeof window !== 'undefined' 
     ? `${window.location.origin}${window.location.pathname}`
-    : 'https://birthday-bloom.vercel.app/';
+    : `${DEFAULT_SITE_URL}/`;
 
   const generateShareUrl = (name: string, rel: string, lang: string, sender: string) => {
     const params = new URLSearchParams();

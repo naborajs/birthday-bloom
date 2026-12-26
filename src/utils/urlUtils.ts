@@ -1,3 +1,28 @@
+/** Canonical site address, used when the page's own address is not available. */
+export const DEFAULT_SITE_URL = "https://birthday-bloom.naborajs.me";
+
+/** Query parameters that must never end up in public metadata. */
+const PRIVATE_PARAMS = new Set([
+    "password", "pass", "passcode", "pin", "p", "code",
+    "hint", "passwordhint", "lock", "locked", "phase",
+]);
+
+/**
+ * Builds the address for canonical, og:url and JSON-LD metadata: no hash, and no
+ * password, phase or utm_* parameters.
+ */
+export const buildPublicUrl = (href: string): string => {
+    const url = new URL(href);
+    url.hash = "";
+    for (const key of [...url.searchParams.keys()]) {
+        const lowerKey = key.toLowerCase();
+        if (PRIVATE_PARAMS.has(lowerKey) || lowerKey.startsWith("utm_")) {
+            url.searchParams.delete(key);
+        }
+    }
+    return url.toString();
+};
+
 export interface ShareUrlOptions {
     baseUrl?: string;
     name?: string;
@@ -35,7 +60,7 @@ export const buildShareUrl = (options: ShareUrlOptions): string => {
     const {
         baseUrl = typeof window !== "undefined"
             ? `${window.location.origin}${window.location.pathname}`
-            : "https://birthday-bloom.vercel.app/",
+            : `${DEFAULT_SITE_URL}/`,
         name,
         relationship,
         language,

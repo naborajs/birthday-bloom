@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+    buildPublicUrl,
     buildShareUrl,
     parseCelebrationParams,
     sanitizeUrlParam,
@@ -14,6 +15,28 @@ describe("urlUtils", () => {
         it("handles null or non-string inputs safely", () => {
             expect(sanitizeUrlParam(null)).toBe("");
             expect(sanitizeUrlParam(undefined)).toBe("");
+        });
+    });
+
+    describe("buildPublicUrl", () => {
+        it.each([
+            "password=x",
+            "pass=x",
+            "hint=x",
+            "passwordHint=x",
+            "lock=true",
+            "phase=main",
+            "utm_source=share",
+            "UTM_Campaign=x",
+            "pass=x&pass=y",
+        ])("removes %s and keeps the other parameters", (query) => {
+            expect(buildPublicUrl(`https://example.com/party?name=Alex&${query}&lang=fr#top`)).toBe(
+                "https://example.com/party?name=Alex&lang=fr"
+            );
+        });
+
+        it("leaves no question mark behind when every parameter is removed", () => {
+            expect(buildPublicUrl("https://example.com/?password=x&utm_source=share")).toBe("https://example.com/");
         });
     });
 

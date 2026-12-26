@@ -1,11 +1,11 @@
 # Birthday Bloom - Advanced Robots Rules & Crawler Directives
-# https://birthday-bloom.vercel.app
+# https://birthday-bloom.naborajs.me
 # Host definition
-Host: https://birthday-bloom.vercel.app
+Host: https://birthday-bloom.naborajs.me
 
 # Open Source & LLM Search Engine Ingestion Map:
-# Master LLM Map: https://birthday-bloom.vercel.app/llms.txt
-# Comprehensive LLM Reference: https://birthday-bloom.vercel.app/llms-full.txt
+# Master LLM Map: https://birthday-bloom.naborajs.me/llms.txt
+# Comprehensive LLM Reference: https://birthday-bloom.naborajs.me/llms-full.txt
 # Source Repository: https://github.com/naborajs/birthday-bloom
 
 # Default rule for all search engine bots
@@ -125,4 +125,4 @@ User-agent: PetalBot
 Disallow: /
 
 # XML Sitemap Specification
-Sitemap: https://birthday-bloom.vercel.app/sitemap.xml
+Sitemap: https://birthday-bloom.naborajs.me/sitemap.xml
