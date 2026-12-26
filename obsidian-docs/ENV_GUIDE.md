@@ -114,7 +114,7 @@ VITE_LANGUAGE=hi
 VITE_LANGUAGE=fr
 ```
 
-The store automatically normalizes language codes and aliases (`french`, `francais`, `hindi`, `in`, `bengali`, `bangla`). If a key is missing from a locale dictionary, the engine safely falls back to English without throwing runtime errors.
+The store automatically normalizes language codes and aliases (`french`, `francais`, `hindi`, `hi-IN`, `bengali`, `bangla`). If a key is missing from a locale dictionary, the engine safely falls back to English without throwing runtime errors.
 
 ---
 

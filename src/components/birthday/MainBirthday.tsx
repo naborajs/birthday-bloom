@@ -185,11 +185,7 @@ export const MainBirthday = () => {
 
         <motion.h1 variants={itemVariants} className="font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-2 break-words leading-tight px-2">
           <span className="bg-gradient-to-r from-[var(--color-primary)] via-[hsl(45,100%,75%)] to-[hsl(200,80%,70%)] bg-clip-text text-transparent animate-gradient-shift drop-shadow-[0_4px_30px_rgba(255,255,255,0.3)]">
-            {age
-              ? (!isHindi && !isBengali && !isFrench
-                  ? `Happy ${age}${age % 100 >= 11 && age % 100 <= 13 ? 'th' : age % 10 === 1 ? 'st' : age % 10 === 2 ? 'nd' : age % 10 === 3 ? 'rd' : 'th'} Birthday`
-                  : t('common.happyNthBirthday', { age }))
-              : t('common.happyBirthday')}
+            {age ? t('common.happyNthBirthday', { age }) : t('common.happyBirthday')}
           </span>
         </motion.h1>
 
@@ -282,33 +278,33 @@ export const MainBirthday = () => {
             <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} transition={{ duration: 0.35 }} className="relative w-full max-w-3xl rounded-[2.5rem] border border-white/10 bg-black/90 p-6 sm:p-8 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] max-h-[calc(100vh-4rem)] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
               {giftStage === 'party' ? (<div className="flex flex-col gap-6 text-center min-h-[42vh] justify-center">
                   <div className="text-6xl">🎂🎉✨</div>
-                  <h3 className="text-4xl md:text-6xl font-black text-white">{isBengali ? "পার্টি সারপ্রাইজের আমেজ তৈরি করছে!" : isHindi ? "पार्टी सरप्राइज का माहौल बना रही है!" : "The party is teasing the surprise!"}</h3>
+                  <h3 className="text-4xl md:text-6xl font-black text-white">{t('gift.partyTitle')}</h3>
                   <p className="text-lg md:text-xl text-white/85 max-w-xl mx-auto leading-relaxed">
-                    {isBengali ? "চারপাশে আনন্দের কোলাহল, আলো জ্বলছে এবং উদযাপন শুরু হতে যাচ্ছে। উপহার প্রকাশের আগে পার্টির আনন্দ উপভোগ করুন।" : isHindi ? "भीड़ चीयर कर रही है, लाइट्स चमक रही हैं और जश्न शुरू होने वाला है। उपहार का राज खुलने से पहले पार्टी का मज़ा लें।" : "The crowd is cheering, the lights are flashing, and the celebration message is made to stay visible on every screen. Watch the party tease before the gift reveal arrives."}
+                    {t('gift.partyDescription')}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
                     {[
-                    { icon: '🎶', label: isBengali ? 'উচ্চাঙ্গ সংগীত' : isHindi ? 'संगीत तेज' : 'Music builds' },
-                    { icon: '🔥', label: isBengali ? 'উন্মাদ আমেজ' : isHindi ? 'जोश भरपूर' : 'Crowd hype' },
-                    { icon: '✨', label: isBengali ? 'উপহারের রহস্য' : isHindi ? 'तोहफे का राज' : 'Gift tease' }
+                    { icon: '🎶', label: t('gift.music') },
+                    { icon: '🔥', label: t('gift.crowd') },
+                    { icon: '✨', label: t('gift.mystery') }
                 ].map((item) => (<div key={item.label} className="rounded-3xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/80">
                         <span className="mr-2">{item.icon}</span>{item.label}
                       </div>))}
                   </div>
                   <div className="mx-auto inline-flex rounded-full bg-white/10 px-6 py-4 text-2xl font-semibold text-white shadow-[0_20px_60px_-30px_rgba(255,255,255,0.4)]">
-                    {isBengali ? "ধামাকা মুড অ্যাক্টিভেটেড 💥" : isHindi ? "धमाकेदार मूड एक्टिवेटेड 💥" : "Pataka mood activated."}
+                    {t('gift.partyMood')}
                   </div>
                 </div>) : (<div className="flex flex-col gap-6 text-center">
                   <div className="text-5xl">🎉</div>
-                  <h3 className="text-4xl md:text-6xl font-black text-white">{isBengali ? "সারপ্রাইজ আনলক হয়েছে!" : isHindi ? "सरप्राइज अनलॉक हुआ!" : "Surprise Unlocked!"}</h3>
+                  <h3 className="text-4xl md:text-6xl font-black text-white">{t('gift.revealTitle')}</h3>
                   <p className="text-lg md:text-xl text-foreground/70 max-w-2xl mx-auto">
-                    {isBengali ? "প্রথমে পার্টি শুরু হলো এবং এখন উপহার এলো। আপনার গোপন কোডটি আপনার সম্পর্ক এবং অনেক ভালোবাসা দিয়ে তৈরি।" : isHindi ? "पहले पार्टी शुरू हुई और अब तोहफा आ गया। आपका गुप्त कोड आपके रिश्ते, आपकी पसंद और ढेर सारे प्यार से बना है।" : "First the party sparkled, then the gift arrived. Your secret code is built from your relationship theme, your favorite interests, and a little playful mischief."}
+                    {t('gift.revealDescription')}
                   </p>
                   <div className="mx-auto inline-flex rounded-full bg-primary/10 px-6 py-4 text-2xl font-semibold text-primary shadow-[0_20px_60px_-30px_rgba(255,255,255,0.4)]">
                     {specialCode}
                   </div>
                   <button type="button" onClick={() => { setGiftStage('closed'); fireConfetti(); }} className="mx-auto rounded-full bg-primary px-10 py-4 text-xl font-black text-primary-foreground transition-all hover:scale-105">
-                    {isFrench ? "Fermer le cadeau" : isBengali ? "উপহার বন্ধ করুন" : isHindi ? "उपहार बंद करें" : "Close Gift"}
+                    {t('gift.close')}
                   </button>
                 </div>)}
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/90 to-transparent"/>

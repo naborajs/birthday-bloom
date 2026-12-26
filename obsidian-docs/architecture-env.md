@@ -103,7 +103,7 @@ Localization is resolved in `src/i18n/index.ts` and `src/features/core/store/use
 The raw environment string (`VITE_LANGUAGE` or `VITE_LANG`) is lowercased and trimmed:
 - `"fr"`, `"french"`, `"francais"`, `"française"`, `"francaise"` $\rightarrow$ `'fr'` (French)
 - `"bn"`, `"bengali"`, `"bangla"` $\rightarrow$ `'bn'` (Bengali)
-- `"hi"`, `"hindi"`, `"in"` $\rightarrow$ `'hi'` (Hindi)
+- `"hi"`, `"hindi"`, `"hi-IN"` $\rightarrow$ `'hi'` (Hindi)
 - All other values (or unset) $\rightarrow$ `'en'` (English default)
 
 ### B. Recursive Dictionary Lookup with Fallback

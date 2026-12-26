@@ -383,7 +383,7 @@ describe("UI Utilities (src/lib/utils.ts)", () => {
       expect(getTranslation("bangla").common.happyBirthday).toBe("শুভ জন্মদিন");
       expect(getTranslation("hi").common.happyBirthday).toBe("जन्मदिन मुबारक");
       expect(getTranslation("hindi").common.happyBirthday).toBe("जन्मदिन मुबारक");
-      expect(getTranslation("in").common.happyBirthday).toBe("जन्मदिन मुबारक");
+      expect(getTranslation("in").common.happyBirthday).toBe("Happy Birthday");
       expect(getTranslation("en").common.happyBirthday).toBe("Happy Birthday");
       expect(getTranslation(undefined).common.happyBirthday).toBe("Happy Birthday");
     });
