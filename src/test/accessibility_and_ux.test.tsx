@@ -1,10 +1,37 @@
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { act, render, screen, fireEvent, within } from "@testing-library/react";
-import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { PhotoGallery } from "@/components/birthday/PhotoGallery";
 import { BalloonPopGame } from "@/components/birthday/BalloonPopGame";
 import { PasswordUnlock } from "@/components/birthday/PasswordUnlock";
 import { ShareCelebrationModal } from "@/components/birthday/ShareCelebrationModal";
+import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
+
+const initialLanguage = useBirthdayStore.getState().config.language;
+
+const setLanguage = (language: string) => {
+    act(() => useBirthdayStore.setState((state) => ({
+        config: { ...state.config, language },
+    })));
+};
+
+const getSelectWithOption = (value: string): HTMLSelectElement => {
+    const select = Array.from(document.querySelectorAll("select")).find((element) =>
+        Array.from(element.options).some((option) => option.value === value),
+    );
+
+    if (!select) {
+        throw new Error(`Could not find a select containing option "${value}"`);
+    }
+
+    return select;
+};
+
+const expectLabelForControl = (labelText: string, control: HTMLElement) => {
+    const label = screen.getByText(labelText, { selector: "label" });
+
+    expect(control).toHaveAttribute("id");
+    expect(label).toHaveAttribute("for", control.id);
+};
 
 // Mock canvas-confetti
 vi.mock("canvas-confetti", () => ({
@@ -68,6 +95,14 @@ vi.mock("framer-motion", async () => {
 });
 
 describe("Accessibility & Keyboard Navigation Suite", () => {
+    beforeEach(() => {
+        setLanguage("en");
+    });
+
+    afterEach(() => {
+        setLanguage(initialLanguage || "en");
+    });
+
     it("refreshes the alert when the same wrong passcode is submitted twice", () => {
         render(<PasswordUnlock onUnlock={vi.fn()} />);
         const input = screen.getByRole("textbox");
@@ -118,7 +153,8 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
     });
 
     describe("PhotoGallery", () => {
-        const { config } = useBirthdayStore.getState();
+        let config: ReturnType<typeof useBirthdayStore.getState>["config"];
+        beforeEach(() => { config = useBirthdayStore.getState().config; });
         afterEach(() => { act(() => useBirthdayStore.setState({ config })); });
 
         it("only handles arrows within the gallery and enlarged view", () => {
@@ -188,6 +224,50 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
             expect(dialog).toBeInTheDocument();
             expect(dialog).toHaveAttribute("aria-modal", "true");
             expect(dialog).toHaveAccessibleName(/Share Celebration/);
+        });
+
+        it("associates the Recipient Name label with its input", () => {
+            render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
+            fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
+
+            const recipientInput = screen.getByPlaceholderText("e.g. Sophia, Rahul, Ananya");
+            expectLabelForControl("Recipient Name", recipientInput);
+        });
+
+        it("associates the Relationship label with its select", () => {
+            render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
+            fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
+
+            const relationshipSelect = getSelectWithOption("partner");
+            expectLabelForControl("Relationship", relationshipSelect);
+        });
+
+        it("associates the Language label with its select", () => {
+            render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
+            fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
+
+            const languageSelect = getSelectWithOption("fr");
+            expectLabelForControl("Language", languageSelect);
+        });
+
+        it("associates all customization labels in French", () => {
+            setLanguage("fr");
+            render(<ShareCelebrationModal isOpen onClose={vi.fn()} />);
+            fireEvent.keyDown(screen.getByRole("tab", { name: "Partager Maintenant" }), { key: "ArrowRight" });
+            expect(screen.getByRole("tab", { name: "Créer pour Quelqu'un" })).toHaveFocus();
+
+            expectLabelForControl("Nom du Destinataire", screen.getByPlaceholderText("e.g. Sophia, Rahul, Ananya"));
+            expectLabelForControl("Relation", getSelectWithOption("partner"));
+            expectLabelForControl("Langue", getSelectWithOption("fr"));
+            expectLabelForControl("Votre Nom (Expéditeur)", screen.getByPlaceholderText("e.g. Alex"));
+        });
+
+        it("associates the Sender Name label with its input", () => {
+            render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
+            fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
+
+            const senderInput = screen.getByPlaceholderText("e.g. Alex");
+            expectLabelForControl("Your Name (Optional)", senderInput);
         });
     });
 });

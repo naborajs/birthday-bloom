@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useBirthdayStore, type RelationshipType } from '@/features/core/store/useBirthdayStore';
 import { useTranslation, type SupportedLanguage } from '@/i18n';
@@ -14,7 +14,8 @@ import {
   Sparkles, 
   X, 
   Heart, 
-  Globe 
+  Globe,
+  MessageCircle
 } from 'lucide-react';
 
 interface ShareCelebrationModalProps {
@@ -34,6 +35,11 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
   const [customSender, setCustomSender] = useState(config.senderName || '');
   const [copyResult, setCopyResult] = useState<{ url: string; copied: boolean } | null>(null);
   const [activeTab, setActiveTab] = useState<'share' | 'customize'>('share');
+  const idPrefix = useId();
+  const recipientNameId = `${idPrefix}-recipient-name`;
+  const relationshipId = `${idPrefix}-relationship`;
+  const languageId = `${idPrefix}-language`;
+  const senderNameId = `${idPrefix}-sender-name`;
 
   const handleTabKey = (event: React.KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -252,11 +258,11 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
           {activeTab === 'customize' && (
             <div className="space-y-4 mb-6 text-left">
               <div>
-                <label htmlFor="share-recipient" className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                <label htmlFor={recipientNameId} className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
                   {isFrench ? "Nom du Destinataire" : isBengali ? "যার জন্মদিন (নাম)" : isHindi ? "जिसका जन्मदिन है (नाम)" : "Recipient Name"}
                 </label>
                 <input
-                  id="share-recipient"
+                  id={recipientNameId}
                   type="text"
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
@@ -267,11 +273,11 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="share-relationship" className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                  <label htmlFor={relationshipId} className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
                     {isFrench ? "Relation" : isBengali ? "সম্পর্ক" : isHindi ? "रिश्ता" : "Relationship"}
                   </label>
                   <select
-                    id="share-relationship"
+                    id={relationshipId}
                     value={customRel}
                     onChange={(e) => setCustomRel(e.target.value as RelationshipType)}
                     className="w-full px-3 py-2.5 rounded-xl bg-[#1a0515] border border-white/15 text-white text-xs sm:text-sm focus:border-primary transition-colors"
@@ -291,11 +297,11 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
                 </div>
 
                 <div>
-                  <label htmlFor="share-language" className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                  <label htmlFor={languageId} className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
                     {isFrench ? "Langue" : isBengali ? "ভাষা" : isHindi ? "भाषा" : "Language"}
                   </label>
                   <select
-                    id="share-language"
+                    id={languageId}
                     value={customLang}
                     onChange={(e) => setCustomLang(e.target.value as SupportedLanguage)}
                     className="w-full px-3 py-2.5 rounded-xl bg-[#1a0515] border border-white/15 text-white text-xs sm:text-sm focus:border-primary transition-colors"
@@ -309,11 +315,11 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
               </div>
 
               <div>
-                <label htmlFor="share-sender" className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                <label htmlFor={senderNameId} className="block text-xs font-semibold uppercase tracking-wider text-white/70 mb-1.5">
                   {isFrench ? "Votre Nom (Expéditeur)" : isBengali ? "আপনার নাম (শুভেচ্ছক)" : isHindi ? "आपका नाम (शुभचिंतक)" : "Your Name (Optional)"}
                 </label>
                 <input
-                  id="share-sender"
+                  id={senderNameId}
                   type="text"
                   value={customSender}
                   onChange={(e) => setCustomSender(e.target.value)}
@@ -325,14 +331,14 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
           )}
 
           {/* Share Channels Grid */}
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 mb-6">
+          <div className="grid grid-cols-6 sm:grid-cols-5 gap-2.5 mb-6">
             <button
               type="button"
               onClick={shareToWhatsApp}
               aria-label="Share via WhatsApp"
-              className="flex flex-col items-center justify-center p-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 text-emerald-400 transition-all hover:scale-105"
+              className="col-span-2 sm:col-span-1 flex flex-col items-center justify-center p-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 text-emerald-400 transition-all hover:scale-105"
             >
-              <span className="text-2xl mb-1">💬</span>
+              <MessageCircle size={22} className="mb-1" aria-hidden="true" />
               <span className="text-[11px] font-semibold">WhatsApp</span>
             </button>
 
@@ -340,7 +346,7 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
               type="button"
               onClick={shareToTwitter}
               aria-label="Share via X / Twitter"
-              className="flex flex-col items-center justify-center p-3 rounded-2xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/20 text-sky-400 transition-all hover:scale-105"
+              className="col-span-2 sm:col-span-1 flex flex-col items-center justify-center p-3 rounded-2xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/20 text-sky-400 transition-all hover:scale-105"
             >
               <Twitter size={22} className="mb-1" />
               <span className="text-[11px] font-semibold">X / Twitter</span>
@@ -350,7 +356,7 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
               type="button"
               onClick={shareToTelegram}
               aria-label="Share via Telegram"
-              className="flex flex-col items-center justify-center p-3 rounded-2xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 text-blue-400 transition-all hover:scale-105"
+              className="col-span-2 sm:col-span-1 flex flex-col items-center justify-center p-3 rounded-2xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 text-blue-400 transition-all hover:scale-105"
             >
               <Send size={22} className="mb-1" />
               <span className="text-[11px] font-semibold">Telegram</span>
@@ -360,7 +366,7 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
               type="button"
               onClick={shareToFacebook}
               aria-label="Share via Facebook"
-              className="flex flex-col items-center justify-center p-3 rounded-2xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 text-indigo-400 transition-all hover:scale-105"
+              className="col-span-3 sm:col-span-1 flex flex-col items-center justify-center p-3 rounded-2xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 text-indigo-400 transition-all hover:scale-105"
             >
               <Facebook size={22} className="mb-1" />
               <span className="text-[11px] font-semibold">Facebook</span>
@@ -370,7 +376,7 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
               type="button"
               onClick={shareToLinkedIn}
               aria-label="Share via LinkedIn"
-              className="flex flex-col items-center justify-center p-3 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/20 text-cyan-400 transition-all hover:scale-105"
+              className="col-span-3 sm:col-span-1 flex flex-col items-center justify-center p-3 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/20 text-cyan-400 transition-all hover:scale-105"
             >
               <Linkedin size={22} className="mb-1" />
               <span className="text-[11px] font-semibold">LinkedIn</span>
