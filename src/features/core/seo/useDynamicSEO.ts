@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { BirthdayConfig } from '../store/useBirthdayStore';
-import { useTranslation } from '@/i18n';
+import { normalizeLanguage, useTranslation } from '@/i18n';
+import { buildPublicUrl, DEFAULT_SITE_URL } from '@/utils/urlUtils';
 
 const setMetaTag = (selector: string, attribute: 'name' | 'property', key: string, content: string) => {
   if (typeof document === 'undefined') return;
@@ -41,7 +42,8 @@ const setDynamicJsonLd = (id: string, data: object) => {
  * Twitter cards, canonical link, and JSON-LD structured data with active celebration state.
  */
 export const useDynamicSEO = (config: BirthdayConfig) => {
-  const { t, language, isBengali, isHindi, isFrench } = useTranslation();
+  const { t, language } = useTranslation();
+  const [startDate] = useState(() => new Date().toISOString());
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -50,10 +52,10 @@ export const useDynamicSEO = (config: BirthdayConfig) => {
     const relationship = config.relationship || 'celebration';
     const sender = config.senderName?.trim();
 
-    const activeLanguage = (config.language || language || 'en').toLowerCase().trim();
-    const isFr = activeLanguage === 'fr' || activeLanguage === 'french' || isFrench;
-    const isBn = activeLanguage === 'bn' || activeLanguage === 'bengali' || isBengali;
-    const isHi = activeLanguage === 'hi' || activeLanguage === 'hindi' || isHindi;
+    const activeLanguage = normalizeLanguage(config.language || language);
+    const isFr = activeLanguage === 'fr';
+    const isBn = activeLanguage === 'bn';
+    const isHi = activeLanguage === 'hi';
 
     // 1. Dynamic Title
     let title: string;
@@ -121,16 +123,18 @@ export const useDynamicSEO = (config: BirthdayConfig) => {
     setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
     setMetaTag('meta[property="og:locale"]', 'property', 'og:locale', locale);
 
-    const currentUrl = typeof window !== 'undefined' ? window.location.href : 'https://birthday-bloom.vercel.app/';
+    const currentUrl = buildPublicUrl(typeof window !== 'undefined' ? window.location.href : DEFAULT_SITE_URL);
+    const imageUrl = new URL('/og-image.jpg', currentUrl).href;
     setMetaTag('meta[property="og:url"]', 'property', 'og:url', currentUrl);
-    setCanonicalLink(currentUrl.split('#')[0]);
+    setMetaTag('meta[property="og:image"]', 'property', 'og:image', imageUrl);
+    setCanonicalLink(currentUrl);
 
     // 5. Twitter Card Tags
     setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', ogTitle);
     setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+    setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', imageUrl);
 
     // 6. Dynamic JSON-LD Structured Data
-    const today = new Date().toISOString();
     const dynamicSchema = {
       '@context': 'https://schema.org',
       '@type': 'SocialEvent',
@@ -138,14 +142,14 @@ export const useDynamicSEO = (config: BirthdayConfig) => {
       name: rawName ? `${rawName}'s Birthday Celebration` : 'Birthday Bloom Celebration',
       description: description,
       url: currentUrl,
-      startDate: today,
+      startDate,
       eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
       eventStatus: 'https://schema.org/EventScheduled',
       location: {
         '@type': 'VirtualLocation',
         url: currentUrl,
       },
-      image: 'https://birthday-bloom.vercel.app/og-image.jpg',
+      image: imageUrl,
       organizer: {
         '@type': 'Person',
         name: sender || 'Someone Special',
@@ -161,7 +165,7 @@ export const useDynamicSEO = (config: BirthdayConfig) => {
     setDynamicJsonLd('birthday-bloom-dynamic-ldjson', dynamicSchema);
 
     // Update html lang attribute
-    document.documentElement.lang = activeLanguage || 'en';
+    document.documentElement.lang = activeLanguage;
 
-  }, [config.name, config.age, config.relationship, config.senderName, config.language, language, t, isBengali, isHindi, isFrench]);
+  }, [config.name, config.age, config.relationship, config.senderName, config.language, language, t, startDate]);
 };

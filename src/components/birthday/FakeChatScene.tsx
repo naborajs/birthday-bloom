@@ -7,6 +7,7 @@ import { useTranslation } from "@/i18n";
 import { getTemplateEmojiKit } from "@/config/emojiKits";
 import { normalizeImageUrl } from "@/utils/mediaUtils";
 import { splitGraphemes } from "@/utils/textUtils";
+import { DEFAULT_SITE_URL } from "@/utils/urlUtils";
 import {
     ChevronLeft,
     Phone,
@@ -147,73 +148,73 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
         if (typeof window !== "undefined" && window.location.hostname && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
             return window.location.host;
         }
-        return "birthday-bloom.vercel.app";
+        return new URL(DEFAULT_SITE_URL).host;
     }, []);
 
     const heartfeltText = useMemo(() => {
         if (isFrench) {
             if (relationship === "partner")
-                return "Un simple message ne suffira jamais pour toi... Ouvre ta surprise : birthday-bloom.vercel.app 🎁✨";
+                return `Un simple message ne suffira jamais pour toi... Ouvre ta surprise : ${shareHost} 🎁✨`;
             if (relationship === "friend")
-                return "Attends, un simple SMS ? Pas notre genre ! Ouvre ta surprise : birthday-bloom.vercel.app 🚀🔥";
+                return `Attends, un simple SMS ? Pas notre genre ! Ouvre ta surprise : ${shareHost} 🚀🔥`;
             if (relationship === "brother" || relationship === "sibling")
-                return "Un simple SMS pour mon frère ? Jamais ! Ouvre ta surprise : birthday-bloom.vercel.app 🏆✨";
+                return `Un simple SMS pour mon frère ? Jamais ! Ouvre ta surprise : ${shareHost} 🏆✨`;
             if (relationship === "sister")
-                return "Un simple message pour ma sœur ? Ouvre ta surprise : birthday-bloom.vercel.app 🌸✨";
+                return `Un simple message pour ma sœur ? Ouvre ta surprise : ${shareHost} 🌸✨`;
             if (relationship === "father" || relationship === "mother")
-                return "Un simple texto ne suffira jamais... Ouvre ta surprise : birthday-bloom.vercel.app 💐💛";
+                return `Un simple texto ne suffira jamais... Ouvre ta surprise : ${shareHost} 💐💛`;
             if (relationship === "mentor" || relationship === "colleague")
-                return "Un simple message pour une telle inspiration ? Ouvre ta surprise : birthday-bloom.vercel.app 🎯✨";
-            return "Un simple message ne suffirait jamais... Ouvre ta surprise : birthday-bloom.vercel.app 💝🌟";
+                return `Un simple message pour une telle inspiration ? Ouvre ta surprise : ${shareHost} 🎯✨`;
+            return `Un simple message ne suffirait jamais... Ouvre ta surprise : ${shareHost} 💝🌟`;
         }
         if (isBengali) {
             if (relationship === "partner")
-                return "শুধু একটা সাধারণ টেক্সট তোমার জন্য যথেষ্ট নয়... তোমার সারপ্রাইজটি খোলো: birthday-bloom.vercel.app 🎁✨";
+                return `শুধু একটা সাধারণ টেক্সট তোমার জন্য যথেষ্ট নয়... তোমার সারপ্রাইজটি খোলো: ${shareHost} 🎁✨`;
             if (relationship === "friend")
-                return "দাঁড়াও, এত বোরিং টেক্সট? এটা আমরা নই! তোর সারপ্রাইজ খোল: birthday-bloom.vercel.app 🚀🔥";
+                return `দাঁড়াও, এত বোরিং টেক্সট? এটা আমরা নই! তোর সারপ্রাইজ খোল: ${shareHost} 🚀🔥`;
             if (relationship === "brother" || relationship === "sibling")
-                return "সেরা ভাইয়ের জন্য এত সাধারণ টেক্সট? সারপ্রাইজ খোল: birthday-bloom.vercel.app 🏆✨";
+                return `সেরা ভাইয়ের জন্য এত সাধারণ টেক্সট? সারপ্রাইজ খোল: ${shareHost} 🏆✨`;
             if (relationship === "sister")
-                return "মিষ্টি বোনের জন্য সামান্য মেসেজ? তোর সারপ্রাইজ খোল: birthday-bloom.vercel.app 🌸✨";
+                return `মিষ্টি বোনের জন্য সামান্য মেসেজ? তোর সারপ্রাইজ খোল: ${shareHost} 🌸✨`;
             if (relationship === "father" || relationship === "mother")
-                return "বাবা-মায়ের জন্য শুধু একটা মেসেজ? কোনোদিনও যথেষ্ট নয়... সারপ্রাইজ দেখুন: birthday-bloom.vercel.app 💐💛";
+                return `বাবা-মায়ের জন্য শুধু একটা মেসেজ? কোনোদিনও যথেষ্ট নয়... সারপ্রাইজ দেখুন: ${shareHost} 💐💛`;
             if (relationship === "mentor" || relationship === "colleague")
-                return "সেরা অনুপ্রেরণাকে এত সাধারণ শুভেচ্ছা? অসম্ভব! সারপ্রাইজটি দেখুন: birthday-bloom.vercel.app 🎯✨";
-            return "পরিবারের এত বিশেষ মানুষের জন্য শুধু একটা টেক্সট যথেষ্ট নয়... সারপ্রাইজটি দেখুন: birthday-bloom.vercel.app 💝🌟";
+                return `সেরা অনুপ্রেরণাকে এত সাধারণ শুভেচ্ছা? অসম্ভব! সারপ্রাইজটি দেখুন: ${shareHost} 🎯✨`;
+            return `পরিবারের এত বিশেষ মানুষের জন্য শুধু একটা টেক্সট যথেষ্ট নয়... সারপ্রাইজটি দেখুন: ${shareHost} 💝🌟`;
         }
         if (isHindi) {
             if (relationship === "partner")
-                return "सिर्फ एक टेक्स्ट आपके लिए काफी नहीं हो सकता... अपना सरप्राइज खोलें: birthday-bloom.vercel.app 🎁✨";
+                return `सिर्फ एक टेक्स्ट आपके लिए काफी नहीं हो सकता... अपना सरप्राइज खोलें: ${shareHost} 🎁✨`;
             if (relationship === "friend")
-                return "अरे, एक बोरिंग टेक्स्ट? वो हम नहीं! अपना सरप्राइज खोलो: birthday-bloom.vercel.app 🚀🔥";
+                return `अरे, एक बोरिंग टेक्स्ट? वो हम नहीं! अपना सरप्राइज खोलो: ${shareHost} 🚀🔥`;
             if (relationship === "brother" || relationship === "sibling")
-                return "धांसू भाई के लिए सिर्फ एक टेक्स्ट? कभी नहीं! अपना सरप्राइज खोलो: birthday-bloom.vercel.app 🏆✨";
+                return `धांसू भाई के लिए सिर्फ एक टेक्स्ट? कभी नहीं! अपना सरप्राइज खोलो: ${shareHost} 🏆✨`;
             if (relationship === "sister")
-                return "मेरी प्यारी बहन के लिए सिर्फ एक मैसेज? अपना सरप्राइज खोलो: birthday-bloom.vercel.app 🌸✨";
+                return `मेरी प्यारी बहन के लिए सिर्फ एक मैसेज? अपना सरप्राइज खोलो: ${shareHost} 🌸✨`;
             if (relationship === "father" || relationship === "mother")
-                return "सिर्फ एक संदेश काफी नहीं हो सकता... अपना सरप्राइज खोलें: birthday-bloom.vercel.app 💐💛";
+                return `सिर्फ एक संदेश काफी नहीं हो सकता... अपना सरप्राइज खोलें: ${shareHost} 💐💛`;
             if (relationship === "mentor" || relationship === "colleague")
-                return "साधारण मैसेज? कभी नहीं! हमने कुछ खास बनाया है: birthday-bloom.vercel.app 🎯✨";
-            return "सिर्फ एक साधारण टेक्स्ट कभी काफी नहीं हो सकता... अपना सरप्राइज खोलें: birthday-bloom.vercel.app 💝🌟";
+                return `साधारण मैसेज? कभी नहीं! हमने कुछ खास बनाया है: ${shareHost} 🎯✨`;
+            return `सिर्फ एक साधारण टेक्स्ट कभी काफी नहीं हो सकता... अपना सरप्राइज खोलें: ${shareHost} 💝🌟`;
         }
 
         // English Default
         if (relationship === "partner")
-            return "A simple text could never capture how special you are... Open your surprise: birthday-bloom.vercel.app 🎁✨";
+            return `A simple text could never capture how special you are... Open your surprise: ${shareHost} 🎁✨`;
         if (relationship === "friend")
-            return "Wait, a boring text? That's not us! Open your surprise: birthday-bloom.vercel.app 🚀🔥";
+            return `Wait, a boring text? That's not us! Open your surprise: ${shareHost} 🚀🔥`;
         if (relationship === "brother" || relationship === "sibling")
-            return "A basic text for the best brother in the universe? Open your surprise: birthday-bloom.vercel.app 🏆✨";
+            return `A basic text for the best brother in the universe? Open your surprise: ${shareHost} 🏆✨`;
         if (relationship === "sister")
-            return "A plain text for my sweetest sister? Open your surprise: birthday-bloom.vercel.app 🌸✨";
+            return `A plain text for my sweetest sister? Open your surprise: ${shareHost} 🌸✨`;
         if (relationship === "father")
-            return "A mere text could never thank you enough... Open your surprise: birthday-bloom.vercel.app 🌟💪";
+            return `A mere text could never thank you enough... Open your surprise: ${shareHost} 🌟💪`;
         if (relationship === "mother")
-            return "A simple message could never express our love... Open your surprise: birthday-bloom.vercel.app 💐💛";
+            return `A simple message could never express our love... Open your surprise: ${shareHost} 💐💛`;
         if (relationship === "mentor" || relationship === "colleague")
-            return "A regular ping? We built something better! Open your surprise: birthday-bloom.vercel.app 🎯✨";
-        return "A simple text could never capture how much you mean to us... Open your surprise: birthday-bloom.vercel.app 💝🌟";
-    }, [relationship, isHindi, isBengali, isFrench]);
+            return `A regular ping? We built something better! Open your surprise: ${shareHost} 🎯✨`;
+        return `A simple text could never capture how much you mean to us... Open your surprise: ${shareHost} 💝🌟`;
+    }, [relationship, isHindi, isBengali, isFrench, shareHost]);
 
     const triggerHeartBurst = useCallback((clientX?: number, clientY?: number) => {
         playPop();
