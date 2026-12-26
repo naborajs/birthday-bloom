@@ -20,18 +20,18 @@ import { useTranslation } from "@/i18n";
 type Phase = "splash" | "unlock" | "intro" | "main";
 
 const Index = () => {
+    const config = useBirthdayStore((state) => state.config);
     const [phase, setPhase] = useState<Phase>(() => {
         if (typeof window !== 'undefined') {
             const param = new URLSearchParams(window.location.search).get('phase');
             if (param === 'main' || param === 'intro' || param === 'unlock') {
-                return param;
+                return isPasswordRequired(config) ? "unlock" : param;
             }
         }
         return "splash";
     });
     const [fireworksRunKey, setFireworksRunKey] = useState(0);
     const isMobile = useIsMobile();
-    const config = useBirthdayStore((state) => state.config);
     const { t } = useTranslation();
     useDynamicTheme();
     useDynamicSEO(config);
@@ -59,6 +59,11 @@ const Index = () => {
 
       {/* Skip button */}
       {phase !== "main" && phase !== "unlock" && config.showSkipButton !== false && (<button onClick={() => {
+          // The intro is only reachable once unlocked, so just the splash needs the check
+          if (phase === "splash" && isPasswordRequired(config)) {
+              setPhase("unlock");
+              return;
+          }
           setPhase("main");
           setFireworksRunKey((key) => key + 1);
         }} aria-label={t('common.skip')} className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-[max(1.5rem,env(safe-area-inset-right))] z-50 px-4 py-2 sm:px-5 sm:py-2.5 bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-sm rounded-full text-white/75 hover:text-white text-[11px] sm:text-xs tracking-[0.18em] uppercase transition-all duration-300 shadow-lg active:scale-95">

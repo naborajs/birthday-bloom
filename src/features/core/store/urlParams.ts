@@ -99,9 +99,6 @@ export const parseBirthdayUrlParams = (searchString?: string): Partial<BirthdayC
     const rawLock = params.get('lock') || params.get('locked');
     if (rawLock !== null) {
       overrides.passwordRequired = !['false', '0', 'no', 'off'].includes(rawLock.toLowerCase().trim());
-      if (overrides.passwordRequired && !overrides.password) {
-        overrides.password = '1234';
-      }
     }
     const rawHint = params.get('hint') || params.get('passwordHint');
     if (rawHint && rawHint.trim()) {

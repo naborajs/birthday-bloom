@@ -21,7 +21,10 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
     const { playType, playWhoosh, playReveal, playBoom } = useSoundManager();
     const { fireStars, fireConfetti } = useConfetti();
     const primaryColor = config.favoriteColor || "#FF6B6B";
-    const isNumericFormat = ['MMDD', 'DDMM', 'YYYYMMDD', 'YYYY'].includes(config.passwordFormat || 'MMDD');
+    const customPassword = config.password?.trim();
+    const isNumericFormat = customPassword
+        ? /^\d+$/.test(customPassword)
+        : ['MMDD', 'DDMM', 'YYYYMMDD', 'YYYY'].includes(config.passwordFormat || 'MMDD');
     useEffect(() => {
         if (attempts >= 2) {
             setShowHint(true);
@@ -60,11 +63,11 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
     const getDynamicHint = () => {
         if (config.passwordHint)
             return config.passwordHint;
-        if (config.password && config.password.trim()) {
-            if (isFrench) return "Indice : Entrez le mot de passe secret ou la date d'anniversaire ! 🎂";
-            if (isBengali) return "ইঙ্গিত: গোপন পাসকোড অথবা জন্মদিনের বিশেষ তারিখটি লিখুন! 🎂";
-            if (isHindi) return "संकेत: गुप्त पासवर्ड या जन्मदिन की खास तारीख दर्ज करें! 🎂";
-            return "Hint: Enter the secret passcode or the special birthday date! 🎂";
+        if (customPassword) {
+            if (isFrench) return "Indice : Entrez le mot de passe secret ! 🎂";
+            if (isBengali) return "ইঙ্গিত: গোপন পাসকোডটি লিখুন! 🎂";
+            if (isHindi) return "संकेत: गुप्त पासवर्ड दर्ज करें! 🎂";
+            return "Hint: Enter the secret passcode! 🎂";
         }
         const format = config.passwordFormat || 'MMDD';
         if (isFrench) {

@@ -663,8 +663,8 @@ The entire initialization process is controlled securely via the `.env` paradigm
 | `VITE_SOUND_URL` / `VITE_BGM_URL` | NO | `""` | The background music audio URL. |
 | `VITE_SOUND_EFFECTS` | NO | `true` | Enable or disable SFX audio feedback. |
 | `VITE_VIDEO_1`, `VITE_VIDEO_2`, `VITE_VIDEO_3` | NO | `""` | Adds video links (YouTube or MP4) to the final cinematic Video Gallery at the bottom of the page. |
-| `VITE_PASSWORD_REQUIRED` | NO | `false` | Force enables the password lock page. |
-| `VITE_PASSWORD` | NO | `""` | Manual password override (e.g. `love` or `1234`). |
+| `VITE_PASSWORD_REQUIRED` | NO | `false` | Force enables the password lock page. URL parameters cannot switch it off. |
+| `VITE_PASSWORD` | NO | `""` | Manual password override (e.g. `love` or `1234`). When set, only this password unlocks the page. |
 | `VITE_PASSWORD_HINT` | NO | `""` | Customized emotional hint displayed if the user gets stuck. |
 | `VITE_PASSWORD_FORMAT` | NO | `"MMDD"` | Format to auto-generate password from `VITE_BIRTHDAY_DATE` if `VITE_PASSWORD` is not set (e.g., MMDD, DDMM). |
 

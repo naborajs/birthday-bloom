@@ -19,6 +19,22 @@ export const generatePasswordFromDate = (
 };
 
 /**
+ * Resolves the birthday date parts used for date-derived passwords.
+ * A missing or Invalid Date falls back to the raw env value; null means no usable date.
+ */
+const resolveBirthdayParts = (birthdayDate?: Date | string | null): ParsedDate | null => {
+    if (birthdayDate instanceof Date && !isNaN(birthdayDate.getTime())) {
+        return {
+            year: String(birthdayDate.getFullYear()),
+            month: String(birthdayDate.getMonth() + 1).padStart(2, '0'),
+            day: String(birthdayDate.getDate()).padStart(2, '0'),
+        };
+    }
+    const rawDate = typeof birthdayDate === 'string' ? birthdayDate : '';
+    return parseRawBirthdayDate(rawDate || import.meta.env.VITE_BIRTHDAY_DATE);
+};
+
+/**
  * Resolves the effective celebration password, falling back to birthday-derived formats.
  */
 export const getEffectivePassword = (config: {
@@ -29,54 +45,28 @@ export const getEffectivePassword = (config: {
     if (config.password && config.password.trim().length > 0) {
         return config.password.trim();
     }
-    if (config.birthdayDate) {
-        if (config.birthdayDate instanceof Date) {
-            const year = String(config.birthdayDate.getFullYear());
-            const month = String(config.birthdayDate.getMonth() + 1).padStart(2, '0');
-            const day = String(config.birthdayDate.getDate()).padStart(2, '0');
-            return formatDateByPattern({ year, month, day }, config.passwordFormat || 'MMDD');
-        }
-        return generatePasswordFromDate(config.birthdayDate, config.passwordFormat);
-    }
-    const rawEnvDate = import.meta.env.VITE_BIRTHDAY_DATE;
-    if (rawEnvDate) {
-        return generatePasswordFromDate(rawEnvDate, config.passwordFormat);
-    }
-    return '';
+    const parsed = resolveBirthdayParts(config.birthdayDate);
+    return parsed ? formatDateByPattern(parsed, config.passwordFormat || 'MMDD') : '';
 };
 
 /**
  * Resolves all valid passwords that can unlock the celebration:
- * - The custom configured password (if any)
- * - The birthday date in all common formats (MMDD, DDMM, YYYYMMDD, DDMMYYYY, YYYY-MM-DD, DD-MM, MM-DD, YYYY, etc.)
+ * - Only the custom configured password, when one is set
+ * - Otherwise the birthday date in all common formats (MMDD, DDMM, YYYYMMDD, DDMMYYYY, YYYY-MM-DD, DD-MM, MM-DD, YYYY, etc.)
  */
 export const getAllValidPasswords = (config: {
     password?: string;
     birthdayDate?: Date | string | null;
     passwordFormat?: string;
 }): string[] => {
-    const valid = new Set<string>();
-
-    // 1. Custom configured password
+    // 1. A custom password replaces the guessable birthday date formats
     if (config.password && config.password.trim().length > 0) {
-        valid.add(config.password.trim());
+        return [config.password.trim()];
     }
 
     // 2. Birthday Date derived passwords
-    let parsed: ParsedDate | null = null;
-    if (config.birthdayDate) {
-        if (config.birthdayDate instanceof Date && !isNaN(config.birthdayDate.getTime())) {
-            parsed = {
-                year: String(config.birthdayDate.getFullYear()),
-                month: String(config.birthdayDate.getMonth() + 1).padStart(2, '0'),
-                day: String(config.birthdayDate.getDate()).padStart(2, '0'),
-            };
-        } else if (typeof config.birthdayDate === 'string') {
-            parsed = parseRawBirthdayDate(config.birthdayDate);
-        }
-    } else if (import.meta.env.VITE_BIRTHDAY_DATE) {
-        parsed = parseRawBirthdayDate(import.meta.env.VITE_BIRTHDAY_DATE);
-    }
+    const valid = new Set<string>();
+    const parsed = resolveBirthdayParts(config.birthdayDate);
 
     if (parsed) {
         const { year, month, day } = parsed;
@@ -103,8 +93,8 @@ export const getAllValidPasswords = (config: {
 };
 
 /**
- * Validates whether the user's entered passcode matches ANY acceptable password
- * (custom secret password OR the celebrant's birthday in any common format).
+ * Validates whether the user's entered passcode matches an acceptable password
+ * (the custom secret password, or the celebrant's birthday in any common format if none is set).
  * Case-insensitive, whitespace-trimmed, and punctuation-resilient.
  */
 export const validateCelebrationPassword = (
@@ -147,4 +137,32 @@ export const isPasswordRequired = (config: {
         return config.passwordRequired;
     }
     return !!config.password && config.password.trim().length > 0;
+};
+
+interface PasswordLockSettings {
+    password?: string;
+    passwordRequired?: boolean;
+}
+
+/**
+ * Merges the lock settings from the URL with those from the environment.
+ * A lock set in the environment always wins: the URL can neither switch it off
+ * nor replace its password. Without one, the URL may add its own lock.
+ */
+export const resolvePasswordLock = (
+    url: PasswordLockSettings,
+    env: PasswordLockSettings & { birthdayDate?: Date | string | null; passwordFormat?: string }
+): PasswordLockSettings => {
+    if (isPasswordRequired(env)) {
+        return { password: env.password, passwordRequired: true };
+    }
+
+    const password = url.password ?? env.password;
+    const passwordRequired = url.passwordRequired ?? env.passwordRequired;
+
+    // `?lock=true` with no password and no birthday date would be impossible to unlock
+    if (passwordRequired && !getEffectivePassword({ ...env, password })) {
+        return { password, passwordRequired: false };
+    }
+    return { password, passwordRequired };
 };
