@@ -238,7 +238,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
         heartTimeoutsRef.current.push(tId);
     }, [playPop]);
 
-    const lastTapRef = useRef<number>(0);
+    const lastTapRef = useRef<{ id: string; time: number }>();
     const chatStreamRef = useRef<HTMLElement | null>(null);
     const activeKeyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const heartTimeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -291,18 +291,24 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
         return parts[parts.length - 1] || "";
     }, [typedInputText]);
 
-    const handleDoubleTapMessage = (msgId: string, e: React.MouseEvent | React.TouchEvent) => {
-        const now = Date.now();
-        if (now - lastTapRef.current < 400) {
-            setLikedMessages((prev) => ({ ...prev, [msgId]: true }));
-            setAnimatingHeartMsg(msgId);
-            const clearAnimTimeout = setTimeout(() => setAnimatingHeartMsg(null), 850);
-            heartTimeoutsRef.current.push(clearAnimTimeout);
-            const clientX = "clientX" in e ? e.clientX : e.touches?.[0]?.clientX;
-            const clientY = "clientY" in e ? e.clientY : e.touches?.[0]?.clientY;
-            triggerHeartBurst(clientX, clientY);
+    const burstAtButton = (e: React.MouseEvent<HTMLButtonElement>) => {
+        if (e.detail) return triggerHeartBurst(e.clientX, e.clientY);
+        const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+        triggerHeartBurst(left + width / 2, top + height / 2);
+    };
+
+    const handleMessageClick = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
+        // Keyboard and assistive clicks have zero detail and need only one activation.
+        if (e.detail) {
+            const last = lastTapRef.current;
+            const time = Date.now();
+            lastTapRef.current = { id, time };
+            if (last?.id !== id || time - last.time >= 400) return;
         }
-        lastTapRef.current = now;
+        setLikedMessages((prev) => ({ ...prev, [id]: true }));
+        setAnimatingHeartMsg(id);
+        heartTimeoutsRef.current.push(setTimeout(() => setAnimatingHeartMsg(null), 850));
+        burstAtButton(e);
     };
 
     const handleManualKeyPress = useCallback((keyId: string) => {
@@ -515,10 +521,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                         key={orb.idx}
                         type="button"
                         aria-label={`Floating celebration badge ${orb.idx + 1}`}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            triggerHeartBurst(e.clientX, e.clientY);
-                        }}
+                        onClick={burstAtButton}
                         style={{ transform: `translateZ(${orb.z})` }}
                         className={`pointer-events-auto hidden sm:flex absolute ${orb.pos} rounded-2xl bg-[#1c0d20]/85 border border-white/20 backdrop-blur-sm items-center justify-center shadow-[0_12px_30px_rgba(0,0,0,0.6)] hover:scale-110 hover:border-rose-400/60 active:scale-90 transition-all duration-200 cursor-pointer`}
                     >
@@ -607,8 +610,10 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                         <div className="flex items-center gap-2">
                             <button
                                 type="button"
+                                disabled
+                                aria-hidden="true"
                                 aria-label="Go back"
-                                className="w-9 h-9 -ml-1 flex items-center justify-center text-white/90 hover:text-white rounded-full transition-colors active:scale-95"
+                                className="w-9 h-9 -ml-1 flex items-center justify-center text-white/90 rounded-full"
                             >
                                 <ChevronLeft size={24} />
                             </button>
@@ -665,22 +670,28 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                         <div className="flex items-center gap-0.5 text-white/80">
                             <button
                                 type="button"
+                                disabled
+                                aria-hidden="true"
                                 aria-label="Voice call"
-                                className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10 active:scale-95 transition-all text-white/80 hover:text-white"
+                                className="w-9 h-9 flex items-center justify-center rounded-full text-white/80"
                             >
                                 <Phone size={17} />
                             </button>
                             <button
                                 type="button"
+                                disabled
+                                aria-hidden="true"
                                 aria-label="Video call"
-                                className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10 active:scale-95 transition-all text-white/80 hover:text-white"
+                                className="w-9 h-9 flex items-center justify-center rounded-full text-white/80"
                             >
                                 <Video size={19} />
                             </button>
                             <button
                                 type="button"
+                                disabled
+                                aria-hidden="true"
                                 aria-label="Chat details"
-                                className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10 active:scale-95 transition-all text-white/80 hover:text-white"
+                                className="w-9 h-9 flex items-center justify-center rounded-full text-white/80"
                             >
                                 <Info size={18} />
                             </button>
@@ -704,16 +715,20 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                             initial={{ opacity: 0, x: -14, scale: 0.95 }}
                             animate={{ opacity: 1, x: 0, scale: 1 }}
                             transition={{ duration: 0.3, ease: "easeOut" }}
-                            onClick={(e) => handleDoubleTapMessage("msg1", e)}
-                            className="relative self-start max-w-[82%] px-3.5 py-2 rounded-[18px] rounded-bl-[4px] bg-[#26262B]/95 text-white text-[13px] sm:text-[14px] font-normal normal-case tracking-normal shadow-md border border-white/10 leading-snug cursor-pointer active:scale-[0.98] transition-transform"
+                            className="relative self-start max-w-[82%]"
                         >
-                            <span>
+                            <button
+                                type="button"
+                                aria-pressed={!!likedMessages.msg1}
+                                onClick={(e) => handleMessageClick("msg1", e)}
+                                className="block text-left px-3.5 py-2 rounded-[18px] rounded-bl-[4px] bg-[#26262B]/95 text-white text-[13px] sm:text-[14px] font-normal normal-case tracking-normal shadow-md border border-white/10 leading-snug cursor-pointer active:scale-[0.98] transition-transform focus-visible:ring-2 focus-visible:ring-white"
+                            >
                                 {relationship === "partner"
                                     ? t("chat.heyLove")
                                     : relationship === "friend"
                                     ? t("chat.heyFriend")
                                     : t("chat.heyGeneral")}
-                            </span>
+                            </button>
 
                             {/* Instagram DM Center Double-Tap Pop Heart */}
                             <AnimatePresence>
@@ -733,18 +748,17 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                             {/* Liked Heart Badge */}
                             <AnimatePresence>
                                 {likedMessages.msg1 && (
-                                    <motion.div
+                                    <motion.button
+                                        type="button"
+                                        aria-label="Burst hearts"
                                         initial={{ scale: 0 }}
                                         animate={{ scale: [0, 1.3, 1] }}
                                         transition={{ delay: 0.1, duration: 0.25, type: "spring" }}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            triggerHeartBurst(e.clientX, e.clientY);
-                                        }}
-                                        className="absolute -bottom-2.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-[#1C1C20] border border-white/15 flex items-center shadow-lg cursor-pointer hover:scale-110 active:scale-95 transition-transform z-10"
+                                        onClick={burstAtButton}
+                                        className="absolute -bottom-2.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-[#1C1C20] border border-white/15 flex items-center shadow-lg cursor-pointer hover:scale-110 active:scale-95 transition-transform z-10 focus-visible:ring-2 focus-visible:ring-white"
                                     >
                                         <Heart size={11} fill="#FF2A6D" className="text-[#FF2A6D] drop-shadow-[0_0_6px_rgba(255,42,109,0.8)]" />
-                                    </motion.div>
+                                    </motion.button>
                                 )}
                             </AnimatePresence>
                         </motion.div>
@@ -754,16 +768,20 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                             initial={{ opacity: 0, x: -14, scale: 0.95 }}
                             animate={{ opacity: 1, x: 0, scale: 1 }}
                             transition={{ delay: 0.25, duration: 0.3, ease: "easeOut" }}
-                            onClick={(e) => handleDoubleTapMessage("msg2", e)}
-                            className="relative self-start max-w-[85%] px-3.5 py-2 rounded-[18px] rounded-bl-[4px] bg-[#26262B]/95 text-white text-[13px] sm:text-[14px] font-normal normal-case tracking-normal shadow-md border border-white/10 leading-snug cursor-pointer active:scale-[0.98] transition-transform mb-1"
+                            className="relative self-start max-w-[85%] mb-1"
                         >
-                            <span>
+                            <button
+                                type="button"
+                                aria-pressed={isHeartLiked}
+                                onClick={(e) => handleMessageClick("msg2", e)}
+                                className="block text-left px-3.5 py-2 rounded-[18px] rounded-bl-[4px] bg-[#26262B]/95 text-white text-[13px] sm:text-[14px] font-normal normal-case tracking-normal shadow-md border border-white/10 leading-snug cursor-pointer active:scale-[0.98] transition-transform focus-visible:ring-2 focus-visible:ring-white"
+                            >
                                 {relationship === "partner"
                                     ? t("chat.stayedUpLate")
                                     : relationship === "friend"
                                     ? t("chat.prepareEpic")
                                     : t("chat.specialSurpriseMsg")}
-                            </span>
+                            </button>
 
                             {/* Instagram DM Center Double-Tap Pop Heart */}
                             <AnimatePresence>
@@ -783,18 +801,17 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                             {/* Liked Heart Badge */}
                             <AnimatePresence>
                                 {isHeartLiked && (
-                                    <motion.div
+                                    <motion.button
+                                        type="button"
+                                        aria-label="Burst hearts"
                                         initial={{ scale: 0 }}
                                         animate={{ scale: [0, 1.3, 1] }}
                                         transition={{ delay: 0.6, duration: 0.3, type: "spring" }}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            triggerHeartBurst(e.clientX, e.clientY);
-                                        }}
-                                        className="absolute -bottom-2.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-[#1C1C20] border border-white/15 flex items-center shadow-lg cursor-pointer hover:scale-110 active:scale-95 transition-transform z-10"
+                                        onClick={burstAtButton}
+                                        className="absolute -bottom-2.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-[#1C1C20] border border-white/15 flex items-center shadow-lg cursor-pointer hover:scale-110 active:scale-95 transition-transform z-10 focus-visible:ring-2 focus-visible:ring-white"
                                     >
                                         <Heart size={11} fill="#FF2A6D" className="text-[#FF2A6D] drop-shadow-[0_0_6px_rgba(255,42,109,0.8)]" />
-                                    </motion.div>
+                                    </motion.button>
                                 )}
                             </AnimatePresence>
                         </motion.div>
@@ -808,37 +825,39 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                     transition={{ type: "spring", stiffness: 350, damping: 25 }}
                                     className="self-end max-w-[85%] flex flex-col items-end gap-1"
                                 >
-                                    <div
-                                        onClick={(e) => handleDoubleTapMessage("sent", e)}
-                                        className="relative max-w-full px-4 py-2.5 rounded-[20px] rounded-br-[4px] text-white text-[13px] sm:text-[14px] font-normal normal-case tracking-normal shadow-[0_6px_22px_rgba(225,48,108,0.42)] leading-snug border border-white/20 overflow-hidden cursor-pointer active:scale-[0.98] transition-transform"
+                                    <button
+                                        type="button"
+                                        aria-pressed={!!likedMessages.sent}
+                                        onClick={(e) => handleMessageClick("sent", e)}
+                                        className="relative max-w-full px-4 py-2.5 rounded-[20px] rounded-br-[4px] text-white text-[13px] sm:text-[14px] font-normal normal-case tracking-normal shadow-[0_6px_22px_rgba(225,48,108,0.42)] leading-snug border border-white/20 overflow-hidden cursor-pointer active:scale-[0.98] transition-transform focus-visible:ring-2 focus-visible:ring-white"
                                         style={{
                                             background: "linear-gradient(135deg, #7F00FF 0%, #E100FF 36%, #FF1361 72%, #FFA033 100%)",
                                         }}
                                     >
                                         {/* Subtle top gloss highlight */}
-                                        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
-                                        <div className="flex flex-col gap-1.5 text-left">
+                                        <span className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
+                                        <span className="flex flex-col gap-1.5 text-left">
                                             <span>{sentMessageText}</span>
                                             {/* Rich Instagram DM Link Preview Card */}
-                                            <div className="mt-1 p-2 rounded-xl bg-black/40 border border-white/20 backdrop-blur-md flex items-center gap-2.5 min-w-0 text-left shadow-md">
-                                                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center text-sm shrink-0 shadow-inner">
+                                            <span className="mt-1 p-2 rounded-xl bg-black/40 border border-white/20 backdrop-blur-md flex items-center gap-2.5 min-w-0 text-left shadow-md">
+                                                <span className="w-8 h-8 rounded-lg bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center text-sm shrink-0 shadow-inner">
                                                     🎁
-                                                </div>
-                                                <div className="flex flex-col min-w-0">
+                                                </span>
+                                                <span className="flex flex-col min-w-0">
                                                     <span className="text-[11px] font-semibold text-white/95 truncate">
                                                         {name ? `${name}'s Birthday Celebration` : "Birthday Celebration"}
                                                     </span>
                                                     <span className="text-[9px] text-amber-200/90 truncate flex items-center gap-1 font-medium">
                                                         {shareHost} ↗
                                                     </span>
-                                                </div>
-                                            </div>
-                                        </div>
+                                                </span>
+                                            </span>
+                                        </span>
 
                                         {/* Instagram DM Center Double-Tap Pop Heart */}
                                         <AnimatePresence>
                                             {animatingHeartMsg === "sent" && (
-                                                <motion.div
+                                                <motion.span
                                                     initial={{ scale: 0, opacity: 0 }}
                                                     animate={{ scale: [0, 1.45, 1, 0], opacity: [0, 1, 1, 0], y: [0, -8, -20] }}
                                                     exit={{ opacity: 0 }}
@@ -846,26 +865,25 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                                     className="pointer-events-none absolute inset-0 flex items-center justify-center z-20"
                                                 >
                                                     <Heart size={34} fill="#FF2A6D" className="text-[#FF2A6D] drop-shadow-[0_0_12px_rgba(255,42,109,0.95)]" />
-                                                </motion.div>
+                                                </motion.span>
                                             )}
                                         </AnimatePresence>
-                                    </div>
+                                    </button>
 
                                     {/* Liked Heart Badge on Sent Message */}
                                     <AnimatePresence>
                                         {likedMessages.sent && (
-                                            <motion.div
+                                            <motion.button
+                                                type="button"
+                                                aria-label="Burst hearts"
                                                 initial={{ scale: 0 }}
                                                 animate={{ scale: [0, 1.3, 1] }}
                                                 transition={{ duration: 0.25, type: "spring" }}
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    triggerHeartBurst(e.clientX, e.clientY);
-                                                }}
-                                                className="self-end -mt-3.5 mr-1 px-1.5 py-0.5 rounded-full bg-[#1C1C20] border border-white/15 flex items-center shadow-lg cursor-pointer hover:scale-110 active:scale-95 transition-transform z-10"
+                                                onClick={burstAtButton}
+                                                className="self-end -mt-3.5 mr-1 px-1.5 py-0.5 rounded-full bg-[#1C1C20] border border-white/15 flex items-center shadow-lg cursor-pointer hover:scale-110 active:scale-95 transition-transform z-10 focus-visible:ring-2 focus-visible:ring-white"
                                             >
                                                 <Heart size={10} fill="#FF2A6D" className="text-[#FF2A6D] drop-shadow-[0_0_6px_rgba(255,42,109,0.8)]" />
-                                            </motion.div>
+                                            </motion.button>
                                         )}
                                     </AnimatePresence>
 
@@ -922,8 +940,10 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                             {/* Blue Camera Button */}
                             <button
                                 type="button"
+                                disabled
+                                aria-hidden="true"
                                 aria-label="Open camera"
-                                className="w-9 h-9 rounded-full bg-[#3797EF] flex items-center justify-center text-white shadow-md hover:opacity-90 active:scale-95 transition-all shrink-0 mb-0.5"
+                                className="w-9 h-9 rounded-full bg-[#3797EF] flex items-center justify-center text-white shadow-md shrink-0 mb-0.5"
                             >
                                 <Camera size={17} />
                             </button>
@@ -953,22 +973,28 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                 >
                                     <button
                                         type="button"
+                                        disabled
+                                        aria-hidden="true"
                                         aria-label="Record voice note"
-                                        className="w-7 h-7 flex items-center justify-center hover:text-white transition-colors"
+                                        className="w-7 h-7 flex items-center justify-center"
                                     >
                                         <Mic size={16} />
                                     </button>
                                     <button
                                         type="button"
+                                        disabled
+                                        aria-hidden="true"
                                         aria-label="Attach photo"
-                                        className="w-7 h-7 flex items-center justify-center hover:text-white transition-colors"
+                                        className="w-7 h-7 flex items-center justify-center"
                                     >
                                         <ImageIcon size={16} />
                                     </button>
                                     <button
                                         type="button"
+                                        disabled
+                                        aria-hidden="true"
                                         aria-label="Add sticker or emoji"
-                                        className="w-7 h-7 flex items-center justify-center hover:text-white transition-colors"
+                                        className="w-7 h-7 flex items-center justify-center"
                                     >
                                         <Smile size={16} />
                                     </button>

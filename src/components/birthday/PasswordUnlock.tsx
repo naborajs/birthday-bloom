@@ -50,11 +50,11 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
             if (typeof navigator !== 'undefined' && navigator.vibrate) {
                 navigator.vibrate([100, 50, 100]);
             }
-            setTimeout(() => setError(false), 600);
         }
     };
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setPassword(e.target.value);
+        setError(false);
         playType();
     };
     const getDynamicHint = () => {
@@ -181,13 +181,15 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
             <input
               id="passcode-input"
               aria-label={t('common.enterPasscodePlaceholder')}
+              aria-invalid={error}
+              aria-describedby={error ? "passcode-error" : undefined}
               type="text"
               inputMode={isNumericFormat ? "numeric" : "text"}
               value={password}
               onChange={handleInputChange}
               placeholder={isNumericFormat ? "••••" : t('common.enterPasscodePlaceholder')}
               disabled={unlocked}
-              className="w-full text-center py-4 px-6 bg-white/5 border border-white/10 rounded-2xl text-2xl md:text-3xl font-bold tracking-widest text-white focus:outline-none transition-all duration-300 placeholder:text-white/20 placeholder:tracking-normal placeholder:font-normal placeholder:text-base focus:bg-white/10"
+              className="w-full text-center py-4 px-6 bg-white/5 border border-white/10 rounded-2xl text-2xl md:text-3xl font-bold tracking-widest text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white transition-all duration-300 placeholder:text-white/20 placeholder:tracking-normal placeholder:font-normal placeholder:text-base focus:bg-white/10"
               style={{
                 borderColor: error ? "#EF4444" : unlocked ? primaryColor : "rgba(255,255,255,0.1)",
                 boxShadow: error
@@ -201,7 +203,7 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
             />
           </div>
 
-          {error && (<motion.p initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-red-400 font-semibold text-sm animate-pulse">
+          {error && (<motion.p key={attempts} id="passcode-error" role="alert" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-red-400 font-semibold text-sm animate-pulse">
               {t('common.passcodeIncorrect')}
             </motion.p>)}
 

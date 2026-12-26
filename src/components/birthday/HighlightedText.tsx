@@ -46,7 +46,7 @@ export const HighlightedText: React.FC<HighlightedTextProps> = ({
     });
 
     // Parse segments with start/end indices for typewriter slicing
-    const { segments, totalGraphemes } = useMemo(() => {
+    const { segments, totalGraphemes, plainText } = useMemo(() => {
         const rawTokens = text.split(/(\*[^*]+\*)/g);
         let currentIndex = 0;
         const parsed: ParsedSegment[] = [];
@@ -68,7 +68,11 @@ export const HighlightedText: React.FC<HighlightedTextProps> = ({
             });
         }
 
-        return { segments: parsed, totalGraphemes: currentIndex };
+        return {
+            segments: parsed,
+            totalGraphemes: currentIndex,
+            plainText: parsed.map(segment => segment.raw).join(""),
+        };
     }, [text]);
 
     // Typewriter timing orchestrator
@@ -110,20 +114,10 @@ export const HighlightedText: React.FC<HighlightedTextProps> = ({
         }
     }, [typewriter, started, charCount, totalGraphemes, speed, isFinished]);
 
-    if (typewriter && !started) {
-        return (
-            <span className={`inline-block leading-relaxed ${className}`}>
-                {cursor && (
-                    <span className="inline-block w-[3px] h-[0.9em] ml-1 bg-primary animate-blink align-middle shadow-[0_0_8px_var(--color-primary)]" />
-                )}
-            </span>
-        );
-    }
-
-    return (
-        <span className={`inline-block leading-relaxed ${className}`}>
+    const visualText = (
+        <span className={`inline-block leading-relaxed ${className}`} aria-hidden={typewriter}>
             {segments.map((segment, idx) => {
-                if (typewriter && charCount <= segment.startIndex) {
+                if (typewriter && (!started || charCount <= segment.startIndex)) {
                     return null;
                 }
 
@@ -177,5 +171,12 @@ export const HighlightedText: React.FC<HighlightedTextProps> = ({
                 <span className="inline-block w-[3px] h-[0.9em] ml-1 bg-primary animate-blink align-middle shadow-[0_0_8px_var(--color-primary)]" />
             )}
         </span>
+    );
+
+    return (
+        <>
+            {typewriter && <span className="sr-only">{plainText}</span>}
+            {visualText}
+        </>
     );
 };
