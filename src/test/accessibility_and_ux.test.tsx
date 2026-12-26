@@ -1,10 +1,30 @@
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { act, render, screen, fireEvent, within } from "@testing-library/react";
-import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { PhotoGallery } from "@/components/birthday/PhotoGallery";
 import { BalloonPopGame } from "@/components/birthday/BalloonPopGame";
 import { PasswordUnlock } from "@/components/birthday/PasswordUnlock";
 import { ShareCelebrationModal } from "@/components/birthday/ShareCelebrationModal";
+import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
+
+const initialLanguage = useBirthdayStore.getState().config.language;
+
+const setLanguage = (language: string) => {
+    useBirthdayStore.setState((state) => ({
+        config: { ...state.config, language },
+    }));
+};
+
+const expectLabelToControl = (
+    labelText: string,
+    role: "textbox" | "combobox",
+) => {
+    const control = screen.getByRole(role, { name: labelText });
+    const label = screen.getByText(labelText, { selector: "label" });
+
+    expect(control).toBeInTheDocument();
+    expect(control).toHaveAttribute("id");
+    expect(label).toHaveAttribute("for", control.id);
+};
 
 // Mock canvas-confetti
 vi.mock("canvas-confetti", () => ({
@@ -68,6 +88,14 @@ vi.mock("framer-motion", async () => {
 });
 
 describe("Accessibility & Keyboard Navigation Suite", () => {
+    beforeEach(() => {
+        setLanguage("en");
+    });
+
+    afterEach(() => {
+        setLanguage(initialLanguage || "en");
+    });
+
     it("refreshes the alert when the same wrong passcode is submitted twice", () => {
         render(<PasswordUnlock onUnlock={vi.fn()} />);
         const input = screen.getByRole("textbox");
@@ -192,30 +220,30 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
 
         it("associates the Recipient Name label with its input", () => {
             render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
-            fireEvent.click(screen.getByRole("button", { name: /Customize Surprise/i }));
+            fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
 
-            expect(screen.getByLabelText("Recipient Name")).toHaveAttribute("id");
+            expectLabelToControl("Recipient Name", "textbox");
         });
 
         it("associates the Relationship label with its select", () => {
             render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
-            fireEvent.click(screen.getByRole("button", { name: /Customize Surprise/i }));
+            fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
 
-            expect(screen.getByLabelText("Relationship")).toHaveAttribute("id");
+            expectLabelToControl("Relationship", "combobox");
         });
 
         it("associates the Language label with its select", () => {
             render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
-            fireEvent.click(screen.getByRole("button", { name: /Customize Surprise/i }));
+            fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
 
-            expect(screen.getByLabelText("Language")).toHaveAttribute("id");
+            expectLabelToControl("Language", "combobox");
         });
 
         it("associates the Sender Name label with its input", () => {
             render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
-            fireEvent.click(screen.getByRole("button", { name: /Customize Surprise/i }));
+            fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
 
-            expect(screen.getByLabelText("Your Name (Optional)")).toHaveAttribute("id");
+            expectLabelToControl("Your Name (Optional)", "textbox");
         });
     });
 });
