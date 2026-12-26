@@ -142,6 +142,18 @@ describe("Scenes with exit animations", () => {
         expect(screen.getByText("Copy")).toBeInTheDocument();
     });
 
+    it("resets the share form when the dialog reopens before it has faded out", () => {
+        const { rerender } = render(<ShareCelebrationModal isOpen onClose={() => {}} />);
+        fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
+        fireEvent.change(screen.getByDisplayValue("Aria"), { target: { value: "Someone else" } });
+        rerender(<ShareCelebrationModal isOpen={false} onClose={() => {}} />);
+        setConfig({ name: "Mina" });
+        rerender(<ShareCelebrationModal isOpen onClose={() => {}} />);
+        fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
+        expect(screen.getByDisplayValue("Mina")).toBeInTheDocument();
+        expect(screen.queryByDisplayValue("Someone else")).toBeNull();
+    });
+
     it("does not copy the link once the share dialog is closing", async () => {
         const writeText = stubClipboard();
         const { rerender } = render(<ShareCelebrationModal isOpen onClose={() => {}} />);

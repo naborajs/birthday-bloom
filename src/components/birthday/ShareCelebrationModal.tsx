@@ -23,7 +23,7 @@ interface ShareCelebrationModalProps {
   onClose: () => void;
 }
 
-// The dialog is mounted on each open, so its form always starts from the current config
+// The dialog is mounted on each open, so its form starts from the current config
 export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ isOpen, onClose }) => (
   <AnimatePresence>
     {isOpen && <ShareCelebrationDialog key="share-dialog" onClose={onClose} />}
@@ -43,6 +43,18 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
   const [copyResult, setCopyResult] = useState<{ url: string; copied: boolean } | null>(null);
   const isPresent = useIsPresent();
   const [activeTab, setActiveTab] = useState<'share' | 'customize'>('share');
+  const [wasPresent, setWasPresent] = useState(isPresent);
+  if (isPresent !== wasPresent) {
+    setWasPresent(isPresent);
+    // Reopened before the exit animation ended: this is still the old instance, so reset it by hand
+    if (isPresent) {
+      setCustomName(config.name || '');
+      setCustomRel(config.relationship || 'partner');
+      setCustomLang((language as SupportedLanguage) || 'en');
+      setCustomSender(config.senderName || '');
+      setActiveTab('share');
+    }
+  }
   const idPrefix = useId();
   const recipientNameId = `${idPrefix}-recipient-name`;
   const relationshipId = `${idPrefix}-relationship`;
