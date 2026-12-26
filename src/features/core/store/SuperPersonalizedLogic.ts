@@ -89,18 +89,21 @@ export const getBigWishes = (
         return HINDI_BIG_WISHES(name, relationship, interests);
     }
 
+    // With an empty name, the wishes are written without one instead of leaving ", ." or a doubled name.
+    const hasName = name.trim().length > 0;
+    const nameTail = hasName ? `, ${name}` : "";
     const wishes = [
-        { emoji: "🚀", wish: `May your ${name} brand reach new galaxies this year!` },
-        { emoji: "💎", wish: `You are a diamond in the rough, ${name}. Stay precious.` }
+        { emoji: "🚀", wish: hasName ? `May your ${name} brand reach new galaxies this year!` : `May this year reach new galaxies!` },
+        { emoji: "💎", wish: `You are a diamond in the rough${hasName ? `, ${name}` : ""}. Stay precious.` }
     ];
     if (relationship === 'partner') {
         wishes.push(
-            { emoji: "❤️", wish: `Every heartbeat of mine is a wish for your happiness, ${name}.` },
+            { emoji: "❤️", wish: `Every heartbeat of mine is a wish for your happiness${nameTail}.` },
             { emoji: "💍", wish: `To many more years of us making the world jealous of our love.` }
         );
     } else if (relationship === 'friend') {
         wishes.push(
-            { emoji: "🔥", wish: `Stay legendary, stay wild, and keep breaking the internet, ${name}!` },
+            { emoji: "🔥", wish: `Stay legendary, stay wild, and keep breaking the internet${nameTail}!` },
             { emoji: "🍻", wish: `To the nights we won't remember and the friend I'll never forget.` }
         );
     }
@@ -109,7 +112,7 @@ export const getBigWishes = (
         wishes.push({ emoji: "🏎️", wish: `May your life accelerate from 0 to 100 in pure happiness this year!` });
     }
     if (interests.some(i => i.toLowerCase().includes('coding'))) {
-        wishes.push({ emoji: "💻", wish: `May your life have zero bugs and infinite features, ${name}!` });
+        wishes.push({ emoji: "💻", wish: `May your life have zero bugs and infinite features${nameTail}!` });
     }
     return wishes;
 };

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, cleanup } from "@testing-library/react";
 import { WishDeck } from "@/components/birthday/WishDeck";
+import { FinalSurprise } from "@/components/birthday/FinalSurprise";
 import {
     WISH_TEMPLATES,
     getWishDeck,
@@ -36,6 +37,23 @@ describe("Wish Templates Data Model", () => {
     it("falls back to family templates if an unknown relationship is provided", () => {
         const deck = getWishDeck("unknown" as unknown as RelationshipType, "Sam");
         expect(deck.length).toBeGreaterThan(0);
+    });
+
+    it("leaves no stray punctuation when the recipient name is empty", () => {
+        for (const rel of relationships) {
+            const deck = getWishDeck(rel, "");
+            deck.forEach((card) => {
+                expect(card.text).not.toMatch(/,\s*[.!?,]|\s,|\bTo\s*,|^\s*,|\s{2,}/);
+            });
+        }
+    });
+
+    it("leaves no {name} placeholder in any template when the name is empty", () => {
+        for (const rel of relationships) {
+            getWishDeck(rel, "").forEach((card) => {
+                expect(card.text).not.toContain("{name}");
+            });
+        }
     });
 
     it("defines WRITE_YOUR_OWN_CARD with expected defaults", () => {
@@ -194,6 +212,19 @@ describe("WishDeck Component", () => {
         unmountFr();
     });
 
+    it("leaves no stray punctuation in the rendered deck when the name is empty", () => {
+        vi.useFakeTimers();
+        useBirthdayStore.setState({
+            config: { ...useBirthdayStore.getState().config, name: "" },
+        });
+        const { container } = render(<WishDeck />);
+        act(() => {
+            vi.advanceTimersByTime(60000);
+        });
+        const text = container.textContent ?? "";
+        expect(text).not.toMatch(/,\s*[.!?,]|\s,|\bTo\s*,/);
+    });
+
     it("executes release flow and transitions to done state", async () => {
         act(() => {
             render(<WishDeck />);
@@ -206,5 +237,34 @@ describe("WishDeck Component", () => {
         act(() => {
             fireEvent.click(useWishBtn);
         });
+    });
+});
+
+describe("FinalSurprise with an empty name", () => {
+    beforeEach(() => {
+        // framer-motion's viewport feature needs IntersectionObserver, which jsdom does not provide.
+        vi.stubGlobal("IntersectionObserver", class {
+            observe() {}
+            unobserve() {}
+            disconnect() {}
+        });
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        cleanup();
+        useBirthdayStore.setState({
+            config: { ...useBirthdayStore.getState().config, name: "Alex" },
+        });
+    });
+
+    it("leaves no stray punctuation in the rendered greeting when the name is empty", () => {
+        useBirthdayStore.setState({
+            config: { ...useBirthdayStore.getState().config, name: "", language: "en" },
+        });
+        const { container } = render(<FinalSurprise />);
+        const text = container.textContent ?? "";
+        expect(text).toContain("Happy Birthday once again");
+        expect(text).not.toMatch(/,\s*[.!?,]|\s,|\bTo\s*,|,\s*You\b/);
     });
 });
