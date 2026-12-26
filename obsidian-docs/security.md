@@ -30,6 +30,7 @@ To protect intimate birthday greetings, Birthday Bloom provides a client-side pa
 2. **Format Hinting**: `VITE_PASSWORD_FORMAT` (e.g., `MMDD`, `YYYY`, `WORD`) renders interactive hint placeholders for the recipient.
 3. **Client-Side Comparison**: Passcode validation occurs entirely in memory within the client execution thread. Failed attempts trigger shake animations and hint disclosures without network requests.
 4. **Bypass Mechanics**: If `VITE_PASSWORD_REQUIRED=false` (or unset) and no URL passcode is supplied, the state machine smoothly auto-bypasses the lock screen directly to `intro`.
+5. **Lock Precedence**: A lock set in the environment (`VITE_PASSWORD_REQUIRED=true`, or a `VITE_PASSWORD` without `VITE_PASSWORD_REQUIRED=false`) always wins. `?lock=false`, `?password=`, `?phase=main` and the splash Skip button cannot bypass it, and a custom `VITE_PASSWORD` is the only passcode accepted.
 
 > [!WARNING]
 > Because Birthday Bloom is a client-side static web application, environment variables prefixed with `VITE_` and URL query parameters are decoded in the browser. Do NOT use this passcode mechanism to store financial credentials, cryptographic secrets, or sensitive private keys.

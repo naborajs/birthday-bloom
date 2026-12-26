@@ -65,8 +65,8 @@ npm.cmd run dev  # PowerShell
 | **Animation** | `VITE_ANIMATION_INTENSITY` | — | `low` \| `medium` \| `high` | `high` | Particle and effect density. |
 | **Animation** | `VITE_PARTICLE_COUNT` | — | number (e.g. `25`) | `25` | Base particle count for ambient background canvases. |
 | **Accessibility** | `VITE_REDUCED_MOTION` | — | boolean (`true` \| `false`) | `false` | **Active runtime option**: Enforces reduced motion in `useBirthdayStore.ts` and `CakeCutting.tsx`, disabling complex spring physics, 3D tilts, and intensive particle bursts. |
-| **Security** | `VITE_PASSWORD_REQUIRED` | — | boolean (`true` \| `false`) | `false` | Force enables passcode challenge before unlocking celebration. |
-| **Security** | `VITE_PASSWORD` | — | string | `""` | Manual passcode string override (case-insensitive). |
+| **Security** | `VITE_PASSWORD_REQUIRED` | — | boolean (`true` \| `false`) | `false` | Force enables passcode challenge before unlocking celebration. URL parameters cannot switch it off. |
+| **Security** | `VITE_PASSWORD` | — | string | `""` | Manual passcode string override (case-insensitive). When set, birthday dates no longer unlock the page. |
 | **Security** | `VITE_PASSWORD_HINT` | — | string | `""` | Custom hint message displayed on passcode screen. |
 | **Security** | `VITE_PASSWORD_FORMAT` | — | `MMDD` \| `DDMM` \| `YYYYMMDD` \| `YYYY-MM-DD` \| `MM-DD` \| `DD-MM` \| `YYYY` | `MMDD` | Format rule to auto-derive passcode from `VITE_BIRTHDAY_DATE` when `VITE_PASSWORD` is unset. |
 | **Family** | `VITE_FAMILY_MEMBER_TYPE` | — | `brother` \| `sister` \| `father` \| `mother` \| `grandfather` \| `grandmother` \| `uncle` \| `aunt` \| `cousin` \| `son` \| `daughter` \| `guardian` \| `friend` \| `custom` | `friend` | Selects specialized family profile template archetype. |

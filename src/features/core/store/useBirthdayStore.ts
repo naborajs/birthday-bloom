@@ -15,6 +15,7 @@ import {
 } from './relationshipUtils';
 import { normalizeLanguage } from '@/i18n/languageUtils';
 import { normalizeImageUrl } from '@/utils/mediaUtils';
+import { resolvePasswordLock } from '@/utils/password';
 
 export type { RelationshipType, GenderType };
 export interface BirthdayConfig {
@@ -303,6 +304,12 @@ const envFamilyProfile = envFamilyProfileJson ??
         })
         : undefined);
 const urlOverrides = parseBirthdayUrlParams();
+const passwordLock = resolvePasswordLock(urlOverrides, {
+    password: envPassword,
+    passwordRequired: envPasswordRequired,
+    birthdayDate: envDate,
+    passwordFormat: envPasswordFormat,
+});
 
 export const useBirthdayStore = create<BirthdayStore>((set, get) => ({
     config: {
@@ -338,10 +345,10 @@ export const useBirthdayStore = create<BirthdayStore>((set, get) => ({
         finalVideoUrl: envFinalVideo,
         specialMemories: envMemories,
         familyProfile: envFamilyProfile,
-        password: urlOverrides.password !== undefined ? urlOverrides.password : envPassword,
+        password: passwordLock.password,
         passwordHint: urlOverrides.passwordHint !== undefined ? urlOverrides.passwordHint : envPasswordHint,
         passwordFormat: envPasswordFormat,
-        passwordRequired: urlOverrides.passwordRequired !== undefined ? urlOverrides.passwordRequired : envPasswordRequired,
+        passwordRequired: passwordLock.passwordRequired,
     },
     getAnimationPacing: () => {
         const { relationship, animationSpeed } = get().config;

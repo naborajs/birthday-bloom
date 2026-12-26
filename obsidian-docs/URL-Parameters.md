@@ -16,8 +16,9 @@ Birthday Bloom supports dynamic zero-config personalization via URL query parame
 | `rel` | `r` | `'partner' \| 'friend' \| 'family' \| 'crush' \| 'sibling' \| 'parent' \| 'colleague' \| 'mentor' \| 'general'` | `'general'` | Relationship preset governing emotional letter style, tone, and emoji accents. | `?rel=partner` |
 | `template` | `t` | `'romantic' \| 'fun' \| 'elegant' \| 'cyberpunk' \| 'minimal' \| 'sunset'` | `'fun'` | Theme aesthetic and visual styling. | `?template=romantic` |
 | `lang` | `l` | `'en' \| 'bn' \| 'hi' \| 'fr'` | `'en'` | Interface localization language (English, Bengali, Hindi, French). | `?lang=fr` |
-| `phase` | — | `'splash' \| 'unlock' \| 'intro' \| 'main'` | `'splash'` | Direct stage jump parameter, allowing testing or direct links to specific celebration phases. | `?phase=main` |
-| `pass` | `password` \| `lock` \| `p` | `string` | `""` | Passcode required to unlock the birthday experience. | `?pass=0714` |
+| `phase` | — | `'splash' \| 'unlock' \| 'intro' \| 'main'` | `'splash'` | Direct stage jump parameter, allowing testing or direct links to specific celebration phases. While the password lock is on, every value except `splash` opens the unlock screen. | `?phase=main` |
+| `pass` | `password` | `string` | `""` | Passcode required to unlock the birthday experience. Ignored when the environment already locks the page. | `?pass=0714` |
+| `lock` | `locked` | `boolean` | `false` | Turns the lock on for this link. Without `pass`, the passcode is `VITE_PASSWORD` or the birthday date; if neither exists, `lock` is ignored. `lock=false` cannot switch off a lock set in the environment. | `?lock=true` |
 | `passwordHint` | `hint` | `string` | `""` | Custom hint displayed in the passcode unlock gate when the user clicks "Need Hint?". | `?hint=Our+Anniversary` |
 | `color` | `c` | `hex string` | `"#ff0080"` | Custom primary accent color (hex format, without `#` or with `%23`). | `?color=ff0080` |
 | `sender` | `s` | `string` | `""` | Name of the person giving or sending the surprise. | `?sender=Alex` |
