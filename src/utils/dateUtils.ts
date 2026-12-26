@@ -34,17 +34,14 @@ export const parseRawBirthdayDate = (rawDate: string | null | undefined): Parsed
         const val1 = parseInt(mdMatch[1], 10);
         const val2 = parseInt(mdMatch[2], 10);
         const currentYear = String(new Date().getFullYear());
-        if (val1 > 12) {
-            return {
-                year: currentYear,
-                month: String(val2).padStart(2, '0'),
-                day: String(val1).padStart(2, '0'),
-            };
-        }
+        const month = val1 > 12 ? val2 : val1;
+        const day = val1 > 12 ? val1 : val2;
+        // Reject out-of-range month/day values such as 99/99.
+        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
         return {
             year: currentYear,
-            month: String(val1).padStart(2, '0'),
-            day: String(val2).padStart(2, '0'),
+            month: String(month).padStart(2, '0'),
+            day: String(day).padStart(2, '0'),
         };
     }
     return null;

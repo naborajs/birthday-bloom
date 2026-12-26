@@ -180,6 +180,10 @@ describe("Adversarial Stress Test: password.ts", () => {
       expect(parseRawBirthdayDate("abc/def/ghi")).toBeNull();
     });
 
+    it("rejects out-of-range month/day values such as 99/99", () => {
+      expect(parseRawBirthdayDate("99/99")).toBeNull();
+    });
+
     it("parses ISO strings with time components, Z suffix, and TH separator", () => {
       const resZ = parseRawBirthdayDate("1996-11-23T14:30:00Z");
       expect(resZ).not.toBeNull();
