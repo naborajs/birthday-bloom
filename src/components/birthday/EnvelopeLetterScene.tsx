@@ -5,6 +5,7 @@ import { useSoundManager } from "./SoundManager";
 import { useTranslation } from "@/i18n";
 import { Heart, Sparkles, ArrowRight } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useTimers } from "@/hooks/use-timers";
 import { getHighlySpecificLetter } from "@/features/core/store/SuperPersonalizedLogic";
 import { getTemplateEmojiKit } from "@/config/emojiKits";
 import { splitGraphemes } from "@/utils/textUtils";
@@ -29,6 +30,7 @@ export const EnvelopeLetterScene = ({
     const { playPop, playWhoosh, playType } = useSoundManager();
     const { isHindi, isBengali, isFrench, language } = useTranslation();
     const isMobile = useIsMobile();
+    const { addTimer } = useTimers();
     const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const relationship = config.relationship || "partner";
@@ -172,7 +174,7 @@ export const EnvelopeLetterScene = ({
             navigator.vibrate([40, 60, 40]);
         }
 
-        setTimeout(() => {
+        addTimer(() => {
             setIsExtracted(true);
             playWhoosh();
         }, 900);

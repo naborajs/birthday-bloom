@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import confetti from "canvas-confetti";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 
@@ -7,6 +7,16 @@ export const useConfetti = () => {
     const bindCanvas = useCallback((canvas: HTMLCanvasElement | null) => {
         dialogFire.current?.reset();
         dialogFire.current = canvas ? confetti.create(canvas, { resize: true }) : null;
+    }, []);
+
+    // One cancel function per running cannon or celebration, called when the component unmounts
+    const runningRef = useRef(new Set<() => void>());
+    useEffect(() => {
+        const running = runningRef.current;
+        return () => {
+            running.forEach((cancel) => cancel());
+            running.clear();
+        };
     }, []);
 
     const reducedMotionStore = useBirthdayStore((state) => state.config.reducedMotion);
@@ -32,6 +42,9 @@ export const useConfetti = () => {
         const end = Date.now() + (isMobile ? 1200 : 2000);
         const minInterval = isMobile ? 80 : 45;
         let lastFire = 0;
+        let frame = 0;
+        const cancel = () => cancelAnimationFrame(frame);
+        runningRef.current.add(cancel);
         const fire = () => {
             const now = Date.now();
             if (now - lastFire >= minInterval) {
@@ -56,7 +69,9 @@ export const useConfetti = () => {
                 });
             }
             if (now < end)
-                requestAnimationFrame(fire);
+                frame = requestAnimationFrame(fire);
+            else
+                runningRef.current.delete(cancel);
         };
         fire();
     }, [isMobile, isReducedMotion]);
@@ -116,7 +131,7 @@ export const useConfetti = () => {
             scalar: isMobile ? 0.85 : 1.15,
             disableForReducedMotion: isReducedMotion,
         });
-        setTimeout(() => {
+        const burstTimer = setTimeout(() => {
             if (dialog !== dialogFire.current) return;
             fire({
                 particleCount: isMobile ? 35 : 75,
@@ -163,10 +178,19 @@ export const useConfetti = () => {
                 });
             }
             if (now < end) {
-                requestAnimationFrame(glitterRain);
+                frame = requestAnimationFrame(glitterRain);
+            } else {
+                runningRef.current.delete(cancel);
             }
         };
-        setTimeout(glitterRain, 150);
+        const glitterTimer = setTimeout(glitterRain, 150);
+        let frame = 0;
+        const cancel = () => {
+            clearTimeout(burstTimer);
+            clearTimeout(glitterTimer);
+            cancelAnimationFrame(frame);
+        };
+        runningRef.current.add(cancel);
     }, [isMobile, isReducedMotion]);
     return useMemo(() => ({
         dialogCanvas: <canvas ref={bindCanvas} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[120] h-full w-full" />,
