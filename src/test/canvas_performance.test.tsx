@@ -122,6 +122,18 @@ describe("celebration canvases", () => {
             expect(setHeight).toHaveBeenCalledTimes(1);
             expect([canvas.width, canvas.height]).toEqual([800, 390]);
         });
+
+        it("aims at the visible part of the screen after the window gets shorter", () => {
+            setViewport(1280, 1080);
+            render(<PremiumFireworks runKey={1} />);
+            setViewport(1280, 390);
+            window.dispatchEvent(new Event("resize"));
+            act(() => vi.advanceTimersByTime(200));
+            untilExplosion();
+            // Math.random() is 0, so the burst is at 16% of the height: 62px here, 173px for the old height.
+            const [, , y, , size] = context.drawImage.mock.calls[0];
+            expect(y + size / 2).toBeLessThan(100);
+        });
     });
 
     describe("HeartProgression", () => {

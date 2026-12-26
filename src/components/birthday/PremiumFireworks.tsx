@@ -109,9 +109,11 @@ export const PremiumFireworks = ({ runKey }: PremiumFireworksProps) => {
                 return;
             const launchPositions = [0.12, 0.28, 0.5, 0.72, 0.88];
             const x = launchPositions[launched % launchPositions.length] * width + (Math.random() - 0.5) * 48;
-            const y = height + 24;
+            // The canvas can be taller than the screen, so aim at the part that is visible.
+            const visibleHeight = window.innerHeight;
+            const y = visibleHeight + 24;
             const targetX = Math.min(width - 40, Math.max(40, x + (Math.random() - 0.5) * width * 0.36));
-            const targetY = height * (0.16 + Math.random() * 0.36);
+            const targetY = visibleHeight * (0.16 + Math.random() * 0.36);
             const speed = isMobile ? 9 : 11;
             const angle = Math.atan2(targetY - y, targetX - x);
             fireworks.push({
