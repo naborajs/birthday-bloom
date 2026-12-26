@@ -8,7 +8,7 @@ import { useTranslation } from "@/i18n";
 import { getBigWishes } from "@/features/core/store/SuperPersonalizedLogic";
 import { getTemplateEmojiKit } from "@/config/emojiKits";
 
-import { isRealImageUrl, normalizeImageUrl, isValidVideoUrl } from "@/utils/mediaUtils";
+import { getGoogleDriveThumbnailUrl, isRealImageUrl, normalizeImageUrl, isValidVideoUrl } from "@/utils/mediaUtils";
 
 export const FinalSurprise = () => {
     const { config } = useBirthdayStore();
@@ -71,9 +71,9 @@ export const FinalSurprise = () => {
                     referrerPolicy="no-referrer"
                     onError={(e) => {
                       const imgEl = e.currentTarget as HTMLImageElement;
-                      const gDriveMatch = imgEl.src.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-                      if (gDriveMatch && !imgEl.src.includes('drive.google.com/thumbnail')) {
-                        imgEl.src = `https://drive.google.com/thumbnail?id=${gDriveMatch[1]}&sz=w1200`;
+                      const thumbnailUrl = getGoogleDriveThumbnailUrl(imgEl.src, 1200);
+                      if (thumbnailUrl) {
+                        imgEl.src = thumbnailUrl;
                         return;
                       }
                       imgEl.style.opacity = '0.35';

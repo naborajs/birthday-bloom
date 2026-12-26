@@ -5,7 +5,7 @@ import { useSoundManager } from "./SoundManager";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useTranslation } from "@/i18n";
 import { getTemplateEmojiKit } from "@/config/emojiKits";
-import { normalizeImageUrl } from "@/utils/mediaUtils";
+import { getGoogleDriveThumbnailUrl, normalizeImageUrl } from "@/utils/mediaUtils";
 import { splitGraphemes } from "@/utils/textUtils";
 import { DEFAULT_SITE_URL } from "@/utils/urlUtils";
 import {
@@ -631,10 +631,9 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                                 alt={contactName}
                                                 referrerPolicy="no-referrer"
                                                 onError={(e) => {
-                                                    const currentSrc = e.currentTarget.src;
-                                                    const gDriveMatch = currentSrc.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-                                                    if (gDriveMatch && !currentSrc.includes("drive.google.com/thumbnail")) {
-                                                        e.currentTarget.src = `https://drive.google.com/thumbnail?id=${gDriveMatch[1]}&sz=w400`;
+                                                    const thumbnailUrl = getGoogleDriveThumbnailUrl(e.currentTarget.src, 400);
+                                                    if (thumbnailUrl) {
+                                                        e.currentTarget.src = thumbnailUrl;
                                                         return;
                                                     }
                                                     setAvatarFailed(true);
