@@ -12,6 +12,22 @@ export const parseRawBirthdayDate = (rawDate: string | null | undefined): Parsed
     const clean = rawDate.trim().replace('TH', 'T');
     if (!clean) return null;
 
+    // Fully matched two-part inputs (e.g. "32/12") must be validated before the
+    // Date fallback, which would otherwise accept out-of-range values.
+    const twoPartMatch = clean.match(/^(\d{1,2})[-/](\d{1,2})$/);
+    if (twoPartMatch) {
+        const val1 = parseInt(twoPartMatch[1], 10);
+        const val2 = parseInt(twoPartMatch[2], 10);
+        const month = val1 > 12 ? val2 : val1;
+        const day = val1 > 12 ? val1 : val2;
+        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+        return {
+            year: String(new Date().getFullYear()),
+            month: String(month).padStart(2, '0'),
+            day: String(day).padStart(2, '0'),
+        };
+    }
+
     const dateObj = new Date(clean);
     if (!isNaN(dateObj.getTime())) {
         const year = String(dateObj.getFullYear());
