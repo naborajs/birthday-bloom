@@ -37,6 +37,7 @@ describe('FakeChatScene Component (Instagram DM Style)', () => {
 
     afterEach(() => {
         vi.useRealTimers();
+        vi.unstubAllGlobals();
         MotionGlobalConfig.skipAnimations = false;
     });
 
@@ -147,6 +148,19 @@ describe('FakeChatScene Component (Instagram DM Style)', () => {
         expect(typed.some((text) => text.includes('"जन्म"'))).toBe(true);
         expect(typed.some((text) => text.includes('"जन्"'))).toBe(false);
     });
+
+    it('writes the current domain in the surprise message', async () => {
+        vi.useFakeTimers();
+        vi.stubGlobal('location', { hostname: 'party.example.com', host: 'party.example.com' });
+        MotionGlobalConfig.skipAnimations = true;
+        render(<FakeChatScene onComplete={vi.fn()} />);
+
+        const text = () => document.body.textContent ?? '';
+        for (let i = 0; i < 400 && !text().includes('Open your surprise: party.example.com'); i++) {
+            await act(() => vi.advanceTimersByTimeAsync(50));
+        }
+
+        expect(text()).toContain('Open your surprise: party.example.com');
+        expect(text()).not.toContain('vercel.app');
+    });
 });
-
-
