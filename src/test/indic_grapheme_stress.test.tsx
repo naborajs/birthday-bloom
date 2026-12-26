@@ -368,15 +368,18 @@ describe("Adversarial Stress Test: Indic Grapheme Cluster Segmentation & Animati
   });
 
   describe("6. Responsive Layout & CSS Continuity Verification", () => {
-    it("verifies index.css contains Indic font rules, normal letter-spacing, and no text-transform", () => {
+    it("verifies index.html loads Indic fonts and index.css contains Shirorekha continuity rules without duplicate @import", () => {
+      const indexHtmlPath = path.resolve(__dirname, "../../index.html");
+      const indexHtml = fs.readFileSync(indexHtmlPath, "utf-8");
       const indexCssPath = path.resolve(__dirname, "../index.css");
       const indexCss = fs.readFileSync(indexCssPath, "utf-8");
 
-      // Verify Google Fonts import for Bengali and Devanagari
-      expect(indexCss).toContain("Noto+Sans+Bengali");
-      expect(indexCss).toContain("Hind+Siliguri");
-      expect(indexCss).toContain("Noto+Sans+Devanagari");
-      expect(indexCss).toContain("Rozha+One");
+      // Verify Google Fonts link for Bengali and Devanagari in index.html
+      expect(indexHtml).toContain("Noto+Sans+Bengali");
+      expect(indexHtml).toContain("Hind+Siliguri");
+      expect(indexHtml).toContain("Noto+Sans+Devanagari");
+      expect(indexHtml).toContain("Rozha+One");
+      expect(indexCss).not.toContain("fonts.googleapis.com");
 
       // Verify Shirorekha continuity CSS rules
       expect(indexCss).toContain('html[lang="bn"] *');
