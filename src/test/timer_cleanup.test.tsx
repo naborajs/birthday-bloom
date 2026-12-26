@@ -205,6 +205,29 @@ describe("Timer cleanup", () => {
         expect(vi.getTimerCount()).toBe(0);
     });
 
+    it("forgets a celebration that ended because its dialog closed", () => {
+        const Harness = () => {
+            const [open, setOpen] = useState(true);
+            const { dialogCanvas, fireCinematicCelebration } = useConfetti();
+            return (<>
+                <button onClick={fireCinematicCelebration}>fire</button>
+                <button onClick={() => setOpen(false)}>close</button>
+                {open && dialogCanvas}
+            </>);
+        };
+        const { unmount } = render(<Harness />);
+        fireEvent.click(screen.getByText("fire"));
+        advance(200);
+        fireEvent.click(screen.getByText("close"));
+        advance(200);
+        expect(vi.getTimerCount()).toBe(0);
+        // Unmounting cancels only what is still registered.
+        const cancelFrame = vi.spyOn(window, "cancelAnimationFrame");
+        unmount();
+        expect(cancelFrame).not.toHaveBeenCalled();
+        cancelFrame.mockRestore();
+    });
+
     it.each([
         ["after a tap", ["splash", "skip"]],
         ["before a tap", ["skip", "splash"]],

@@ -160,7 +160,11 @@ export const useConfetti = () => {
         let lastFire = 0;
         const glitterColors = ["#ffd700", "#ffffff", "#ffeaa7", "#ffe3e3"];
         const glitterRain = () => {
-            if (dialog !== dialogFire.current) return;
+            if (dialog !== dialogFire.current) {
+                cancel();
+                runningRef.current.delete(cancel);
+                return;
+            }
             const now = Date.now();
             if (now - lastFire >= minInterval) {
                 lastFire = now;
