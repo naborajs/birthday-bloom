@@ -9,9 +9,9 @@ import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 const initialLanguage = useBirthdayStore.getState().config.language;
 
 const setLanguage = (language: string) => {
-    useBirthdayStore.setState((state) => ({
+    act(() => useBirthdayStore.setState((state) => ({
         config: { ...state.config, language },
-    }));
+    })));
 };
 
 const getSelectWithOption = (value: string): HTMLSelectElement => {
@@ -153,7 +153,8 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
     });
 
     describe("PhotoGallery", () => {
-        const { config } = useBirthdayStore.getState();
+        let config: ReturnType<typeof useBirthdayStore.getState>["config"];
+        beforeEach(() => { config = useBirthdayStore.getState().config; });
         afterEach(() => { act(() => useBirthdayStore.setState({ config })); });
 
         it("only handles arrows within the gallery and enlarged view", () => {
@@ -247,6 +248,18 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
 
             const languageSelect = getSelectWithOption("fr");
             expectLabelForControl("Language", languageSelect);
+        });
+
+        it("associates all customization labels in French", () => {
+            setLanguage("fr");
+            render(<ShareCelebrationModal isOpen onClose={vi.fn()} />);
+            fireEvent.keyDown(screen.getByRole("tab", { name: "Partager Maintenant" }), { key: "ArrowRight" });
+            expect(screen.getByRole("tab", { name: "Créer pour Quelqu'un" })).toHaveFocus();
+
+            expectLabelForControl("Nom du Destinataire", screen.getByPlaceholderText("e.g. Sophia, Rahul, Ananya"));
+            expectLabelForControl("Relation", getSelectWithOption("partner"));
+            expectLabelForControl("Langue", getSelectWithOption("fr"));
+            expectLabelForControl("Votre Nom (Expéditeur)", screen.getByPlaceholderText("e.g. Alex"));
         });
 
         it("associates the Sender Name label with its input", () => {
