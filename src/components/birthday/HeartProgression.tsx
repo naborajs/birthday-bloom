@@ -65,7 +65,6 @@ const FourCornerMerge = ({ onDone }: {
     const fluffyHighlightId = `${uid}-fluffyHeartHighlight`;
     const fluffyRimId = `${uid}-fluffyHeartRim`;
     const [phase, setPhase] = useState<"fly-in" | "merging" | "merged" | "pop" | "text">("fly-in");
-    const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const rafRef = useRef<number>(0);
     const { name } = useBirthdayStore(state => state.config);
@@ -109,25 +108,38 @@ const FourCornerMerge = ({ onDone }: {
         if (typeof window === "undefined" || (typeof navigator !== "undefined" && /jsdom/i.test(navigator.userAgent)))
             return undefined;
         const canvas = canvasRef.current;
-        const container = containerRef.current;
-        if (!canvas || !container)
+        if (!canvas)
             return undefined;
         const ctx = canvas.getContext("2d", { alpha: true });
         if (!ctx)
             return undefined;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        // Size canvas to encompass the full ±60vw × ±60vh flight trajectory centered on containerRef
-        const width = Math.max(container.clientWidth || 0, Math.ceil(vw * 1.3));
-        const height = Math.max(container.clientHeight || 0, Math.ceil(vh * 1.3));
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        canvas.style.width = `${width}px`;
-        canvas.style.height = `${height}px`;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
         const particles: TrailParticle[] = [];
+        let width = 0;
+        let height = 0;
+        // One viewport is enough: the hearts fly in from ±60%, so only the off-screen start of each trail is cut
+        const resize = () => {
+            const nextWidth = window.innerWidth;
+            const nextHeight = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, nextWidth < 768 ? 1.5 : 2);
+            const bufferWidth = Math.floor(nextWidth * dpr);
+            const bufferHeight = Math.floor(nextHeight * dpr);
+            // Trails are placed from the canvas center, so keep them there when it moves
+            for (const p of particles) {
+                p.x += (nextWidth - width) / 2;
+                p.y += (nextHeight - height) / 2;
+            }
+            width = nextWidth;
+            height = nextHeight;
+            // Setting the size clears the canvas, even to the same value
+            if (canvas.width !== bufferWidth || canvas.height !== bufferHeight) {
+                canvas.width = bufferWidth;
+                canvas.height = bufferHeight;
+            }
+            canvas.style.width = `${width}px`;
+            canvas.style.height = `${height}px`;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+
         let particleId = 0;
         let active = true;
         let lastSpawn = 0;
@@ -148,8 +160,8 @@ const FourCornerMerge = ({ onDone }: {
                 const cy = height / 2;
                 for (let idx = 0; idx < corners.length; idx++) {
                     const c = corners[idx];
-                    const hx = cx + c.dx * vw * rem;
-                    const hy = cy + c.dy * vh * rem;
+                    const hx = cx + c.dx * width * rem;
+                    const hy = cy + c.dy * height * rem;
                     for (let j = 0; j < 2; j++) {
                         particles.push({
                             id: particleId++,
@@ -191,14 +203,17 @@ const FourCornerMerge = ({ onDone }: {
                 rafRef.current = requestAnimationFrame(loop);
             }
         };
+        resize();
+        window.addEventListener("resize", resize);
         rafRef.current = requestAnimationFrame(loop);
         return () => {
             active = false;
             cancelAnimationFrame(rafRef.current);
+            window.removeEventListener("resize", resize);
             ctx.clearRect(0, 0, width, height);
         };
     }, [isMerging, corners]);
-    return (<div ref={containerRef} className="relative flex flex-col items-center justify-center w-full h-full overflow-visible" style={{ minHeight: "300px" }}>
+    return (<div className="relative flex flex-col items-center justify-center w-full h-full overflow-visible" style={{ minHeight: "300px" }}>
       
       {isMerging && (<div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-center pointer-events-none">
           <div className="w-[150%] h-24 opacity-40 animate-pulse" style={{ background: "radial-gradient(ellipse at center, hsla(330,85%,60%,0.45) 0%, transparent 70%)" }}/>
