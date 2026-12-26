@@ -189,5 +189,33 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
             expect(dialog).toHaveAttribute("aria-modal", "true");
             expect(dialog).toHaveAccessibleName(/Share Celebration/);
         });
+
+        it("associates the Recipient Name label with its input", () => {
+            render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
+            fireEvent.click(screen.getByRole("button", { name: /Customize Surprise/i }));
+
+            expect(screen.getByLabelText("Recipient Name")).toHaveAttribute("id");
+        });
+
+        it("associates the Relationship label with its select", () => {
+            render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
+            fireEvent.click(screen.getByRole("button", { name: /Customize Surprise/i }));
+
+            expect(screen.getByLabelText("Relationship")).toHaveAttribute("id");
+        });
+
+        it("associates the Language label with its select", () => {
+            render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
+            fireEvent.click(screen.getByRole("button", { name: /Customize Surprise/i }));
+
+            expect(screen.getByLabelText("Language")).toHaveAttribute("id");
+        });
+
+        it("associates the Sender Name label with its input", () => {
+            render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
+            fireEvent.click(screen.getByRole("button", { name: /Customize Surprise/i }));
+
+            expect(screen.getByLabelText("Your Name (Optional)")).toHaveAttribute("id");
+        });
     });
 });
