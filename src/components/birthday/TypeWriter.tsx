@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { splitGraphemes } from "@/utils/textUtils";
 
 interface TypeWriterProps {
@@ -15,6 +15,10 @@ export const TypeWriter = ({ text, speed = 45, delay = 0, className = "", onComp
     const [currentIndex, setCurrentIndex] = useState(0);
     const [started, setStarted] = useState(false);
     const [done, setDone] = useState(false);
+    const onCompleteRef = useRef(onComplete);
+    useEffect(() => {
+        onCompleteRef.current = onComplete;
+    });
 
     useEffect(() => {
         setCurrentIndex(0);
@@ -35,9 +39,9 @@ export const TypeWriter = ({ text, speed = 45, delay = 0, className = "", onComp
         }
         else {
             setDone(true);
-            onComplete?.();
+            onCompleteRef.current?.();
         }
-    }, [started, currentIndex, graphemes.length, speed, onComplete]);
+    }, [started, currentIndex, graphemes.length, speed]);
 
     if (!started)
         return null;

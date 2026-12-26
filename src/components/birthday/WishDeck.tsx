@@ -8,6 +8,7 @@ import {
 } from "framer-motion";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useTranslation } from "@/i18n";
+import { useTimers } from "@/hooks/use-timers";
 import { getWishDeck, WRITE_YOUR_OWN_CARD, type WishTemplate } from "@/config/wishTemplates";
 import { splitGraphemes } from "@/utils/textUtils";
 import { Heart, X, Send, Pencil, RotateCcw } from "lucide-react";
@@ -243,6 +244,7 @@ export const WishDeck = () => {
         [deck]
     );
 
+    const { addTimer } = useTimers();
     const [currentIndex, setCurrentIndex] = useState(0);
     const [phase, setPhase] = useState<DeckPhase>("browsing");
     const [selectedWish, setSelectedWish] = useState<WishTemplate | null>(null);
@@ -287,11 +289,11 @@ export const WishDeck = () => {
 
     const swipeLeft = useCallback(() => {
         setExitDirection("left");
-        setTimeout(() => {
+        addTimer(() => {
             setCurrentIndex((prev) => Math.min(prev + 1, deck.length - 1));
             setExitDirection(null);
         }, 350);
-    }, [deck.length]);
+    }, [deck.length, addTimer]);
 
     const swipeRight = useCallback(() => {
         const wish = deck[currentIndex];
@@ -336,7 +338,7 @@ export const WishDeck = () => {
         setReleaseParticles(particles);
 
         // End after animation
-        setTimeout(() => {
+        addTimer(() => {
             setPhase("done");
             setReleaseParticles([]);
         }, 2200);
@@ -352,7 +354,8 @@ export const WishDeck = () => {
     // Focus textarea on customize mode
     useEffect(() => {
         if (phase === "customizing" && textareaRef.current) {
-            setTimeout(() => textareaRef.current?.focus(), 100);
+            const timer = setTimeout(() => textareaRef.current?.focus(), 100);
+            return () => clearTimeout(timer);
         }
     }, [phase]);
 

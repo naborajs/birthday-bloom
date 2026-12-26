@@ -7,6 +7,7 @@ import { HINDI_SPECIAL_QUOTES } from "@/config/hindiTemplates";
 import { BENGALI_SPECIAL_QUOTES } from "@/config/bengaliTemplates";
 import { FRENCH_SPECIAL_QUOTES } from "@/config/frenchTemplates";
 import { useTranslation } from "@/i18n";
+import { useTimers } from "@/hooks/use-timers";
 import { isRealImageUrl, normalizeImageUrl } from "@/utils/mediaUtils";
 
 interface HeartTreeProps { delay?: number; }
@@ -116,6 +117,7 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
     const heartSheenId = `${uid}-hs`;
     const [stage, setStage] = useState(0);
     const [activeMsg, setActiveMsg] = useState<string | null>(null);
+    const { addTimer, clearTimers } = useTimers();
     const [isInView, setIsInView] = useState(() => (
         typeof window === "undefined" ||
         typeof IntersectionObserver === "undefined" ||
@@ -229,7 +231,9 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
         const quoteFromTemplate = quotesPool.length > 0 ? quotesPool[Math.floor(i / 2) % quotesPool.length] : undefined;
         setActiveMsg(i % 2 === 0 && quoteFromTemplate ? quoteFromTemplate : (messages[i] ?? quoteFromTemplate ?? messages[0]));
         playPop();
-        setTimeout(() => setActiveMsg(null), 5000);
+        // The previous leaf must not hide this message early
+        clearTimers();
+        addTimer(() => setActiveMsg(null), 5000);
     };
 
     return (
