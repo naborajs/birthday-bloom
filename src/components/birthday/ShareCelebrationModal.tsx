@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence, useIsPresent } from 'framer-motion';
 import { useBirthdayStore, type RelationshipType } from '@/features/core/store/useBirthdayStore';
 import { useTranslation, type SupportedLanguage } from '@/i18n';
 import { Modal } from './Modal';
@@ -23,7 +23,14 @@ interface ShareCelebrationModalProps {
   onClose: () => void;
 }
 
-export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ isOpen, onClose }) => {
+// The dialog is mounted on each open, so its form starts from the current config
+export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ isOpen, onClose }) => (
+  <AnimatePresence>
+    {isOpen && <ShareCelebrationDialog key="share-dialog" onClose={onClose} />}
+  </AnimatePresence>
+);
+
+const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose'>> = ({ onClose }) => {
   const { config } = useBirthdayStore();
   const { language, isBengali, isHindi, isFrench } = useTranslation();
   
@@ -34,7 +41,20 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
   );
   const [customSender, setCustomSender] = useState(config.senderName || '');
   const [copyResult, setCopyResult] = useState<{ url: string; copied: boolean } | null>(null);
+  const isPresent = useIsPresent();
   const [activeTab, setActiveTab] = useState<'share' | 'customize'>('share');
+  const [wasPresent, setWasPresent] = useState(isPresent);
+  if (isPresent !== wasPresent) {
+    setWasPresent(isPresent);
+    // Reopened before the exit animation ended: this is still the old instance, so reset it by hand
+    if (isPresent) {
+      setCustomName(config.name || '');
+      setCustomRel(config.relationship || 'partner');
+      setCustomLang((language as SupportedLanguage) || 'en');
+      setCustomSender(config.senderName || '');
+      setActiveTab('share');
+    }
+  }
   const idPrefix = useId();
   const recipientNameId = `${idPrefix}-recipient-name`;
   const relationshipId = `${idPrefix}-relationship`;
@@ -98,14 +118,14 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
   const copied = copyResult?.url === activeShareUrl ? copyResult.copied : undefined;
   useEffect(() => {
     if (!copyResult) return;
-    if (!isOpen || copyResult.url !== activeShareUrl) {
+    if (!isPresent || copyResult.url !== activeShareUrl) {
       setCopyResult(null);
       return;
     }
     if (!copyResult.copied) return;
     const timer = setTimeout(() => setCopyResult(null), 2500);
     return () => clearTimeout(timer);
-  }, [copyResult, activeShareUrl, isOpen]);
+  }, [copyResult, activeShareUrl, isPresent]);
 
   const handleCopyLink = async () => {
     try {
@@ -163,11 +183,13 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
     openShareWindow(url);
   };
 
-  if (!isOpen) return null;
-
   return (
     <Modal aria-labelledby="share-modal-title" onDismiss={onClose}>
-      <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+      <div
+        className="fixed inset-0 z-[120] flex items-center justify-center p-4"
+        // The closed dialog is still on screen while it fades out, but must not copy or share any more
+        onClickCapture={(e) => { if (!isPresent) e.stopPropagation(); }}
+      >
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}

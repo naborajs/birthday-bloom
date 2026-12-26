@@ -1,6 +1,7 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useTimers } from "@/hooks/use-timers";
 import { useConfetti } from "./Confetti";
 import { Balloons } from "./Balloons";
 import { Sparkles } from "./Sparkles";
@@ -32,9 +33,11 @@ export const MainBirthday = () => {
         x: number;
     }[]>([]);
     const [cakeClicks, setCakeClicks] = useState(0);
+    const cakeClicksRef = useRef(0);
     const [megaSurprise, setMegaSurprise] = useState(false);
     const [giftStage, setGiftStage] = useState<'closed' | 'party' | 'open'>('closed');
     const [shareOpen, setShareOpen] = useState(false);
+    const { addTimer } = useTimers();
     const { fireConfetti, fireCannon, fireStars } = useConfetti();
     const gift = useConfetti();
     const { playReveal, playPop, playBoom, setBgVolume } = useSoundManager();
@@ -92,10 +95,13 @@ export const MainBirthday = () => {
     }, [giftStage, gift]);
     useEffect(() => {
         setBgVolume(0.4);
-        setTimeout(() => setVisible(true), 100);
-        setTimeout(() => { playBoom(); }, 600);
-        setTimeout(() => { playReveal(); }, 1200);
-        setTimeout(() => { fireCannon(); playBoom(); }, 2000);
+        const timers = [
+            setTimeout(() => setVisible(true), 100),
+            setTimeout(() => { playBoom(); }, 600),
+            setTimeout(() => { playReveal(); }, 1200),
+            setTimeout(() => { fireCannon(); playBoom(); }, 2000),
+        ];
+        return () => timers.forEach(clearTimeout);
     }, [playReveal, playBoom, setBgVolume, fireCannon]);
     const addEmoji = () => {
         if (typeof navigator !== 'undefined' && navigator.vibrate)
@@ -118,13 +124,12 @@ export const MainBirthday = () => {
             x: 20 + Math.random() * 60,
         };
         setEmojis((prev) => [...prev, newEmoji]);
-        setTimeout(() => setEmojis((prev) => prev.filter((e) => e.id !== newEmoji.id)), 2000);
+        addTimer(() => setEmojis((prev) => prev.filter((e) => e.id !== newEmoji.id)), 2000);
     };
     const handleCakeClick = () => {
         addEmoji();
-        const newCount = cakeClicks + 1;
-        setCakeClicks(newCount);
-        if (newCount === 7) {
+        cakeClicksRef.current += 1;
+        if (cakeClicksRef.current === 7) {
             setMegaSurprise(true);
             playBoom();
             playReveal();
@@ -133,9 +138,10 @@ export const MainBirthday = () => {
             fireConfetti({ particleCount: isMobile ? 120 : 500, spread: isMobile ? 140 : 200 });
             if (typeof navigator !== 'undefined' && navigator.vibrate)
                 navigator.vibrate([100, 50, 100, 50, 300]);
-            setTimeout(() => setMegaSurprise(false), 3000);
-            setCakeClicks(0);
+            addTimer(() => setMegaSurprise(false), 3000);
+            cakeClicksRef.current = 0;
         }
+        setCakeClicks(cakeClicksRef.current);
     };
     const containerVariants = {
         hidden: { opacity: 0 },
@@ -316,7 +322,7 @@ export const MainBirthday = () => {
             { label: isFrench ? "🎊 Canon !" : isBengali ? "🎊 কামান!" : isHindi ? "🎊 तोप!" : "🎊 Cannon!", color: primaryColor, action: fireCannon },
             { label: isFrench ? "🎈 Fête !" : isBengali ? "🎈 পার্টি!" : isHindi ? "🎈 पार्टी!" : "🎈 Party!", color: "hsl(45, 100%, 50%)", action: fireConfetti },
             { label: isFrench ? "💫 Amour !" : isBengali ? "💫 ভালোবাসা!" : isHindi ? "💫 प्यार!" : "💫 Love!", color: "hsl(200, 80%, 50%)", action: () => { for (let i = 0; i < 5; i++)
-                    setTimeout(addEmoji, i * 200); } },
+                    addTimer(addEmoji, i * 200); } },
             { label: isFrench ? "💌 Partager !" : isBengali ? "💌 শেয়ার!" : isHindi ? "💌 शेयर!" : "💌 Share!", color: "hsl(320, 85%, 55%)", action: () => setShareOpen(true) }
         ].map((btn, i) => (<motion.button key={i} whileHover={shouldAnimate ? { scale: 1.08, y: -4 } : undefined} whileTap={{ scale: 0.94 }} onClick={() => { btn.action(); addEmoji(); }} className="px-8 sm:px-12 py-4 sm:py-6 rounded-full text-lg sm:text-2xl font-black text-white shadow-2xl transition-all border border-white/20 will-change-transform" style={{
                 background: `linear-gradient(135deg, ${btn.color}cc, ${btn.color}88)`,

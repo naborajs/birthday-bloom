@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useSoundManager } from "./SoundManager";
 import { HeartProgression } from "./HeartProgression";
 import { useTranslation } from "@/i18n";
+import { useTimers } from "@/hooks/use-timers";
 import { Sparkles } from "lucide-react";
 
 interface SplashScreenProps {
@@ -13,13 +14,14 @@ export const SplashScreen = ({ onStart }: SplashScreenProps) => {
     const [tapped, setTapped] = useState(false);
     const { startMusic, playPop } = useSoundManager();
     const { t } = useTranslation();
+    const { addTimer } = useTimers();
 
     const handleTap = () => {
         if (tapped) return;
         setTapped(true);
         playPop();
         startMusic();
-        setTimeout(onStart, 700);
+        addTimer(onStart, 700);
     };
 
     // The whole screen takes a tap. For keyboards and screen readers the button below is the
