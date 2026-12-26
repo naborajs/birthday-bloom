@@ -95,7 +95,7 @@ export const getAllValidPasswords = (config: {
 /**
  * Validates whether the user's entered passcode matches an acceptable password
  * (the custom secret password, or the celebrant's birthday in any common format if none is set).
- * Case-insensitive, whitespace-trimmed, and punctuation-resilient.
+ * Case-insensitive and whitespace-trimmed. Punctuation is ignored only for birthday dates.
  */
 export const validateCelebrationPassword = (
     input: string,
@@ -110,6 +110,9 @@ export const validateCelebrationPassword = (
     if (!cleanInput) return false;
 
     const lowerInput = cleanInput.toLowerCase();
+    const customPassword = config.password?.trim();
+    if (customPassword) return lowerInput === customPassword.toLowerCase();
+
     const alphanumericInput = lowerInput.replace(/[^a-z0-9]/g, '');
 
     const candidates = getAllValidPasswords(config);

@@ -163,6 +163,14 @@ describe("password gate", () => {
             }
         });
 
+        it("does not ignore punctuation or spaces in a custom password", () => {
+            const config = { password: "Sun-Flower!" };
+            expect(validateCelebrationPassword("sun-flower!", config)).toBe(true);
+            for (const guess of ["sunflower", "Sun Flower", "sun-flower"]) {
+                expect(validateCelebrationPassword(guess, config)).toBe(false);
+            }
+        });
+
         it("accepts the birthday date formats when no custom password is set", () => {
             const config = { password: " ", birthdayDate: "2000-08-09T00:00:00" };
             for (const guess of ["0809", "0908", "20000809", "2000-08-09", "09/08", "2000"]) {
