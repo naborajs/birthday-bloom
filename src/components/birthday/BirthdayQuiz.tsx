@@ -4,6 +4,7 @@ import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useSoundManager } from "@/components/birthday/SoundManager";
 import { useConfetti } from "@/components/birthday/Confetti";
 import { useTranslation } from "@/i18n";
+import { useTimers } from "@/hooks/use-timers";
 import { Trophy, Star, Heart, Flame, Sparkles, CheckCircle2, XCircle } from "lucide-react";
 interface Question {
     q: string;
@@ -11,10 +12,16 @@ interface Question {
     correct: number;
     reason: string;
 }
+// The relationship and interests decide the questions, so a change starts a new round
 export const BirthdayQuiz = () => {
+    const { relationship, interests } = useBirthdayStore().config;
+    return <QuizRound key={[relationship, ...(interests ?? [])].join()}/>;
+};
+const QuizRound = () => {
     const { config } = useBirthdayStore();
     const { playPop, playReveal, playBoom } = useSoundManager();
     const { fireCannon, fireStars } = useConfetti();
+    const { addTimer } = useTimers();
     const { isHindi, isBengali, isFrench } = useTranslation();
     const [currentIdx, setCurrentIdx] = useState(0);
     const [score, setScore] = useState(0);
@@ -210,18 +217,19 @@ export const BirthdayQuiz = () => {
         });
         return base;
     }, [config, isHindi, isBengali, isFrench]);
+    const question = questions[currentIdx];
     const handleSelect = (index: number) => {
         if (selected !== null)
             return;
         setSelected(index);
         playPop();
-        if (index === questions[currentIdx].correct) {
+        if (index === question.correct) {
             setScore(prev => prev + 1);
             playReveal();
         }
-        setTimeout(() => {
+        addTimer(() => {
             if (currentIdx + 1 < questions.length) {
-                setCurrentIdx(prev => prev + 1);
+                setCurrentIdx(currentIdx + 1);
                 setSelected(null);
             }
             else {
@@ -242,13 +250,13 @@ export const BirthdayQuiz = () => {
               </div>
 
               <h3 className="font-display text-2xl md:text-4xl font-bold leading-tight min-h-[4rem] flex items-center justify-center">
-                {questions[currentIdx].q}
+                {question.q}
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {questions[currentIdx].options.map((opt, i) => {
+                {question.options.map((opt, i) => {
                 const isSelected = selected === i;
-                const isCorrect = i === questions[currentIdx].correct;
+                const isCorrect = i === question.correct;
                 let btnStyle = "bg-white/5 border-white/10 hover:bg-white/10 hover:border-primary/50 text-foreground";
                 if (selected !== null) {
                     if (isCorrect)
@@ -267,7 +275,7 @@ export const BirthdayQuiz = () => {
               </div>
 
               {selected !== null && (<motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-muted-foreground italic text-lg pt-4 border-t border-white/5">
-                  {questions[currentIdx].reason}
+                  {question.reason}
                 </motion.p>)}
             </motion.div>
           </AnimatePresence>) : (<motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8 py-8">

@@ -6,6 +6,7 @@ import { useSoundManager } from "./SoundManager";
 import { validateCelebrationPassword } from "@/utils/password";
 import { useConfetti } from "./Confetti";
 import { useTranslation } from "@/i18n";
+import { useTimers } from "@/hooks/use-timers";
 interface PasswordUnlockProps {
     onUnlock: () => void;
 }
@@ -20,6 +21,7 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
     const { t, isHindi, isBengali, isFrench } = useTranslation();
     const { playType, playWhoosh, playReveal, playBoom } = useSoundManager();
     const { fireStars, fireConfetti } = useConfetti();
+    const { addTimer } = useTimers();
     const primaryColor = config.favoriteColor || "#FF6B6B";
     const customPassword = config.password?.trim();
     const isNumericFormat = customPassword
@@ -43,8 +45,8 @@ export const PasswordUnlock = ({ onUnlock }: PasswordUnlockProps) => {
             playBoom();
             fireConfetti({ particleCount: 150, spread: 80 });
             fireStars();
-            setTimeout(() => setLocalFlash(false), 300);
-            setTimeout(onUnlock, 1200);
+            addTimer(() => setLocalFlash(false), 300);
+            addTimer(onUnlock, 1200);
         }
         else {
             setError(true);

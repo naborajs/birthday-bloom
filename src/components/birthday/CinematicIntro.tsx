@@ -11,6 +11,7 @@ import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { SpecialMessage } from "@/features/cinematic-story/scenes/SpecialMessage";
 import { useTranslation } from "@/i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useTimers } from "@/hooks/use-timers";
 import { HighlightedText } from "./HighlightedText";
 import { EnvelopeLetterScene } from "./EnvelopeLetterScene";
 import { Heart } from "lucide-react";
@@ -38,7 +39,9 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
     const [ringPulse, setRingPulse] = useState(false);
     const [finalLineIndex, setFinalLineIndex] = useState(0);
     const [flashWhite, setFlashWhite] = useState(false);
-    const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+    const { addTimer, clearTimers } = useTimers();
+    // Kept apart from the scene timers: a scene change clears those, and a flash or shake must still end
+    const { addTimer: addEffectTimer } = useTimers();
 
     const { fireConfetti, fireStars, fireCinematicCelebration } = useConfetti();
     const { playType, playWhoosh, playReveal, playPop, playBoom } = useSoundManager();
@@ -50,19 +53,10 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
     const pacing = getAnimationPacing();
     const speedMultiplier = pacing === 'fast' ? 0.75 : pacing === 'slow' ? 1.15 : 1;
 
-    const clearTimers = useCallback(() => {
-        timersRef.current.forEach(clearTimeout);
-        timersRef.current = [];
-    }, []);
-
-    const addTimer = useCallback((fn: () => void, ms: number) => {
-        timersRef.current.push(setTimeout(fn, ms));
-    }, []);
-
     const triggerShake = useCallback(() => {
         setShaking(true);
-        setTimeout(() => setShaking(false), 600);
-    }, []);
+        addEffectTimer(() => setShaking(false), 600);
+    }, [addEffectTimer]);
 
     const spawnEmojiBurst = useCallback(() => {
         const burstEmojis = relationship === 'friend' ? ["🎉", "😎", "🍻", "🍕", "⭐", "🔥", "🎈", "🥳"] : ["✨", "💫", "⭐", "🌟", "💖", "🥂", "🌹"];
@@ -73,18 +67,18 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
             y: 10 + Math.random() * 80,
         }));
         setEmojiBursts(bursts);
-        setTimeout(() => setEmojiBursts([]), 2000);
-    }, [relationship]);
+        addEffectTimer(() => setEmojiBursts([]), 2000);
+    }, [relationship, addEffectTimer]);
 
     const triggerRingPulse = useCallback(() => {
         setRingPulse(true);
-        setTimeout(() => setRingPulse(false), 1200);
-    }, []);
+        addEffectTimer(() => setRingPulse(false), 1200);
+    }, [addEffectTimer]);
 
     const triggerFlash = useCallback(() => {
         setFlashWhite(true);
-        setTimeout(() => setFlashWhite(false), 300);
-    }, []);
+        addEffectTimer(() => setFlashWhite(false), 300);
+    }, [addEffectTimer]);
 
     // Hold all action callbacks in a ref to avoid recreating effect timers
     const actionsRef = useRef({
@@ -423,9 +417,6 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
     }, [age, storyLines, isHindi, isBengali, isFrench]);
 
     const primaryColor = favoriteColor || '#FF2A6D';
-
-    // Cleanup on unmount
-    useEffect(() => () => clearTimers(), [clearTimers]);
 
     // Scene progression orchestrator — ONLY triggers when scene changes
     useEffect(() => {

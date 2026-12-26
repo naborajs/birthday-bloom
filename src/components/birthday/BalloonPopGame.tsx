@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useSoundManager } from "./SoundManager";
@@ -72,57 +72,62 @@ export const BalloonPopGame = () => {
         return ["You", "are", "our", "treasure! 🌟💝"];
     }, [relationship, isHindi, isBengali, isFrench]);
 
-    const initialBalloons: BalloonItem[] = useMemo(() => [
-        { id: 0, color: "#FF4D6D", lightColor: "#FFAAA6", word: words[0] || "You", isPopped: false, xOffset: -12, delay: 0 },
-        { id: 1, color: "#6C5CE7", lightColor: "#A29BFE", word: words[1] || "are", isPopped: false, xOffset: -4, delay: 0.3 },
-        { id: 2, color: "#00CEC9", lightColor: "#81ECEC", word: words[2] || "so", isPopped: false, xOffset: 4, delay: 0.6 },
-        { id: 3, color: "#FDCB6E", lightColor: "#FFEAA7", word: words[3] || "special! 💖", isPopped: false, xOffset: 12, delay: 0.9 },
-    ], [words]);
+    const [poppedIds, setPoppedIds] = useState<number[]>([]);
+    // A popped balloon stays clickable while it fades out, with the handler it had before the pop
+    const poppedRef = useRef(new Set<number>());
 
-    const [balloons, setBalloons] = useState<BalloonItem[]>(initialBalloons);
+    // The words follow the language and relationship, so only the popped ids are kept in state
+    const balloons: BalloonItem[] = useMemo(() => [
+        { id: 0, color: "#FF4D6D", lightColor: "#FFAAA6", word: words[0] || "You", xOffset: -12, delay: 0 },
+        { id: 1, color: "#6C5CE7", lightColor: "#A29BFE", word: words[1] || "are", xOffset: -4, delay: 0.3 },
+        { id: 2, color: "#00CEC9", lightColor: "#81ECEC", word: words[2] || "so", xOffset: 4, delay: 0.6 },
+        { id: 3, color: "#FDCB6E", lightColor: "#FFEAA7", word: words[3] || "special! 💖", xOffset: 12, delay: 0.9 },
+    ].map((balloon) => ({ ...balloon, isPopped: poppedIds.includes(balloon.id) })), [words, poppedIds]);
 
     const poppedCount = balloons.filter((b) => b.isPopped).length;
     const isGameComplete = poppedCount === balloons.length;
 
+    const celebrateRef = useRef(() => {});
+    useEffect(() => {
+        celebrateRef.current = () => {
+            playReveal();
+            playBoom();
+            fireConfetti({ particleCount: 150, spread: 140 });
+        };
+    });
+
+    useEffect(() => {
+        if (!isGameComplete) return;
+        const timer = setTimeout(() => celebrateRef.current(), 400);
+        return () => clearTimeout(timer);
+    }, [isGameComplete]);
+
     const handlePop = useCallback((id: number, event?: React.MouseEvent | React.TouchEvent | React.KeyboardEvent) => {
-        setBalloons((prev) => {
-            const current = prev.find((b) => b.id === id);
-            if (!current || current.isPopped) return prev;
+        if (poppedRef.current.has(id)) return;
+        poppedRef.current.add(id);
+        setPoppedIds([...poppedRef.current]);
 
-            // Trigger pop sound and haptics
-            playPop();
-            if (typeof navigator !== "undefined" && navigator.vibrate) {
-                navigator.vibrate([30, 40, 30]);
-            }
+        // Trigger pop sound and haptics
+        playPop();
+        if (typeof navigator !== "undefined" && navigator.vibrate) {
+            navigator.vibrate([30, 40, 30]);
+        }
 
-            // Directional confetti
-            const target = event && "currentTarget" in event ? (event.currentTarget as HTMLElement | null) : null;
-            const rect = target?.getBoundingClientRect ? target.getBoundingClientRect() : null;
-            const x = rect ? (rect.left + rect.width / 2) / (window.innerWidth || 1) : 0.5;
-            const y = rect ? (rect.top + rect.height / 2) / (window.innerHeight || 1) : 0.5;
-            fireConfetti({
-                particleCount: 25,
-                spread: 60,
-                origin: { x, y },
-            });
-
-            const next = prev.map((b) => (b.id === id ? { ...b, isPopped: true } : b));
-            const newPoppedCount = next.filter((b) => b.isPopped).length;
-
-            if (newPoppedCount === next.length) {
-                setTimeout(() => {
-                    playReveal();
-                    playBoom();
-                    fireConfetti({ particleCount: 150, spread: 140 });
-                }, 400);
-            }
-
-            return next;
+        // Directional confetti
+        const target = event && "currentTarget" in event ? (event.currentTarget as HTMLElement | null) : null;
+        const rect = target?.getBoundingClientRect ? target.getBoundingClientRect() : null;
+        const x = rect ? (rect.left + rect.width / 2) / (window.innerWidth || 1) : 0.5;
+        const y = rect ? (rect.top + rect.height / 2) / (window.innerHeight || 1) : 0.5;
+        fireConfetti({
+            particleCount: 25,
+            spread: 60,
+            origin: { x, y },
         });
-    }, [playPop, playReveal, playBoom, fireConfetti]);
+    }, [playPop, fireConfetti]);
 
     const handleReset = () => {
-        setBalloons(initialBalloons);
+        poppedRef.current.clear();
+        setPoppedIds([]);
         playPop();
     };
 

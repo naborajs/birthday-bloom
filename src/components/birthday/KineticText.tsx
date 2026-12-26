@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { splitGraphemes } from "@/utils/textUtils";
 type AnimationType = "zoom-in" | "pop-out" | "stagger-up" | "float" | "wave" | "typewriter-burst";
 interface KineticTextProps {
@@ -12,6 +12,10 @@ interface KineticTextProps {
 
 export const KineticText = ({ text, animation, className = "", style, delay = 0, onComplete }: KineticTextProps) => {
     const [started, setStarted] = useState(false);
+    const onCompleteRef = useRef(onComplete);
+    useEffect(() => {
+        onCompleteRef.current = onComplete;
+    });
 
     const wordTokens = useMemo(() => {
         const words = text.split(/(\s+)/);
@@ -47,9 +51,9 @@ export const KineticText = ({ text, animation, className = "", style, delay = 0,
         if (!started)
             return;
         const dur = totalCount * 80 + 800;
-        const t = setTimeout(() => { onComplete?.(); }, dur);
+        const t = setTimeout(() => { onCompleteRef.current?.(); }, dur);
         return () => clearTimeout(t);
-    }, [started, totalCount, onComplete]);
+    }, [started, totalCount]);
 
     if (!started)
         return <span className={className} style={{ ...style, opacity: 0 }}>{text}</span>;
