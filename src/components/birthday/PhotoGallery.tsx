@@ -305,7 +305,7 @@ export const PhotoGallery = () => {
             aria-label={`${t('memories.viewLarge')}: ${photos[activeIndex].caption}`}
             aria-haspopup="dialog"
             onClick={() => setLightboxOpen(true)}
-            className="absolute inset-0 mx-auto w-full max-w-4xl cursor-inherit rounded-[3rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            className="absolute inset-0 mx-auto w-full max-w-4xl cursor-[inherit] rounded-[3rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           />
 
           {photos.length > 1 && (
