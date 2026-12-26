@@ -446,7 +446,8 @@ describe("Adversarial Stress Test: SuperPersonalizedLogic.ts", () => {
     it("handles empty interests array and empty name", () => {
       const wishes = getBigWishes("", "family", "female", []);
       expect(wishes.length).toBe(2);
-      expect(wishes[0].wish).toContain("brand reach new galaxies");
+      expect(wishes[0].wish).toContain("reach new galaxies");
+      expect(wishes[0].wish).not.toMatch(/,\s*[.!?,]|\s,/);
     });
   });
 });
