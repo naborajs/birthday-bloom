@@ -32,10 +32,13 @@ export const FinalSurprise = () => {
         : finalVideoEmbed;
     const hasValidVideo = Boolean(isValidVideo && finalVideoSrc);
 
+    // With no name, the greeting and English wishes are written without a name, so none is inserted.
+    const nameSuffix = config.name?.trim() ? `, ${config.name}` : "";
+
     const bigWishes = useMemo(
         () =>
             getBigWishes(
-                config.name || (isFrench ? "Toi" : isBengali ? "প্রিয়" : isHindi ? "प्रिय" : "You"),
+                config.name || (isFrench ? "Toi" : isBengali ? "প্রিয়" : isHindi ? "प्रिय" : ""),
                 config.relationship || "partner",
                 config.gender || "female",
                 config.interests || [],
@@ -145,7 +148,7 @@ export const FinalSurprise = () => {
             </h2>
             <p className="text-xl md:text-3xl font-light text-foreground/60 max-w-3xl mx-auto leading-relaxed">
               {isFrench ? "Chaque pixel, chaque animation et chaque mot a été conçu avec tout notre amour." : isBengali ? "প্রতিটি পিক্সেল, প্রতিটি অ্যানিমেশন এবং প্রতিটি শব্দ শুধু নিখাদ ভালোবাসা দিয়ে তৈরি।" : isHindi ? "हर एक पिक्सेल, हर एनिमेशन और हर शब्द सिर्फ और सिर्फ प्यार से सजाया गया है।" : "Every pixel, every animation, and every word was crafted with love."} <br />
-              {isFrench ? `Encore une fois, très Joyeux Anniversaire, ${config.name}. ✨` : isBengali ? `আরও একবার জন্মদিনের অফুরন্ত শুভেচ্ছা, ${config.name}। ✨` : isHindi ? `एक बार फिर जन्मदिन की ढेर सारी शुभकामनाएं, ${config.name}। ✨` : `Happy Birthday once again, ${config.name}. ✨`}
+              {isFrench ? `Encore une fois, très Joyeux Anniversaire${nameSuffix}. ✨` : isBengali ? `আরও একবার জন্মদিনের অফুরন্ত শুভেচ্ছা${nameSuffix}। ✨` : isHindi ? `एक बार फिर जन्मदिन की ढेर सारी शुभकामनाएं${nameSuffix}। ✨` : `Happy Birthday once again${nameSuffix}. ✨`}
             </p>
           </div>
           <div className="flex flex-wrap justify-center items-center gap-3 text-xl">

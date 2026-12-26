@@ -213,16 +213,42 @@ function shuffleArray<T>(array: T[]): T[] {
   return newArray;
 }
 
+/**
+ * Removes `{name}` from a template when no recipient name is given, along with the
+ * punctuation it leaves behind. Each rule matches one way the templates use the
+ * placeholder, and text without `{name}` is returned unchanged.
+ * e.g. "Happy birthday, {name}!" -> "Happy birthday!", "To {name}, the roots" -> "To you, the roots",
+ * "{name}, you might" -> "You might".
+ */
+function removeNamePlaceholder(text: string): string {
+  if (!text.includes('{name}')) return text;
+  return text
+    // Leading "{name}, word" -> capitalise the word that now starts the sentence.
+    .replace(/^\{name\},\s*(\S)/, (_match, first: string) => first.toUpperCase())
+    // "To {name}," / "To my {name}," -> "To you,"
+    .replace(/^To\s+(?:my\s+)?\{name\},/, 'To you,')
+    // ", {name}" before punctuation -> "Happy birthday, {name}!" -> "Happy birthday!"
+    .replace(/,\s*\{name\}(?=\s*[,.!?])/g, '')
+    // " {name}" before punctuation -> "Grandpa {name}, you" -> "Grandpa, you"
+    .replace(/\s+\{name\}(?=\s*[,.!?])/g, '')
+    .replace(/\{name\}/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 export function getWishDeck(relationship: RelationshipType, name: string): WishTemplate[] {
   let filtered = WISH_TEMPLATES.filter((template) => template.relationship === relationship);
-  
+
   if (filtered.length === 0) {
     filtered = WISH_TEMPLATES.filter((template) => template.relationship === 'family');
   }
 
+  const hasName = Boolean(name && name.trim());
   const interpolated = filtered.map(template => ({
     ...template,
-    text: template.text.replace(/{name}/g, name),
+    text: hasName
+      ? template.text.replace(/{name}/g, name)
+      : removeNamePlaceholder(template.text),
   }));
 
   return shuffleArray(interpolated);
