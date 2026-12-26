@@ -1,6 +1,6 @@
 import { TranslationSchema } from "../types";
 
-export const fr: TranslationSchema = {
+export const frTranslations: TranslationSchema = {
     common: {
         skip: "Passer ⏭",
         skipIntro: "Passer l'intro ⏭",
@@ -18,7 +18,7 @@ export const fr: TranslationSchema = {
         clickMoreTimes: "Encore {count} clics pour débloquer le cadeau secret !",
         dear: "Cher(ère) {name},",
         happyBirthday: "Joyeux Anniversaire",
-        happyNthBirthday: "Joyeux {age}e Anniversaire",
+        happyNthBirthday: "Joyeux {age} Anniversaire",
         fromMyHeart: "De tout mon cœur",
         legendaryMessage: "Un message pour une légende",
         specialMessage: "Un message très spécial",
@@ -77,7 +77,7 @@ export const fr: TranslationSchema = {
     quiz: {
         title: "LE QUIZ D'ANNIVERSAIRE 🏆",
         legendaryScore: "SCORE LÉGENDAIRE ! 🏆",
-        scoreSummary: "Vous avez obtenu {score} / {total} au Quiz d'Anniversaire !",
+        scoreSummary: "Vous avez obtenu {score} / {total} au quiz d’anniversaire de {name} !",
         playAgain: "Rejouer le Quiz 🔄",
         defaultQ1: "Quelle est la boisson préférée de la star du jour ?",
         defaultQ1Reason: "Parce que le bon carburant est indispensable pour rester au sommet !",
@@ -95,7 +95,16 @@ export const fr: TranslationSchema = {
     gift: {
         title: "Cadeau d'Anniversaire Débloqué ! 🎁",
         description: "Voici votre code secret de célébration d'anniversaire :",
-        yourCode: "Votre Code : {code}"
+        yourCode: "Votre code :",
+        partyTitle: "La surprise approche !",
+        partyDescription: "Les lumières scintillent, la foule applaudit… Encore un instant avant de découvrir votre cadeau !",
+        music: "La musique monte",
+        crowd: "La foule en fête",
+        mystery: "Cadeau mystère",
+        partyMood: "Que la fête commence ! 💥",
+        revealTitle: "Surprise dévoilée !",
+        revealDescription: "Voici votre code secret, inspiré de vos liens et de vos passions.",
+        close: "Fermer le cadeau",
     },
     heartTree: {
         title: "L'ARBRE DES VŒUX DU CŒUR 💖",

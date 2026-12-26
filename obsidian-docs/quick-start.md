@@ -92,7 +92,7 @@ VITE_LANGUAGE=en
 # French (Français) - Accepts 'fr', 'french', 'francais'
 VITE_LANGUAGE=fr
 
-# Hindi (हिन्दी) - Accepts 'hi', 'hindi', 'in'
+# Hindi (हिन्दी) - Accepts 'hi', 'hindi', 'hi-IN'
 VITE_LANGUAGE=hi
 
 # Bengali (বাংলা) - Accepts 'bn', 'bengali', 'bangla'

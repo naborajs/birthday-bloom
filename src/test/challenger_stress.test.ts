@@ -455,7 +455,7 @@ describe("Adversarial Stress Test: Multi-Language Locale Resolution & Fallback M
 
     it("maps all supported and aliased locale strings for Hindi", async () => {
       const { getTranslation } = await import("@/i18n");
-      const aliases = ["hi", "HI", "Hi", "hindi", "HINDI", "Hindi", "in", "IN", "  hi  ", "  hindi  "];
+      const aliases = ["hi", "HI", "Hi", "hindi", "HINDI", "Hindi", "hi-IN", "HI-in", "  hi  ", "  hindi  "];
       for (const alias of aliases) {
         const t = getTranslation(alias);
         expect(t.common.happyBirthday).toBe("जन्मदिन मुबारक");

@@ -113,7 +113,7 @@ describe("Adversarial Stress Suite: Multilingual & State Machine Challenger", ()
 
       const hindiAliases = [
         "hi", "HI", "Hi", "hindi", "HINDI", "Hindi",
-        "in", "IN", "  hi  ", "  hindi  "
+        "hi-IN", "HI-in", "  hi  ", "  hindi  "
       ];
       for (const alias of hindiAliases) {
         const t = getTranslation(alias);
@@ -144,11 +144,11 @@ describe("Adversarial Stress Suite: Multilingual & State Machine Challenger", ()
 
       // French
       expect(getTranslationValue("fr", "common.dear", { name: "Camille" })).toBe("Cher(ère) Camille,");
-      expect(getTranslationValue("fr", "quiz.scoreSummary", { score: 4, total: 5 })).toBe(
-        "Vous avez obtenu 4 / 5 au Quiz d'Anniversaire !"
+      expect(getTranslationValue("fr", "quiz.scoreSummary", { score: 4, total: 5, name: "Camille" })).toBe(
+        "Vous avez obtenu 4 / 5 au quiz d’anniversaire de Camille !"
       );
-      expect(getTranslationValue("fr", "gift.yourCode", { code: "CADEAU-MAGIQUE" })).toBe(
-        "Votre Code : CADEAU-MAGIQUE"
+      expect(getTranslationValue("fr", "gift.yourCode")).toBe(
+        "Votre code :"
       );
 
       // Bengali

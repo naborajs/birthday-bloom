@@ -26,7 +26,9 @@ VITE_LANGUAGE=hi
 The reactive Zustand store and i18n dispatcher automatically normalize the following aliases to Hindi:
 - `hi`
 - `hindi`
-- `in`
+- Hindi language tags such as `hi-IN`
+
+If you used `in`, switch to `hi` or `hi-IN`. The code `in` refers to Indonesian and now falls back to English.
 
 *(Case-insensitive and trimmed automatically)*
 

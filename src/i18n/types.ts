@@ -94,6 +94,15 @@ export interface TranslationSchema {
         title: string;
         description: string;
         yourCode: string;
+        partyTitle: string;
+        partyDescription: string;
+        music: string;
+        crowd: string;
+        mystery: string;
+        partyMood: string;
+        revealTitle: string;
+        revealDescription: string;
+        close: string;
     };
     heartTree: {
         title: string;

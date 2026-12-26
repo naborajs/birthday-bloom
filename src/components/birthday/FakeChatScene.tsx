@@ -194,7 +194,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                 return "सिर्फ एक संदेश काफी नहीं हो सकता... अपना सरप्राइज खोलें: birthday-bloom.vercel.app 💐💛";
             if (relationship === "mentor" || relationship === "colleague")
                 return "साधारण मैसेज? कभी नहीं! हमने कुछ खास बनाया है: birthday-bloom.vercel.app 🎯✨";
-            return "सिर्फ एक साधारण टेक्स्ट कभी काफी नहीं हो सकता... अपना सरপ্রाइज खोलें: birthday-bloom.vercel.app 💝🌟";
+            return "सिर्फ एक साधारण टेक्स्ट कभी काफी नहीं हो सकता... अपना सरप्राइज खोलें: birthday-bloom.vercel.app 💝🌟";
         }
 
         // English Default

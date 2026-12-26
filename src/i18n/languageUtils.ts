@@ -7,6 +7,14 @@ export type SupportedLanguage = 'en' | 'hi' | 'bn' | 'fr';
 export const normalizeLanguage = (lang?: unknown): SupportedLanguage => {
     if (!lang) return 'en';
     const normalized = String(lang).toLowerCase().trim();
+    if (normalized.includes('-')) {
+        try {
+            const { language } = new Intl.Locale(normalized);
+            return language === 'fr' || language === 'bn' || language === 'hi' ? language : 'en';
+        } catch {
+            return 'en';
+        }
+    }
     if (
         normalized === 'fr' ||
         normalized === 'french' ||
@@ -25,8 +33,7 @@ export const normalizeLanguage = (lang?: unknown): SupportedLanguage => {
     }
     if (
         normalized === 'hi' ||
-        normalized === 'hindi' ||
-        normalized === 'in'
+        normalized === 'hindi'
     ) {
         return 'hi';
     }
