@@ -14,14 +14,21 @@ const setLanguage = (language: string) => {
     }));
 };
 
-const expectLabelToControl = (
-    labelText: string,
-    role: "textbox" | "combobox",
-) => {
-    const control = screen.getByRole(role, { name: labelText });
+const getSelectWithOption = (value: string): HTMLSelectElement => {
+    const select = Array.from(document.querySelectorAll("select")).find((element) =>
+        Array.from(element.options).some((option) => option.value === value),
+    );
+
+    if (!select) {
+        throw new Error(`Could not find a select containing option "${value}"`);
+    }
+
+    return select;
+};
+
+const expectLabelForControl = (labelText: string, control: HTMLElement) => {
     const label = screen.getByText(labelText, { selector: "label" });
 
-    expect(control).toBeInTheDocument();
     expect(control).toHaveAttribute("id");
     expect(label).toHaveAttribute("for", control.id);
 };
@@ -222,28 +229,32 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
             render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
             fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
 
-            expectLabelToControl("Recipient Name", "textbox");
+            const recipientInput = screen.getByPlaceholderText("e.g. Sophia, Rahul, Ananya");
+            expectLabelForControl("Recipient Name", recipientInput);
         });
 
         it("associates the Relationship label with its select", () => {
             render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
             fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
 
-            expectLabelToControl("Relationship", "combobox");
+            const relationshipSelect = getSelectWithOption("partner");
+            expectLabelForControl("Relationship", relationshipSelect);
         });
 
         it("associates the Language label with its select", () => {
             render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
             fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
 
-            expectLabelToControl("Language", "combobox");
+            const languageSelect = getSelectWithOption("fr");
+            expectLabelForControl("Language", languageSelect);
         });
 
         it("associates the Sender Name label with its input", () => {
             render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
             fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
 
-            expectLabelToControl("Your Name (Optional)", "textbox");
+            const senderInput = screen.getByPlaceholderText("e.g. Alex");
+            expectLabelForControl("Your Name (Optional)", senderInput);
         });
     });
 });
