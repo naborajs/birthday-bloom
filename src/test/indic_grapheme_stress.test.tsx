@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import React from "react";
 import { render, act } from "@testing-library/react";
 import { KineticText } from "@/components/birthday/KineticText";
+import { HighlightedText } from "@/components/birthday/HighlightedText";
 import { TypeWriter } from "@/components/birthday/TypeWriter";
 import fs from "fs";
 import path from "path";
@@ -192,12 +193,21 @@ describe("Adversarial Stress Test: Indic Grapheme Cluster Segmentation & Animati
       vi.useRealTimers();
     });
 
-    it("renders Bengali text in KineticText with intact word tokens and aria-label accessibility", () => {
+    it("exposes the full highlighted text once while it types", () => {
+      const { getByRole } = render(
+        <h2><HighlightedText text="শুভ *জন্মদিন*!" typewriter /></h2>
+      );
+      act(() => { vi.advanceTimersByTime(100); });
+      act(() => { vi.advanceTimersByTime(40); });
+      expect(getByRole("heading")).toHaveAccessibleName("শুভ জন্মদিন!");
+    });
+
+    it("renders Bengali text in KineticText with intact word tokens and one accessible phrase", () => {
       const bengaliText = "শুভ জন্মদিন প্রিয় বন্ধু";
       const onCompleteSpy = vi.fn();
 
-      const { container } = render(
-        <KineticText text={bengaliText} animation="zoom-in" onComplete={onCompleteSpy} />
+      const { container, getByRole } = render(
+        <h2><KineticText text={bengaliText} animation="zoom-in" onComplete={onCompleteSpy} /></h2>
       );
 
       // Fast forward start delay
@@ -205,13 +215,11 @@ describe("Adversarial Stress Test: Indic Grapheme Cluster Segmentation & Animati
         vi.advanceTimersByTime(50);
       });
 
-      // Check aria-label accessibility wrapper
-      const rootSpan = container.querySelector("span[aria-label]");
-      expect(rootSpan).not.toBeNull();
-      expect(rootSpan?.getAttribute("aria-label")).toBe(bengaliText);
+      expect(getByRole("heading")).toHaveAccessibleName(bengaliText);
 
       // Verify that word containers have inline-flex and whitespace-nowrap to prevent mid-syllable wrap
       const wordWrappers = container.querySelectorAll(".whitespace-nowrap");
+      expect(wordWrappers[0].closest('[aria-hidden="true"]')).not.toBeNull();
       expect(wordWrappers.length).toBe(4); // 4 words: শুভ, জন্মদিন, প্রিয়, বন্ধু
 
       // Verify character elements inside first word: 'শু', 'ভ'
@@ -247,16 +255,15 @@ describe("Adversarial Stress Test: Indic Grapheme Cluster Segmentation & Animati
       ] as const;
 
       for (const anim of animations) {
-        const { container, unmount } = render(
-          <KineticText text={devanagariText} animation={anim} />
+        const { container, getByRole, unmount } = render(
+          <h2><KineticText text={devanagariText} animation={anim} /></h2>
         );
 
         act(() => {
           vi.advanceTimersByTime(50);
         });
 
-        const rootSpan = container.querySelector("span[aria-label]");
-        expect(rootSpan?.getAttribute("aria-label")).toBe(devanagariText);
+        expect(getByRole("heading")).toHaveAccessibleName(devanagariText);
 
         const wordWrappers = container.querySelectorAll(".whitespace-nowrap");
         expect(wordWrappers.length).toBe(3); // 3 words: सफलता, और, प्रोत्साहन

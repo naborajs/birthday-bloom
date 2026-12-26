@@ -92,14 +92,15 @@ export const KineticText = ({ text, animation, className = "", style, delay = 0,
         }
     };
 
-    return (<span className={`${className} inline-flex flex-wrap justify-center`} style={style} aria-label={text}>
+    return (<span className={`${className} inline-flex flex-wrap justify-center`} style={style}>
+      <span className="sr-only">{text}</span>
       {wordTokens.map((token, wIdx) => {
             if (token.isSpace) {
-                return (<span key={`space-${wIdx}`} style={getCharStyle(token.index)}>
+                return (<span key={`space-${wIdx}`} aria-hidden="true" style={getCharStyle(token.index)}>
               {"\u00A0"}
             </span>);
             }
-            return (<span key={`word-${wIdx}`} className="inline-flex whitespace-nowrap">
+            return (<span key={`word-${wIdx}`} aria-hidden="true" className="inline-flex whitespace-nowrap">
             {token.items.map((item) => (<span key={`char-${item.index}`} style={getCharStyle(item.index)}>
                 {item.char}
               </span>))}

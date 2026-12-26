@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useConfetti } from "./Confetti";
 import { Balloons } from "./Balloons";
 import { Sparkles } from "./Sparkles";
 import { PhotoGallery } from "./PhotoGallery";
+import { Modal } from "./Modal";
 import { HeartProgression } from "./HeartProgression";
 import { TypeWriter } from "./TypeWriter";
 import { useSoundManager } from "./SoundManager";
@@ -34,8 +35,8 @@ export const MainBirthday = () => {
     const [megaSurprise, setMegaSurprise] = useState(false);
     const [giftStage, setGiftStage] = useState<'closed' | 'party' | 'open'>('closed');
     const [shareOpen, setShareOpen] = useState(false);
-    const giftTimerRef = useRef<number | null>(null);
     const { fireConfetti, fireCannon, fireStars } = useConfetti();
+    const gift = useConfetti();
     const { playReveal, playPop, playBoom, setBgVolume } = useSoundManager();
     const { config } = useBirthdayStore();
     const { t, isHindi, isBengali, isFrench } = useTranslation();
@@ -81,21 +82,14 @@ export const MainBirthday = () => {
             return;
         setGiftStage('party');
         playBoom();
-        fireConfetti();
-        fireStars();
-        if (giftTimerRef.current)
-            window.clearTimeout(giftTimerRef.current);
-        giftTimerRef.current = window.setTimeout(() => {
-            setGiftStage('open');
-            giftTimerRef.current = null;
-        }, 2000);
     };
     useEffect(() => {
-        return () => {
-            if (giftTimerRef.current)
-                window.clearTimeout(giftTimerRef.current);
-        };
-    }, []);
+        if (giftStage !== 'party') return;
+        gift.fireConfetti();
+        gift.fireStars();
+        const timer = window.setTimeout(() => setGiftStage('open'), 2000);
+        return () => window.clearTimeout(timer);
+    }, [giftStage, gift]);
     useEffect(() => {
         setBgVolume(0.4);
         setTimeout(() => setVisible(true), 100);
@@ -177,10 +171,10 @@ export const MainBirthday = () => {
 
         <motion.div variants={itemVariants} className="mb-3 relative z-10">
           <div className="flex justify-center mb-3 scale-90 sm:scale-95"><HeartProgression stage={4}/></div>
-          <motion.div whileHover={shouldAnimate ? { scale: 1.2, rotate: relationship === 'friend' ? [0, -10, 10, 0] : [0, -5, 5, 0] } : undefined} whileTap={{ scale: 0.9 }} className="text-6xl sm:text-7xl md:text-8xl mb-2 cursor-pointer drop-shadow-[0_0_50px_var(--color-primary)]" onClick={handleCakeClick}>
+          <motion.button type="button" aria-label={t('common.clickMoreTimes', { count: 7 - cakeClicks })} whileHover={shouldAnimate ? { scale: 1.2, rotate: relationship === 'friend' ? [0, -10, 10, 0] : [0, -5, 5, 0] } : undefined} whileTap={{ scale: 0.9 }} className="block mx-auto text-6xl sm:text-7xl md:text-8xl mb-2 cursor-pointer drop-shadow-[0_0_50px_var(--color-primary)]" onClick={handleCakeClick}>
             🎂
-          </motion.div>
-          {cakeClicks > 0 && cakeClicks < 7 && (<p className="text-primary font-bold animate-pulse">{t('common.clickMoreTimes', { count: 7 - cakeClicks })}</p>)}
+          </motion.button>
+          {cakeClicks > 0 && cakeClicks < 7 && (<p role="status" className="text-primary font-bold animate-pulse">{t('common.clickMoreTimes', { count: 7 - cakeClicks })}</p>)}
         </motion.div>
 
         <motion.h1 variants={itemVariants} className="font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-2 break-words leading-tight px-2">
@@ -274,8 +268,10 @@ export const MainBirthday = () => {
       </section>}
 
       <AnimatePresence>
-        {giftStage !== 'closed' && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/95 ${isMobile ? "" : "backdrop-blur-md"} p-6`} onClick={() => setGiftStage('closed')}>
-            <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} transition={{ duration: 0.35 }} className="relative w-full max-w-3xl rounded-[2.5rem] border border-white/10 bg-black/90 p-6 sm:p-8 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] max-h-[calc(100vh-4rem)] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        {giftStage !== 'closed' && <Modal aria-label={t('gift.title')} onDismiss={() => setGiftStage('closed')}>
+          {gift.dialogCanvas}
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/95 ${isMobile ? "" : "backdrop-blur-md"} p-6`} onClick={() => setGiftStage('closed')}>
+            <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} transition={{ duration: 0.35 }} aria-live="polite" className="relative w-full max-w-3xl rounded-[2.5rem] border border-white/10 bg-black/90 p-6 sm:p-8 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] max-h-[calc(100vh-4rem)] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
               {giftStage === 'party' ? (<div className="flex flex-col gap-6 text-center min-h-[42vh] justify-center">
                   <div className="text-6xl">🎂🎉✨</div>
                   <h3 className="text-4xl md:text-6xl font-black text-white">{t('gift.partyTitle')}</h3>
@@ -309,7 +305,8 @@ export const MainBirthday = () => {
                 </div>)}
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/90 to-transparent"/>
             </motion.div>
-          </motion.div>)}
+          </motion.div>
+        </Modal>}
       </AnimatePresence>
 
       

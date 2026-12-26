@@ -229,9 +229,8 @@ export const EnvelopeLetterScene = ({
                         animate={{ scale: 1, opacity: 1, y: 0 }}
                         exit={{ scale: 0.9, opacity: 0, y: -40 }}
                         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative flex flex-col items-center cursor-pointer select-none"
+                        className="group/envelope relative flex flex-col items-center select-none"
                         style={{ perspective: "1200px" }}
-                        onClick={handleOpen}
                     >
                         <motion.div
                             animate={{ y: [0, -8, 0] }}
@@ -274,13 +273,11 @@ export const EnvelopeLetterScene = ({
 
                             {/* Wax Heart Seal */}
                             {!isOpen && (
-                                <motion.div
-                                    whileHover={{ scale: 1.15 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    className="relative z-30 w-14 h-14 rounded-full bg-gradient-to-tr from-[#A60F35] via-[#D11A48] to-[#FF2A6D] shadow-[0_10px_25px_rgba(166,15,53,0.7),inset_0_2px_4px_rgba(255,255,255,0.4)] border-2 border-[#FFE8B3] flex items-center justify-center cursor-pointer animate-pulse"
+                                <div
+                                    className="relative z-30 w-14 h-14 rounded-full bg-gradient-to-tr from-[#A60F35] via-[#D11A48] to-[#FF2A6D] shadow-[0_10px_25px_rgba(166,15,53,0.7),inset_0_2px_4px_rgba(255,255,255,0.4)] border-2 border-[#FFE8B3] flex items-center justify-center animate-pulse transition-transform group-hover/envelope:scale-[1.15] group-active/envelope:scale-95"
                                 >
                                     <Heart size={24} fill="white" className="text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]" />
-                                </motion.div>
+                                </div>
                             )}
 
                             {/* Letter Peek inside */}
@@ -295,12 +292,17 @@ export const EnvelopeLetterScene = ({
                             </motion.div>
                         </div>
 
-                        <p className="font-display text-xs sm:text-sm tracking-widest uppercase text-white/50 mt-4 flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={handleOpen}
+                            disabled={isOpen}
+                            className="font-display text-xs sm:text-sm tracking-widest uppercase text-white/50 mt-4 flex items-center gap-2 after:absolute after:inset-0 after:z-40 after:rounded-3xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-white"
+                        >
                             <Sparkles size={14} className="text-primary animate-pulse" />
                             {isOpen
                                 ? (isFrench ? "Ouverture de la lettre..." : isBengali ? "চিঠি খোলা হচ্ছে..." : isHindi ? "पत्र खुल रहा है..." : "Opening letter...")
                                 : (isFrench ? "Appuyez pour ouvrir 💌" : isBengali ? "চিঠি খুলতে স্পর্শ করুন 💌" : isHindi ? "खोलने के लिए टैप करें 💌" : "Tap to open letter 💌")}
-                        </p>
+                        </button>
                     </motion.div>
                 ) : (
                     /* The Realistic Luxury Parchment Letter */
@@ -401,7 +403,8 @@ export const EnvelopeLetterScene = ({
 
                         {/* Live Handwritten Cursive Text Body on Parchment */}
                         <div className="relative z-10 font-script text-xl sm:text-2xl md:text-[1.65rem] text-[#24120B] leading-relaxed sm:leading-[1.75] tracking-wide min-h-[220px] whitespace-pre-line select-text font-medium drop-shadow-[0_0.5px_1px_rgba(255,255,255,0.7)]">
-                            {displayedContent}
+                            <span className="sr-only">{fullLetterText}</span>
+                            <span aria-hidden="true">{displayedContent}</span>
                             {!isTypingDone && (
                                 <span className="inline-block w-[2.5px] h-[1.1em] ml-1 bg-[#C9184A] animate-blink align-middle shadow-[0_0_8px_rgba(201,24,74,0.7)]" />
                             )}

@@ -72,7 +72,16 @@
     background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.4) 100%);
   }
 
-  body.cake-modal-active #root * {
+  body:has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  dialog :focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+  }
+
+  body:has(> dialog:modal) #root * {
     animation-play-state: paused !important;
   }
 }

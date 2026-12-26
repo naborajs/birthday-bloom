@@ -99,6 +99,8 @@ describe("WishDeck Component", () => {
         });
         const { container } = render(<WishDeck />);
         const topCard = container.querySelector("p.font-handwritten");
+        expect(topCard?.closest('[aria-hidden="true"]')).not.toBeNull();
+        expect(screen.getByRole("status")).toHaveTextContent(family);
 
         for (let i = 0; i < 200; i++) {
             act(() => {
@@ -137,7 +139,7 @@ describe("WishDeck Component", () => {
             fireEvent.click(customizeBtn);
         });
 
-        const textarea = screen.getByPlaceholderText(/Write a birthday wish for Aria/i);
+        const textarea = screen.getByRole("textbox", { name: /birthday wish for Aria/i });
         expect(textarea).toBeInTheDocument();
 
         act(() => {
@@ -149,15 +151,15 @@ describe("WishDeck Component", () => {
         expect(sendBtn).toBeEnabled();
     });
 
-    it("supports skipping through cards", () => {
-        act(() => {
-            render(<WishDeck />);
-        });
-        const skipButton = screen.getByLabelText(/Skip this wish/i);
-        act(() => {
-            fireEvent.click(skipButton);
-        });
-        expect(screen.getByText(/Wishes for You/i)).toBeInTheDocument();
+    it("announces the next wish when a card is skipped", () => {
+        vi.useFakeTimers();
+        render(<WishDeck />);
+        const status = screen.getByRole("status");
+        const firstWish = status.textContent;
+        fireEvent.click(screen.getByLabelText(/Skip this wish/i));
+        act(() => { vi.advanceTimersByTime(350); });
+        expect(status).toHaveTextContent("Aria");
+        expect(status.textContent).not.toBe(firstWish);
     });
 
     it("renders multilingual headings for Bengali, Hindi, and French", () => {

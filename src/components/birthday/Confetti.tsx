@@ -1,15 +1,22 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import confetti from "canvas-confetti";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 
 export const useConfetti = () => {
+    const dialogFire = useRef<ReturnType<typeof confetti.create> | null>(null);
+    const bindCanvas = useCallback((canvas: HTMLCanvasElement | null) => {
+        dialogFire.current?.reset();
+        dialogFire.current = canvas ? confetti.create(canvas, { resize: true }) : null;
+    }, []);
+
     const reducedMotionStore = useBirthdayStore((state) => state.config.reducedMotion);
     const prefersReducedMotion = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isReducedMotion = Boolean(reducedMotionStore || prefersReducedMotion);
     const isMobile = typeof window !== "undefined" && (window.innerWidth < 768 || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
 
     const fireConfetti = useCallback((options?: confetti.Options) => {
-        confetti({
+        const fire = dialogFire.current ?? confetti;
+        fire({
             particleCount: isReducedMotion ? 15 : isMobile ? 30 : 100,
             spread: isMobile ? 55 : 70,
             origin: { y: 0.6 },
@@ -54,7 +61,8 @@ export const useConfetti = () => {
         fire();
     }, [isMobile, isReducedMotion]);
     const fireStars = useCallback(() => {
-        confetti({
+        const fire = dialogFire.current ?? confetti;
+        fire({
             particleCount: isReducedMotion ? 10 : isMobile ? 24 : 50,
             spread: 360,
             ticks: isMobile ? 80 : 100,
@@ -78,8 +86,10 @@ export const useConfetti = () => {
         });
     }, [isMobile, isReducedMotion]);
     const fireCinematicCelebration = useCallback(() => {
+        const dialog = dialogFire.current;
+        const fire = dialog ?? confetti;
         if (isReducedMotion) {
-            confetti({
+            fire({
                 particleCount: 25,
                 spread: 70,
                 origin: { x: 0.5, y: 0.5 },
@@ -88,7 +98,7 @@ export const useConfetti = () => {
             });
             return;
         }
-        confetti({
+        fire({
             particleCount: isMobile ? 60 : 125,
             angle: 60,
             spread: 55,
@@ -97,7 +107,7 @@ export const useConfetti = () => {
             scalar: isMobile ? 0.85 : 1.15,
             disableForReducedMotion: isReducedMotion,
         });
-        confetti({
+        fire({
             particleCount: isMobile ? 60 : 125,
             angle: 120,
             spread: 55,
@@ -107,7 +117,8 @@ export const useConfetti = () => {
             disableForReducedMotion: isReducedMotion,
         });
         setTimeout(() => {
-            confetti({
+            if (dialog !== dialogFire.current) return;
+            fire({
                 particleCount: isMobile ? 35 : 75,
                 spread: 360,
                 origin: { x: 0.5, y: 0.4 },
@@ -118,7 +129,7 @@ export const useConfetti = () => {
                 drift: 0,
                 disableForReducedMotion: isReducedMotion,
             });
-            confetti({
+            fire({
                 particleCount: isMobile ? 50 : 110,
                 spread: 360,
                 origin: { x: 0.5, y: 0.4 },
@@ -134,10 +145,11 @@ export const useConfetti = () => {
         let lastFire = 0;
         const glitterColors = ["#ffd700", "#ffffff", "#ffeaa7", "#ffe3e3"];
         const glitterRain = () => {
+            if (dialog !== dialogFire.current) return;
             const now = Date.now();
             if (now - lastFire >= minInterval) {
                 lastFire = now;
-                confetti({
+                fire({
                     particleCount: isMobile ? 1 : 2,
                     angle: 270,
                     spread: 35,
@@ -157,10 +169,11 @@ export const useConfetti = () => {
         setTimeout(glitterRain, 150);
     }, [isMobile, isReducedMotion]);
     return useMemo(() => ({
+        dialogCanvas: <canvas ref={bindCanvas} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[120] h-full w-full" />,
         fireConfetti,
         fireCannon,
         fireStars,
         firePop,
         fireCinematicCelebration,
-    }), [fireConfetti, fireCannon, fireStars, firePop, fireCinematicCelebration]);
+    }), [bindCanvas, fireConfetti, fireCannon, fireStars, firePop, fireCinematicCelebration]);
 };

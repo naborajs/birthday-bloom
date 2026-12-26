@@ -83,14 +83,11 @@ describe("Interactive Features: EnvelopeLetterScene and BalloonPopGame", () => {
             expect(screen.getByText(/Tap to open letter/i)).toBeInTheDocument();
         });
 
-        it("opens envelope and extracts parchment letter when tapped", async () => {
+        it("opens the envelope from a native button", () => {
             render(<EnvelopeLetterScene autoOpen={false} />);
-            const envelope = screen.getByText(/Meanwhile the surprise/i).closest("div");
-            expect(envelope).toBeDefined();
-
-            act(() => {
-                fireEvent.click(envelope!);
-            });
+            const envelope = screen.getByRole("button", { name: /open letter/i });
+            expect(envelope).toBeInstanceOf(HTMLButtonElement);
+            fireEvent.click(envelope);
 
             // Fast forward extraction timer (900ms)
             act(() => {
@@ -100,7 +97,7 @@ describe("Interactive Features: EnvelopeLetterScene and BalloonPopGame", () => {
             expect(screen.getByText(/A Message From My Heart/i)).toBeInTheDocument();
         });
 
-        it("types handwritten cursive text across timer ticks", async () => {
+        it("exposes the whole letter while the visible text types", () => {
             render(<EnvelopeLetterScene autoOpen={true} />);
 
             // Advance autoOpen (800ms) + extraction (900ms)
@@ -110,15 +107,16 @@ describe("Interactive Features: EnvelopeLetterScene and BalloonPopGame", () => {
 
             expect(screen.getByText(/A Message From My Heart/i)).toBeInTheDocument();
 
-            // Advance timer with state re-renders
-            for (let i = 0; i < 250; i++) {
-                act(() => {
-                    vi.advanceTimersByTime(35);
-                });
-            }
+            const letter = screen.getByText(/Queen|Muse|grace|warmth|Aria/i);
+            expect(letter).toHaveClass("sr-only");
+            const handwriting = letter.nextElementSibling;
+            expect(handwriting).toHaveAttribute("aria-hidden", "true");
+            expect(handwriting).toBeEmptyDOMElement();
 
-            // Heartfelt partner message should be typed out
-            expect(screen.getByText(/Queen|Muse|grace|warmth|Aria/i)).toBeInTheDocument();
+            for (let i = 0; i < 250; i++) {
+                act(() => { vi.advanceTimersByTime(35); });
+            }
+            expect(handwriting).toHaveTextContent(/Queen|Muse|grace|warmth|Aria/i);
         });
 
         it("reveals the whole letter immediately with the Reveal All control", () => {

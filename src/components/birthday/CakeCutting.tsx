@@ -4,6 +4,7 @@ import { Cake as CakeIcon } from "lucide-react";
 import { useConfetti } from "./Confetti";
 import { useSoundManager } from "./SoundManager";
 import { KineticText } from "./KineticText";
+import { Modal } from "./Modal";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -75,9 +76,9 @@ export const CakeCutting = () => {
     const [phase, setPhase] = useState<Phase>("select");
     const [selectedCake, setSelectedCake] = useState<CakeOption | null>(null);
     const [quoteIndex, setQuoteIndex] = useState(-1);
-    const [countdownVal, setCountdownVal] = useState<number | string>("");
+    const [countdownVal, setCountdownVal] = useState(3);
 
-    const { fireCinematicCelebration } = useConfetti();
+    const { dialogCanvas, fireCinematicCelebration } = useConfetti();
     const { playBoom, playReveal, playPop, playWhoosh } = useSoundManager();
     const { name, age, relationship, gender, favoriteColor } = useBirthdayStore(state => state.config);
     const { t, isHindi, isBengali, isFrench } = useTranslation();
@@ -206,94 +207,70 @@ export const CakeCutting = () => {
         setPhase("baking"); // Start baking sequence
     }, [playPop]);
 
-    // Handle baking loading screen (snappy 1.0s transition)
-    useEffect(() => {
-        if (phase === "baking") {
-            const t = setTimeout(() => {
-                setPhase("blow-intro");
-            }, 1000);
-            return () => clearTimeout(t);
-        }
-    }, [phase]);
-
     const handleCut = useCallback(() => {
         if (phase !== "knife-enter") return;
         setPhase("cutting");
         playWhoosh();
         if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate([80, 50, 160]);
+    }, [phase, playWhoosh]);
 
-        setTimeout(() => {
-            playBoom();
-            fireCinematicCelebration();
-            setPhase("burst");
-            playReveal();
-            setTimeout(() => {
-                setPhase("quotes");
-                setQuoteIndex(0);
-            }, 1400);
-        }, 1100);
-    }, [phase, playWhoosh, playBoom, fireCinematicCelebration, playReveal]);
-
-    const handleBlow = useCallback(() => {
+    const handleBlow = () => {
         if (phase !== "blow-intro") return;
-        
-        const runSequence = async () => {
-            // 1. Blow sequence - candle flame extinguishes with realistic rising smoke wisp
-            setPhase("blowing");
-            if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate([100, 50, 100]);
-            playWhoosh();
-            
-            // 2. Wish sent
-            await new Promise(r => setTimeout(r, 1200));
-            setPhase("wish");
-            
-            // 3. Crisp, exciting countdown
-            await new Promise(r => setTimeout(r, 2200));
-            setPhase("countdown");
-            setCountdownVal(3);
-            playPop();
-            
-            await new Promise(r => setTimeout(r, 800));
-            setCountdownVal(2);
-            playPop();
-            
-            await new Promise(r => setTimeout(r, 800));
-            setCountdownVal(1);
-            playPop();
-            
-            // 4. True 3D Knife Enters & Hovers over cake
-            await new Promise(r => setTimeout(r, 800));
-            playReveal();
-            setPhase("knife-enter");
-        };
-        
-        runSequence();
-    }, [phase, playWhoosh, playPop, playReveal]);
+        setPhase("blowing");
+        if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate([100, 50, 100]);
+        playWhoosh();
+    };
 
-    // Auto-cut fallback if user doesn't press button after knife enters
+    // Keep one timer per phase so closing the dialog cancels the sequence.
     useEffect(() => {
-        if (phase === "knife-enter") {
-            const autoTimer = setTimeout(() => {
-                handleCut();
-            }, 5500);
-            return () => clearTimeout(autoTimer);
+        let timer: ReturnType<typeof setTimeout>;
+        switch (phase) {
+            case "baking":
+                timer = setTimeout(() => setPhase("blow-intro"), 1000);
+                break;
+            case "blowing":
+                timer = setTimeout(() => setPhase("wish"), 1200);
+                break;
+            case "wish":
+                timer = setTimeout(() => {
+                    setPhase("countdown");
+                    setCountdownVal(3);
+                    playPop();
+                }, 2200);
+                break;
+            case "countdown":
+                timer = setTimeout(() => {
+                    if (countdownVal > 1) {
+                        setCountdownVal(countdownVal - 1);
+                        playPop();
+                    } else {
+                        playReveal();
+                        setPhase("knife-enter");
+                    }
+                }, 800);
+                break;
+            case "knife-enter":
+                timer = setTimeout(handleCut, 5500);
+                break;
+            case "cutting":
+                timer = setTimeout(() => {
+                    playBoom();
+                    fireCinematicCelebration();
+                    setPhase("burst");
+                    playReveal();
+                }, 1100);
+                break;
+            case "burst":
+                timer = setTimeout(() => {
+                    setPhase("quotes");
+                    setQuoteIndex(0);
+                }, 1400);
+                break;
+            default:
+                return;
         }
-    }, [phase, handleCut]);
-
-    // Lock scroll and pause background ambient layers when 3D cake experience is active
-    useEffect(() => {
-        if (phase !== "select") {
-            document.body.style.overflow = 'hidden';
-            document.body.classList.add('cake-modal-active');
-        } else {
-            document.body.style.overflow = 'unset';
-            document.body.classList.remove('cake-modal-active');
-        }
-        return () => {
-            document.body.style.overflow = 'unset';
-            document.body.classList.remove('cake-modal-active');
-        };
-    }, [phase]);
+        return () => clearTimeout(timer);
+    }, [phase, countdownVal, handleCut, playPop, playReveal, playBoom, fireCinematicCelebration]);
 
     // Auto-advance quotes
     useEffect(() => {
@@ -304,18 +281,6 @@ export const CakeCutting = () => {
         return () => clearTimeout(t);
     }, [phase, quoteIndex, quotes.length]);
 
-    // Accessible Escape key handler to exit cake experience
-    useEffect(() => {
-        if (phase === "select") return;
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") {
-                setPhase("select");
-            }
-        };
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [phase]);
-
     const cake = selectedCake || CAKE_OPTIONS[0];
     const dustCount = isMobile ? 16 : 40;
     const sparkCount = isMobile ? 16 : 30;
@@ -325,10 +290,9 @@ export const CakeCutting = () => {
             {createPortal(
                 <AnimatePresence>
                     {phase !== "select" && (
-                        <motion.div 
-                            role="dialog"
-                            aria-modal="true"
-                            aria-label="3D Cake Cutting Experience"
+                        <Modal aria-label="3D Cake Cutting Experience" onDismiss={() => setPhase("select")}>
+                          {dialogCanvas}
+                          <motion.div
                             initial={{ opacity: 0 }} 
                             animate={{ opacity: 1 }} 
                             exit={{ opacity: 0 }} 
@@ -564,7 +528,8 @@ export const CakeCutting = () => {
                                     </motion.button>
                                 )}
                             </div>
-                        </motion.div>
+                          </motion.div>
+                        </Modal>
                     )}
                 </AnimatePresence>,
                 document.body
