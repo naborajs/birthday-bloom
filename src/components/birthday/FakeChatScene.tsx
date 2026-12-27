@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef, memo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { createStore, useStore } from "zustand";
 import { useSoundManager } from "./SoundManager";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useTranslation } from "@/i18n";
@@ -33,6 +34,7 @@ interface FloatingHeart {
     x: number;
     y: number;
     size: number;
+    drift: number;
 }
 
 const KEYBOARD_ROW_1 = ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"];
@@ -111,6 +113,310 @@ function resolveKeyId(char: string): string {
     return "space";
 }
 
+interface TypingState {
+    text: string;
+    activeKey: string | null;
+    isShiftActive: boolean;
+}
+
+/**
+ * Changes on every keystroke, so it lives in its own store. Only the input bar and the keys
+ * read it, and the rest of the phone does not render again while the message is typed.
+ */
+const createTypingStore = () =>
+    createStore<TypingState>(() => ({ text: "", activeKey: null, isShiftActive: false }));
+
+type TypingStore = ReturnType<typeof createTypingStore>;
+
+interface ChatInputBarProps {
+    typing: TypingStore;
+    isOpen: boolean;
+    isSending: boolean;
+    primaryColor: string;
+    onKeyPress: (keyId: string) => void;
+}
+
+const ChatInputBar = memo(({ typing, isOpen, isSending, primaryColor, onKeyPress }: ChatInputBarProps) => {
+    const typedInputText = useStore(typing, (state) => (isOpen ? state.text : ""));
+    const isSendKeyActive = useStore(typing, (state) => state.activeKey === "send");
+    const isSendDepressed = isSending || isSendKeyActive;
+    return (
+        <div className="relative z-20 px-2.5 py-2 bg-[#130311]/[0.98] sm:backdrop-blur-md border-t border-white/[0.08] shrink-0">
+            <div className="flex items-end gap-1.5">
+                {/* Blue Camera Button */}
+                <button
+                    type="button"
+                    disabled
+                    aria-hidden="true"
+                    aria-label="Open camera"
+                    className="w-9 h-9 rounded-full bg-[#3797EF] flex items-center justify-center text-white shadow-md shrink-0 mb-0.5"
+                >
+                    <Camera size={17} />
+                </button>
+
+                {/* Sleek Rounded-[20px] Input Box (Never bloats into a clipping oval) */}
+                <div className="flex-1 rounded-[20px] px-3.5 py-2 bg-[#231A21] border border-white/10 flex items-center justify-between min-h-[38px] max-h-[84px] overflow-y-auto transition-all">
+                    <div className="flex-1 min-w-0 pr-1">
+                        {typedInputText ? (
+                            <span className="block text-white text-[13px] sm:text-[14px] font-normal normal-case tracking-normal leading-snug break-words">
+                                {typedInputText}
+                                <span className="inline-block w-[2px] h-3.5 ml-0.5 bg-[#3797EF] animate-blink align-middle" />
+                            </span>
+                        ) : (
+                            <span className="text-white/40 text-[13px] sm:text-[14px] normal-case tracking-normal">
+                                Message...
+                            </span>
+                        )}
+                    </div>
+
+                    {/* Secondary Input Icons: Auto-collapse while typing so text has full width */}
+                    <div
+                        className={`flex items-center gap-0.5 text-white/55 shrink-0 transition-all duration-200 ${
+                            typedInputText.length > 0
+                                ? "w-0 opacity-0 pointer-events-none overflow-hidden"
+                                : "w-auto opacity-100"
+                        }`}
+                    >
+                        <button
+                            type="button"
+                            disabled
+                            aria-hidden="true"
+                            aria-label="Record voice note"
+                            className="w-7 h-7 flex items-center justify-center"
+                        >
+                            <Mic size={16} />
+                        </button>
+                        <button
+                            type="button"
+                            disabled
+                            aria-hidden="true"
+                            aria-label="Attach photo"
+                            className="w-7 h-7 flex items-center justify-center"
+                        >
+                            <ImageIcon size={16} />
+                        </button>
+                        <button
+                            type="button"
+                            disabled
+                            aria-hidden="true"
+                            aria-label="Add sticker or emoji"
+                            className="w-7 h-7 flex items-center justify-center"
+                        >
+                            <Smile size={16} />
+                        </button>
+                    </div>
+                </div>
+
+                {/* Send Button with Realistic Depress + Darken Animation */}
+                <button
+                    type="button"
+                    aria-label="Send message"
+                    onClick={() => onKeyPress("send")}
+                    className={`w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0 mb-0.5 transition-all duration-150 ${
+                        isSendDepressed
+                            ? "scale-90 translate-y-[1.5px] brightness-75 shadow-inner ring-2 ring-rose-300/60"
+                            : "shadow-lg active:scale-90 active:brightness-75"
+                    }`}
+                    style={{
+                        background:
+                            typedInputText.length > 0 || isSendDepressed
+                                ? "linear-gradient(135deg, #833AB4, #FD1D1D, #FCB045)"
+                                : `${primaryColor}40`,
+                    }}
+                >
+                    <Send
+                        size={16}
+                        className={
+                            typedInputText.length > 0 || isSendDepressed ? "text-white" : "text-white/45"
+                        }
+                    />
+                </button>
+            </div>
+        </div>
+    );
+});
+ChatInputBar.displayName = "ChatInputBar";
+
+interface KeypadKeysProps {
+    typing: TypingStore;
+    isHeartfelt: boolean;
+    isSending: boolean;
+    onKeyPress: (keyId: string) => void;
+}
+
+const KeypadKeys = memo(({ typing, isHeartfelt, isSending, onKeyPress }: KeypadKeysProps) => {
+    const activeKey = useStore(typing, (state) => state.activeKey);
+    const isShiftActive = useStore(typing, (state) => state.isShiftActive);
+    const currentTypedWord = useStore(typing, (state) => state.text.trimEnd().split(/\s+/).pop() || "");
+    const isSendDepressed = isSending || activeKey === "send";
+    return (
+        <>
+            {/* Live iOS Predictive Text Suggestion Bar */}
+            <div
+                data-testid="keypad-predictive-bar"
+                className="grid grid-cols-3 items-center text-center pb-1.5 mb-1 border-b border-white/5 text-[11px] text-white/75"
+            >
+                <span className="truncate px-2 border-r border-white/10 text-white/60">
+                    {currentTypedWord ? `"${currentTypedWord}"` : '"Happy"'}
+                </span>
+                <span
+                    className={`truncate px-2 border-r border-white/10 font-medium transition-colors ${
+                        activeKey === "space"
+                            ? "text-rose-300 bg-white/10 rounded py-0.5"
+                            : "text-white/90"
+                    }`}
+                >
+                    {currentTypedWord || "Birthday"}
+                </span>
+                <span className="truncate px-2 text-white/80">
+                    {isHeartfelt ? "💝 🌟" : "🎂 ✨"}
+                </span>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+                {/* Row 1: Q - P */}
+                <div className="grid grid-cols-10 gap-1">
+                    {KEYBOARD_ROW_1.map((key) => (
+                        <KeyButton
+                            key={key}
+                            keyId={key}
+                            isPressed={activeKey === key}
+                            isShiftActive={isShiftActive}
+                            onPress={onKeyPress}
+                        />
+                    ))}
+                </div>
+
+                {/* Row 2: A - L */}
+                <div className="grid grid-cols-9 gap-1 px-3">
+                    {KEYBOARD_ROW_2.map((key) => (
+                        <KeyButton
+                            key={key}
+                            keyId={key}
+                            isPressed={activeKey === key}
+                            isShiftActive={isShiftActive}
+                            onPress={onKeyPress}
+                        />
+                    ))}
+                </div>
+
+                {/* Row 3: Shift + Z - M + Backspace */}
+                <div className="flex items-center gap-1">
+                    {/* Shift Key */}
+                    <button
+                        type="button"
+                        aria-label="Shift"
+                        data-key="shift"
+                        data-active={isShiftActive ? "true" : "false"}
+                        onClick={() => onKeyPress("shift")}
+                        className={`w-9 sm:w-10 h-8 sm:h-9 rounded-[6px] flex items-center justify-center text-xs font-semibold transition-all duration-75 shrink-0 ${
+                            isShiftActive
+                                ? "bg-white text-black scale-[0.92] shadow-inner"
+                                : "bg-[#251B23] text-white/90 shadow-[0_1.5px_0_#000000] border-t border-white/10"
+                        }`}
+                    >
+                        ⇧
+                    </button>
+
+                    <div className="flex-1 grid grid-cols-7 gap-1">
+                        {KEYBOARD_ROW_3.map((key) => (
+                            <KeyButton
+                                key={key}
+                                keyId={key}
+                                isPressed={activeKey === key}
+                                isShiftActive={isShiftActive}
+                                onPress={onKeyPress}
+                            />
+                        ))}
+                    </div>
+
+                    {/* Backspace Key (Darkens & depresses during deleting phase) */}
+                    <button
+                        type="button"
+                        aria-label="Backspace"
+                        data-key="backspace"
+                        data-active={activeKey === "backspace" ? "true" : "false"}
+                        onClick={() => onKeyPress("backspace")}
+                        className={`w-9 sm:w-10 h-8 sm:h-9 rounded-[6px] flex items-center justify-center transition-all duration-75 shrink-0 ${
+                            activeKey === "backspace"
+                                ? "bg-[#121217] text-rose-400 scale-[0.86] translate-y-[1.5px] brightness-75 shadow-inner ring-1 ring-rose-500/70"
+                                : "bg-[#251B23] text-white/90 shadow-[0_1.5px_0_#000000] border-t border-white/10"
+                        }`}
+                    >
+                        <Delete size={15} />
+                    </button>
+                </div>
+
+                {/* Row 4: 123, Emoji, Spacebar, Return/Send */}
+                <div className="flex items-center gap-1 pt-0.5">
+                    <button
+                        type="button"
+                        data-key="123"
+                        data-active={activeKey === "123" ? "true" : "false"}
+                        onClick={() => onKeyPress("123")}
+                        className={`w-10 sm:w-11 h-8 sm:h-9 rounded-[6px] flex items-center justify-center text-[11px] font-semibold transition-all duration-75 shrink-0 ${
+                            activeKey === "123"
+                                ? "bg-[#121217] text-rose-300 scale-[0.88] translate-y-[1.5px] brightness-75 shadow-inner ring-1 ring-rose-500/60"
+                                : "bg-[#251B23] text-white/90 shadow-[0_1.5px_0_#000000] border-t border-white/10"
+                        }`}
+                    >
+                        123
+                    </button>
+
+                    <button
+                        type="button"
+                        aria-label="Emoji key"
+                        data-key="emoji"
+                        data-active={activeKey === "emoji" ? "true" : "false"}
+                        onClick={() => onKeyPress("emoji")}
+                        className={`w-9 sm:w-10 h-8 sm:h-9 rounded-[6px] flex items-center justify-center text-sm transition-all duration-75 shrink-0 ${
+                            activeKey === "emoji"
+                                ? "bg-[#121217] scale-[0.88] translate-y-[1.5px] brightness-75 shadow-inner ring-1 ring-rose-500/60"
+                                : "bg-[#251B23] text-white/90 shadow-[0_1.5px_0_#000000] border-t border-white/10"
+                        }`}
+                    >
+                        😊
+                    </button>
+
+                    {/* Spacebar */}
+                    <button
+                        type="button"
+                        aria-label="Space"
+                        data-key="space"
+                        data-active={activeKey === "space" ? "true" : "false"}
+                        onClick={() => onKeyPress("space")}
+                        className={`flex-1 h-8 sm:h-9 rounded-[6px] flex items-center justify-center text-[12px] font-medium tracking-normal normal-case transition-all duration-75 ${
+                            activeKey === "space"
+                                ? "bg-[#121217] text-rose-200 scale-[0.95] translate-y-[1.5px] brightness-75 shadow-inner ring-1 ring-rose-500/50"
+                                : "bg-[#332530] text-white/85 shadow-[0_1.5px_0_#000000] border-t border-white/[0.12]"
+                        }`}
+                    >
+                        space
+                    </button>
+
+                    {/* Keyboard Send / Return Key */}
+                    <button
+                        type="button"
+                        aria-label="Keyboard send"
+                        data-key="send"
+                        data-active={isSendDepressed ? "true" : "false"}
+                        onClick={() => onKeyPress("send")}
+                        className={`w-14 sm:w-16 h-8 sm:h-9 rounded-[6px] flex items-center justify-center gap-1 text-[12px] font-semibold tracking-normal normal-case text-white transition-all duration-100 shrink-0 ${
+                            isSendDepressed
+                                ? "bg-[#1b4f82] scale-[0.88] translate-y-[1.5px] brightness-75 shadow-inner ring-2 ring-white/50"
+                                : "bg-[#3797EF] shadow-[0_1.5px_0_#000000] border-t border-white/20"
+                        }`}
+                    >
+                        <span>Send</span>
+                        <CornerDownLeft size={12} />
+                    </button>
+                </div>
+            </div>
+        </>
+    );
+});
+KeypadKeys.displayName = "KeypadKeys";
+
 export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
     const [phase, setPhase] = useState<
         | "incoming"
@@ -125,10 +431,8 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
         | "done"
     >("incoming");
 
-    const [typedInputText, setTypedInputText] = useState("");
+    const [typing] = useState(createTypingStore);
     const [sentMessageText, setSentMessageText] = useState("");
-    const [activeKey, setActiveKey] = useState<string | null>(null);
-    const [isShiftActive, setIsShiftActive] = useState(false);
     const [floatingHearts, setFloatingHearts] = useState<FloatingHeart[]>([]);
     const [likedMessages, setLikedMessages] = useState<Record<string, boolean>>({ msg2: true });
     const [animatingHeartMsg, setAnimatingHeartMsg] = useState<string | null>(null);
@@ -229,6 +533,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
             x: originX + (Math.random() - 0.5) * 60,
             y: originY + (Math.random() - 0.5) * 40,
             size: 16 + Math.random() * 16,
+            drift: (Math.random() - 0.5) * 40,
         }));
 
         setFloatingHearts((prev) => [...prev, ...newHearts]);
@@ -285,12 +590,6 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
         }
     }, [sentMessageText, phase]);
 
-    const currentTypedWord = useMemo(() => {
-        if (!typedInputText) return "";
-        const parts = typedInputText.trimEnd().split(/\s+/);
-        return parts[parts.length - 1] || "";
-    }, [typedInputText]);
-
     const burstAtButton = (e: React.MouseEvent<HTMLButtonElement>) => {
         if (e.detail) return triggerHeartBurst(e.clientX, e.clientY);
         const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
@@ -313,16 +612,14 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
 
     const handleManualKeyPress = useCallback((keyId: string) => {
         playType();
-        setActiveKey(keyId);
+        typing.setState({ activeKey: keyId });
         if (activeKeyTimeoutRef.current) {
             clearTimeout(activeKeyTimeoutRef.current);
         }
         activeKeyTimeoutRef.current = setTimeout(() => {
-            if (typeof window !== "undefined") {
-                setActiveKey((prev) => (prev === keyId ? null : prev));
-            }
+            if (typing.getState().activeKey === keyId) typing.setState({ activeKey: null });
         }, 120);
-    }, [playType]);
+    }, [playType, typing]);
 
     useEffect(() => {
         let isMounted = true;
@@ -346,23 +643,24 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                 const keyId = resolveKeyId(char);
                 const isUpper = char !== char.toLowerCase() && char === char.toUpperCase();
 
-                setIsShiftActive(isUpper);
-                setActiveKey(keyId);
-                setTypedInputText(basicChars.slice(0, i).join(""));
+                typing.setState({
+                    text: basicChars.slice(0, i).join(""),
+                    activeKey: keyId,
+                    isShiftActive: isUpper,
+                });
                 playType();
                 if (typeof navigator !== "undefined" && navigator.vibrate) {
                     navigator.vibrate(8);
                 }
                 await sleep(55);
                 if (!isMounted) return;
-                setActiveKey(null);
-                setIsShiftActive(false);
+                typing.setState({ activeKey: null, isShiftActive: false });
                 await sleep(30);
             }
 
             // Phase 2: Hold & reflect ("Wait... this is too ordinary")
             setPhase("holding-basic");
-            setActiveKey(null);
+            typing.setState({ activeKey: null });
             await sleep(1700);
             if (!isMounted) return;
 
@@ -370,16 +668,15 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
             setPhase("deleting");
             for (let i = basicChars.length - 1; i >= 0; i--) {
                 if (!isMounted) return;
-                setActiveKey("backspace");
-                setTypedInputText(basicChars.slice(0, i).join(""));
+                typing.setState({ text: basicChars.slice(0, i).join(""), activeKey: "backspace" });
                 playType();
                 await sleep(26);
                 if (!isMounted) return;
-                setActiveKey(null);
+                typing.setState({ activeKey: null });
                 await sleep(14);
             }
 
-            setActiveKey(null);
+            typing.setState({ activeKey: null });
             await sleep(380);
             if (!isMounted) return;
 
@@ -391,30 +688,30 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                 const keyId = resolveKeyId(char);
                 const isUpper = char !== char.toLowerCase() && char === char.toUpperCase();
 
-                setIsShiftActive(isUpper);
-                setActiveKey(keyId);
-                setTypedInputText(heartfeltChars.slice(0, i).join(""));
+                typing.setState({
+                    text: heartfeltChars.slice(0, i).join(""),
+                    activeKey: keyId,
+                    isShiftActive: isUpper,
+                });
                 playType();
                 if (typeof navigator !== "undefined" && navigator.vibrate) {
                     navigator.vibrate(8);
                 }
                 await sleep(38);
                 if (!isMounted) return;
-                setActiveKey(null);
-                setIsShiftActive(false);
+                typing.setState({ activeKey: null, isShiftActive: false });
                 await sleep(18);
             }
 
             // Phase 5: Send button & keyboard return key physical press & darken
             setPhase("send-pulse");
-            setActiveKey("send");
+            typing.setState({ activeKey: "send" });
             await sleep(620);
             if (!isMounted) return;
-            setActiveKey(null);
+            typing.setState({ activeKey: null });
 
             // Phase 6: Fly message into chat as Sent & retract virtual keyboard
             setSentMessageText(heartfeltChars.join(""));
-            setTypedInputText("");
             setPhase("sent");
             playPop();
             if (typeof navigator !== "undefined" && navigator.vibrate) {
@@ -445,7 +742,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
         return () => {
             isMounted = false;
         };
-    }, [finishScene, playType, playReveal, playPop, basicText, heartfeltText]);
+    }, [finishScene, playType, playReveal, playPop, basicText, heartfeltText, typing]);
 
     const emojiKit = useMemo(() => getTemplateEmojiKit(config), [config]);
     const contactName = name || (relationship === "partner" ? "My Love" : relationship === "friend" ? "Bestie 🔥" : "Family 🌟");
@@ -467,8 +764,6 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
         phase === "deleting" ||
         phase === "typing-heartfelt" ||
         phase === "send-pulse";
-
-    const isSendDepressed = phase === "send-pulse" || activeKey === "send";
 
     return (
         <div
@@ -934,98 +1229,13 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                     </main>
 
                     {/* ── Non-Bloating Instagram Input Bar ── */}
-                    <div className="relative z-20 px-2.5 py-2 bg-[#130311]/[0.98] sm:backdrop-blur-md border-t border-white/[0.08] shrink-0">
-                        <div className="flex items-end gap-1.5">
-                            {/* Blue Camera Button */}
-                            <button
-                                type="button"
-                                disabled
-                                aria-hidden="true"
-                                aria-label="Open camera"
-                                className="w-9 h-9 rounded-full bg-[#3797EF] flex items-center justify-center text-white shadow-md shrink-0 mb-0.5"
-                            >
-                                <Camera size={17} />
-                            </button>
-
-                            {/* Sleek Rounded-[20px] Input Box (Never bloats into a clipping oval) */}
-                            <div className="flex-1 rounded-[20px] px-3.5 py-2 bg-[#231A21] border border-white/10 flex items-center justify-between min-h-[38px] max-h-[84px] overflow-y-auto transition-all">
-                                <div className="flex-1 min-w-0 pr-1">
-                                    {typedInputText ? (
-                                        <span className="block text-white text-[13px] sm:text-[14px] font-normal normal-case tracking-normal leading-snug break-words">
-                                            {typedInputText}
-                                            <span className="inline-block w-[2px] h-3.5 ml-0.5 bg-[#3797EF] animate-blink align-middle" />
-                                        </span>
-                                    ) : (
-                                        <span className="text-white/40 text-[13px] sm:text-[14px] normal-case tracking-normal">
-                                            Message...
-                                        </span>
-                                    )}
-                                </div>
-
-                                {/* Secondary Input Icons: Auto-collapse while typing so text has full width */}
-                                <div
-                                    className={`flex items-center gap-0.5 text-white/55 shrink-0 transition-all duration-200 ${
-                                        typedInputText.length > 0
-                                            ? "w-0 opacity-0 pointer-events-none overflow-hidden"
-                                            : "w-auto opacity-100"
-                                    }`}
-                                >
-                                    <button
-                                        type="button"
-                                        disabled
-                                        aria-hidden="true"
-                                        aria-label="Record voice note"
-                                        className="w-7 h-7 flex items-center justify-center"
-                                    >
-                                        <Mic size={16} />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        disabled
-                                        aria-hidden="true"
-                                        aria-label="Attach photo"
-                                        className="w-7 h-7 flex items-center justify-center"
-                                    >
-                                        <ImageIcon size={16} />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        disabled
-                                        aria-hidden="true"
-                                        aria-label="Add sticker or emoji"
-                                        className="w-7 h-7 flex items-center justify-center"
-                                    >
-                                        <Smile size={16} />
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Send Button with Realistic Depress + Darken Animation */}
-                            <button
-                                type="button"
-                                aria-label="Send message"
-                                onClick={() => handleManualKeyPress("send")}
-                                className={`w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0 mb-0.5 transition-all duration-150 ${
-                                    isSendDepressed
-                                        ? "scale-90 translate-y-[1.5px] brightness-75 shadow-inner ring-2 ring-rose-300/60"
-                                        : "shadow-lg active:scale-90 active:brightness-75"
-                                }`}
-                                style={{
-                                    background:
-                                        typedInputText.length > 0 || isSendDepressed
-                                            ? "linear-gradient(135deg, #833AB4, #FD1D1D, #FCB045)"
-                                            : `${primaryColor}40`,
-                                }}
-                            >
-                                <Send
-                                    size={16}
-                                    className={
-                                        typedInputText.length > 0 || isSendDepressed ? "text-white" : "text-white/45"
-                                    }
-                                />
-                            </button>
-                        </div>
-                    </div>
+                    <ChatInputBar
+                        typing={typing}
+                        isOpen={isKeyboardOpen}
+                        isSending={phase === "send-pulse"}
+                        primaryColor={primaryColor}
+                        onKeyPress={handleManualKeyPress}
+                    />
 
                     {/* ── Interactive On-Screen Mobile Virtual Keypad with Live Key-Press Darkening ── */}
                     <AnimatePresence initial={false}>
@@ -1038,167 +1248,12 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                 transition={{ duration: 0.28, ease: "easeInOut" }}
                                 className="relative z-20 bg-[#120310]/[0.98] sm:backdrop-blur-md border-t border-white/[0.08] px-1.5 pt-1.5 pb-1.5 select-none shrink-0 overflow-hidden"
                             >
-                                {/* Live iOS Predictive Text Suggestion Bar */}
-                                <div
-                                    data-testid="keypad-predictive-bar"
-                                    className="grid grid-cols-3 items-center text-center pb-1.5 mb-1 border-b border-white/5 text-[11px] text-white/75"
-                                >
-                                    <span className="truncate px-2 border-r border-white/10 text-white/60">
-                                        {currentTypedWord ? `"${currentTypedWord}"` : '"Happy"'}
-                                    </span>
-                                    <span
-                                        className={`truncate px-2 border-r border-white/10 font-medium transition-colors ${
-                                            activeKey === "space"
-                                                ? "text-rose-300 bg-white/10 rounded py-0.5"
-                                                : "text-white/90"
-                                        }`}
-                                    >
-                                        {currentTypedWord || "Birthday"}
-                                    </span>
-                                    <span className="truncate px-2 text-white/80">
-                                        {phase === "typing-heartfelt" ? "💝 🌟" : "🎂 ✨"}
-                                    </span>
-                                </div>
-
-                                <div className="flex flex-col gap-1.5">
-                                    {/* Row 1: Q - P */}
-                                    <div className="grid grid-cols-10 gap-1">
-                                        {KEYBOARD_ROW_1.map((key) => (
-                                            <KeyButton
-                                                key={key}
-                                                keyId={key}
-                                                isPressed={activeKey === key}
-                                                isShiftActive={isShiftActive}
-                                                onPress={handleManualKeyPress}
-                                            />
-                                        ))}
-                                    </div>
-
-                                    {/* Row 2: A - L */}
-                                    <div className="grid grid-cols-9 gap-1 px-3">
-                                        {KEYBOARD_ROW_2.map((key) => (
-                                            <KeyButton
-                                                key={key}
-                                                keyId={key}
-                                                isPressed={activeKey === key}
-                                                isShiftActive={isShiftActive}
-                                                onPress={handleManualKeyPress}
-                                            />
-                                        ))}
-                                    </div>
-
-                                    {/* Row 3: Shift + Z - M + Backspace */}
-                                    <div className="flex items-center gap-1">
-                                        {/* Shift Key */}
-                                        <button
-                                            type="button"
-                                            aria-label="Shift"
-                                            data-key="shift"
-                                            data-active={isShiftActive ? "true" : "false"}
-                                            onClick={() => handleManualKeyPress("shift")}
-                                            className={`w-9 sm:w-10 h-8 sm:h-9 rounded-[6px] flex items-center justify-center text-xs font-semibold transition-all duration-75 shrink-0 ${
-                                                isShiftActive
-                                                    ? "bg-white text-black scale-[0.92] shadow-inner"
-                                                    : "bg-[#251B23] text-white/90 shadow-[0_1.5px_0_#000000] border-t border-white/10"
-                                            }`}
-                                        >
-                                            ⇧
-                                        </button>
-
-                                        <div className="flex-1 grid grid-cols-7 gap-1">
-                                            {KEYBOARD_ROW_3.map((key) => (
-                                                <KeyButton
-                                                    key={key}
-                                                    keyId={key}
-                                                    isPressed={activeKey === key}
-                                                    isShiftActive={isShiftActive}
-                                                    onPress={handleManualKeyPress}
-                                                />
-                                            ))}
-                                        </div>
-
-                                        {/* Backspace Key (Darkens & depresses during deleting phase) */}
-                                        <button
-                                            type="button"
-                                            aria-label="Backspace"
-                                            data-key="backspace"
-                                            data-active={activeKey === "backspace" ? "true" : "false"}
-                                            onClick={() => handleManualKeyPress("backspace")}
-                                            className={`w-9 sm:w-10 h-8 sm:h-9 rounded-[6px] flex items-center justify-center transition-all duration-75 shrink-0 ${
-                                                activeKey === "backspace"
-                                                    ? "bg-[#121217] text-rose-400 scale-[0.86] translate-y-[1.5px] brightness-75 shadow-inner ring-1 ring-rose-500/70"
-                                                    : "bg-[#251B23] text-white/90 shadow-[0_1.5px_0_#000000] border-t border-white/10"
-                                            }`}
-                                        >
-                                            <Delete size={15} />
-                                        </button>
-                                    </div>
-
-                                    {/* Row 4: 123, Emoji, Spacebar, Return/Send */}
-                                    <div className="flex items-center gap-1 pt-0.5">
-                                        <button
-                                            type="button"
-                                            data-key="123"
-                                            data-active={activeKey === "123" ? "true" : "false"}
-                                            onClick={() => handleManualKeyPress("123")}
-                                            className={`w-10 sm:w-11 h-8 sm:h-9 rounded-[6px] flex items-center justify-center text-[11px] font-semibold transition-all duration-75 shrink-0 ${
-                                                activeKey === "123"
-                                                    ? "bg-[#121217] text-rose-300 scale-[0.88] translate-y-[1.5px] brightness-75 shadow-inner ring-1 ring-rose-500/60"
-                                                    : "bg-[#251B23] text-white/90 shadow-[0_1.5px_0_#000000] border-t border-white/10"
-                                            }`}
-                                        >
-                                            123
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            aria-label="Emoji key"
-                                            data-key="emoji"
-                                            data-active={activeKey === "emoji" ? "true" : "false"}
-                                            onClick={() => handleManualKeyPress("emoji")}
-                                            className={`w-9 sm:w-10 h-8 sm:h-9 rounded-[6px] flex items-center justify-center text-sm transition-all duration-75 shrink-0 ${
-                                                activeKey === "emoji"
-                                                    ? "bg-[#121217] scale-[0.88] translate-y-[1.5px] brightness-75 shadow-inner ring-1 ring-rose-500/60"
-                                                    : "bg-[#251B23] text-white/90 shadow-[0_1.5px_0_#000000] border-t border-white/10"
-                                            }`}
-                                        >
-                                            😊
-                                        </button>
-
-                                        {/* Spacebar */}
-                                        <button
-                                            type="button"
-                                            aria-label="Space"
-                                            data-key="space"
-                                            data-active={activeKey === "space" ? "true" : "false"}
-                                            onClick={() => handleManualKeyPress("space")}
-                                            className={`flex-1 h-8 sm:h-9 rounded-[6px] flex items-center justify-center text-[12px] font-medium tracking-normal normal-case transition-all duration-75 ${
-                                                activeKey === "space"
-                                                    ? "bg-[#121217] text-rose-200 scale-[0.95] translate-y-[1.5px] brightness-75 shadow-inner ring-1 ring-rose-500/50"
-                                                    : "bg-[#332530] text-white/85 shadow-[0_1.5px_0_#000000] border-t border-white/[0.12]"
-                                            }`}
-                                        >
-                                            space
-                                        </button>
-
-                                        {/* Keyboard Send / Return Key */}
-                                        <button
-                                            type="button"
-                                            aria-label="Keyboard send"
-                                            data-key="send"
-                                            data-active={isSendDepressed ? "true" : "false"}
-                                            onClick={() => handleManualKeyPress("send")}
-                                            className={`w-14 sm:w-16 h-8 sm:h-9 rounded-[6px] flex items-center justify-center gap-1 text-[12px] font-semibold tracking-normal normal-case text-white transition-all duration-100 shrink-0 ${
-                                                isSendDepressed
-                                                    ? "bg-[#1b4f82] scale-[0.88] translate-y-[1.5px] brightness-75 shadow-inner ring-2 ring-white/50"
-                                                    : "bg-[#3797EF] shadow-[0_1.5px_0_#000000] border-t border-white/20"
-                                            }`}
-                                        >
-                                            <span>Send</span>
-                                            <CornerDownLeft size={12} />
-                                        </button>
-                                    </div>
-                                </div>
+                                <KeypadKeys
+                                    typing={typing}
+                                    isHeartfelt={phase === "typing-heartfelt"}
+                                    isSending={phase === "send-pulse"}
+                                    onKeyPress={handleManualKeyPress}
+                                />
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -1303,7 +1358,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                     opacity: 0,
                                     scale: [0.5, 1.3, 1],
                                     y: heart.y - 120,
-                                    x: heart.x + (Math.random() - 0.5) * 40,
+                                    x: heart.x + heart.drift,
                                 }}
                                 transition={{ duration: 1.1, ease: "easeOut" }}
                                 style={{ position: "fixed", left: 0, top: 0 }}

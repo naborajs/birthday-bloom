@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { useShallow } from "zustand/react/shallow";
 import { getTemplateEmojiKit, pickTemplateEmoji } from "@/config/emojiKits";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -13,9 +14,14 @@ interface TrailParticle {
     rise: number;
     rotate: number;
     duration: number;
+    expiresAt: number;
 }
 const MAX_PARTICLES_DESKTOP = 28;
 const MIN_DISTANCE_DESKTOP = 22;
+const MIN_DURATION_S = 0.85;
+const MAX_DURATION_S = 1.3;
+const CLEANUP_DELAY_MS = 120;
+const MAX_LIFETIME_MS = MAX_DURATION_S * 1000 + CLEANUP_DELAY_MS;
 
 const TrailEmojiSpan = memo(({ particle }: { particle: TrailParticle }) => (
     <motion.span
@@ -33,7 +39,6 @@ const TrailEmojiSpan = memo(({ particle }: { particle: TrailParticle }) => (
             scale: [0.45, 1.08, 0.72],
             rotate: particle.rotate,
         }}
-        exit={{ opacity: 0, scale: 0.5 }}
         transition={{ duration: particle.duration, ease: [0.22, 1, 0.36, 1] }}
         className="absolute left-0 top-0 select-none will-change-transform"
         style={{
@@ -48,8 +53,18 @@ TrailEmojiSpan.displayName = "TrailEmojiSpan";
 
 export const EmojiCursorTrail = () => {
     const [particles, setParticles] = useState<TrailParticle[]>([]);
-    const config = useBirthdayStore((state) => state.config);
-    const kit = useMemo(() => getTemplateEmojiKit(config), [config]);
+    const { relationship, gender, favoriteEmojis, interests } = useBirthdayStore(
+        useShallow(({ config }) => ({
+            relationship: config.relationship,
+            gender: config.gender,
+            favoriteEmojis: config.favoriteEmojis,
+            interests: config.interests,
+        }))
+    );
+    const kit = useMemo(
+        () => getTemplateEmojiKit({ relationship, gender, favoriteEmojis, interests }),
+        [relationship, gender, favoriteEmojis, interests]
+    );
     const isMobile = useIsMobile();
     const reduceMotion = useReducedMotion();
     const rafRef = useRef<number | null>(null);
@@ -63,7 +78,7 @@ export const EmojiCursorTrail = () => {
         y: number;
         time: number;
     } | null>(null);
-    const cleanupTimersRef = useRef<number[]>([]);
+    const cleanupTimerRef = useRef<number | undefined>(undefined);
     const idRef = useRef(0);
     useEffect(() => {
         if (reduceMotion || isMobile || typeof window === "undefined")
@@ -82,6 +97,7 @@ export const EmojiCursorTrail = () => {
             if (last && (distance < minDistance || now - last.time < minDelay))
                 return;
             lastEmitRef.current = { x: pointer.x, y: pointer.y, time: now };
+            const duration = MIN_DURATION_S + Math.random() * (MAX_DURATION_S - MIN_DURATION_S);
             const particle: TrailParticle = {
                 id: idRef.current++,
                 emoji: pickTemplateEmoji(kit.cursor),
@@ -91,14 +107,17 @@ export const EmojiCursorTrail = () => {
                 drift: (Math.random() - 0.5) * 72,
                 rise: 72 + Math.random() * 68,
                 rotate: (Math.random() - 0.5) * 110,
-                duration: 0.85 + Math.random() * 0.45,
+                duration,
+                expiresAt: now + duration * 1000 + CLEANUP_DELAY_MS,
             };
-            setParticles((current) => [...current.slice(-(maxParticles - 1)), particle]);
-            const timer = window.setTimeout(() => {
-                setParticles((current) => current.filter((item) => item.id !== particle.id));
-                cleanupTimersRef.current = cleanupTimersRef.current.filter((id) => id !== timer);
-            }, particle.duration * 1000 + 120);
-            cleanupTimersRef.current.push(timer);
+            // Finished particles are invisible, so they leave together with the next new one.
+            // When the pointer stops, a single timer clears what is left.
+            setParticles((current) => [
+                ...current.filter((item) => item.expiresAt > now).slice(-(maxParticles - 1)),
+                particle,
+            ]);
+            window.clearTimeout(cleanupTimerRef.current);
+            cleanupTimerRef.current = window.setTimeout(() => setParticles([]), MAX_LIFETIME_MS);
         };
         const handlePointerMove = (event: PointerEvent) => {
             if (event.pointerType === "touch")
@@ -121,15 +140,12 @@ export const EmojiCursorTrail = () => {
             window.removeEventListener("blur", handlePointerLeave);
             if (rafRef.current !== null)
                 window.cancelAnimationFrame(rafRef.current);
-            cleanupTimersRef.current.forEach((timer) => window.clearTimeout(timer));
-            cleanupTimersRef.current = [];
+            window.clearTimeout(cleanupTimerRef.current);
         };
     }, [isMobile, kit.cursor, reduceMotion]);
     if (reduceMotion || isMobile)
         return null;
     return (<div className="fixed inset-0 pointer-events-none z-[90] overflow-hidden">
-      <AnimatePresence>
-        {particles.map((particle) => (<TrailEmojiSpan key={particle.id} particle={particle} />))}
-      </AnimatePresence>
+      {particles.map((particle) => (<TrailEmojiSpan key={particle.id} particle={particle} />))}
     </div>);
 };

@@ -25,6 +25,9 @@ import { WishDeck } from "./WishDeck";
 import { SoundToggle } from "./SoundToggle";
 import { getTemplateEmojiKit, normalizeToEmoji } from "@/config/emojiKits";
 
+const MAX_FLOATING_EMOJIS = 12;
+const FLOATING_EMOJI_DURATION_S = 2.5;
+
 export const MainBirthday = () => {
     const [visible, setVisible] = useState(false);
     const [emojis, setEmojis] = useState<{
@@ -119,12 +122,12 @@ export const MainBirthday = () => {
             emojiList = [...emojiList, ...normalizedFavs];
         }
         const newEmoji = {
-            id: Date.now(),
+            id: Date.now() + Math.random(),
             emoji: emojiList[Math.floor(Math.random() * emojiList.length)],
             x: 20 + Math.random() * 60,
         };
-        setEmojis((prev) => [...prev, newEmoji]);
-        addTimer(() => setEmojis((prev) => prev.filter((e) => e.id !== newEmoji.id)), 2000);
+        setEmojis((prev) => (prev.length >= MAX_FLOATING_EMOJIS ? prev : [...prev, newEmoji]));
+        addTimer(() => setEmojis((prev) => (prev.includes(newEmoji) ? prev.filter((e) => e !== newEmoji) : prev)), FLOATING_EMOJI_DURATION_S * 1000);
     };
     const handleCakeClick = () => {
         addEmoji();
@@ -163,11 +166,10 @@ export const MainBirthday = () => {
           <p role="status" aria-live="assertive" className="text-6xl md:text-9xl font-black text-white drop-shadow-2xl animate-bounce">MEGA SURPRISE! 🎊</p>
         </div>)}
 
-      <AnimatePresence>
-        {emojis.map((e) => (<motion.div key={e.id} initial={{ opacity: 0, y: 100, x: `${e.x}%` }} animate={{ opacity: 1, y: -600, rotate: 360 }} exit={{ opacity: 0 }} transition={{ duration: 2.5, ease: "easeOut" }} className="fixed z-50 text-5xl pointer-events-none">
-            {e.emoji}
-          </motion.div>))}
-      </AnimatePresence>
+      {/* No AnimatePresence here: during steady clicking it would keep removed emojis on the page and break the cap */}
+      {emojis.map((e) => (<motion.div key={e.id} initial={{ opacity: 0, y: 100, x: `${e.x}%` }} animate={{ opacity: [0, 1, 0], y: -600, rotate: 360 }} transition={{ duration: FLOATING_EMOJI_DURATION_S, ease: "easeOut", opacity: { duration: FLOATING_EMOJI_DURATION_S, ease: "easeOut", times: [0, 0.8, 1] } }} className="fixed z-50 text-5xl pointer-events-none">
+          {e.emoji}
+        </motion.div>))}
 
       
       <motion.header initial="hidden" animate="visible" variants={containerVariants} className="relative min-h-[92vh] flex flex-col items-center justify-center text-center px-4 py-10 overflow-hidden">

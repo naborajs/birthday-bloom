@@ -33,7 +33,7 @@ Framer Motion 13 and GPU-composited CSS keyframes power 2D UI animations, phase 
 - **[[HeartProgression]]**: 5-variant romantic intro choreography (`SingleDraw`, `DoubleOrbit`, `TripleCascade`, `FourCornerMerge`, `FiveStarConstellation`). `FourCornerMerge` computes exact parametric `cubic-bezier(0.19, 1, 0.22, 1)` coordinates directly into a single viewport-spanning `<canvas>` trail renderer instead of querying DOM `getBoundingClientRect()` or spawning React particle arrays.
 - **[[HeartTree]]**: Combines viewport-gated (`IntersectionObserver`) SVG path drawing with direct `<g>` DOM ref scale transforms and `<radialGradient>` leaf halos (avoiding per-leaf `<feGaussianBlur>` SVG filters and 60 FPS React state reconciliations).
 - **[[WishDeck]]**: Physics-based card drag and fling mechanics with velocity thresholding, directional exit animations, and an `IntersectionObserver`-gated handwriting reveal.
-- **[[FakeChatScene]]**: Interactive 3D-tilted smartphone DM story with `React.memo`-isolated virtual keyboard keys and message-count-gated scroll tracking (avoiding per-keystroke synchronous `scrollHeight` reflows).
+- **[[FakeChatScene]]**: Interactive 3D-tilted smartphone DM story with `React.memo`-isolated virtual keyboard keys, a small typing store so a keystroke only renders the input bar and the keypad, and message-count-gated scroll tracking (avoiding per-keystroke synchronous `scrollHeight` reflows).
 
 ### Standard Spring Physics Tokens
 
@@ -72,7 +72,7 @@ High-density particle bursts run on HTML5 Canvas 2D contexts, while low-density 
 - **[[Confetti]] (Canvas 2D)**: Multi-cannon confetti bursts powered by `canvas-confetti` with mobile particle budgets, throttled `requestAnimationFrame` cadence (`45ms` desktop / `80ms` mobile), and full `disableForReducedMotion` propagation.
 - **[[SparkleRain]] & [[FireflyEffect]] (GPU-Composited CSS Layers)**: Ambient vertical sparkle particles and floating light orbs using pre-blended `radial-gradient` halos and compositor-driven CSS keyframes (`animate-sparkle-fall`, `animate-firefly-float`) with adaptive mobile density clamping.
 - **[[ShootingStars]], [[Sparkles]], & [[Balloons]] (GPU-Composited CSS/SVG Layers)**: Hardware-accelerated ambient celestial and balloon layers with mobile count clamping and zero runtime `filter: blur(...)` animations.
-- **[[EmojiCursorTrail]] (Memoized Framer Motion Layer)**: Interactive desktop mouse trail spawning culturally authentic emojis wrapped in `React.memo` (`TrailEmojiSpan`) and driven purely by Framer Motion `x`/`y`/`scale`/`rotate` transforms.
+- **[[EmojiCursorTrail]] (Memoized Framer Motion Layer)**: Interactive desktop mouse trail spawning culturally authentic emojis wrapped in `React.memo` (`TrailEmojiSpan`) and driven purely by Framer Motion `x`/`y`/`scale`/`rotate` transforms. Finished emojis are removed together with the next new one, or by a single timer when the pointer stops.
 
 | Pop The Balloons Physics | Canvas Confetti & Hero Stage |
 | :---: | :---: |
