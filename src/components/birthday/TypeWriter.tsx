@@ -44,7 +44,11 @@ export const TypeWriter = ({ text, speed = 45, delay = 0, className = "", onComp
     }, [started, currentIndex, graphemes.length, speed]);
 
     if (!started)
-        return null;
+        return (
+            <span className={className} aria-hidden="true">
+                <span className="invisible">{text}</span>
+            </span>
+        );
 
     const displayed = graphemes.slice(0, currentIndex).join("");
 
