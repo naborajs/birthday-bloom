@@ -69,5 +69,37 @@ describe("SoundToggle & BirthdayQuiz Interaction Suite", () => {
                 expect(opt).toBeDisabled();
             });
         });
+
+        it("exposes an empty polite live region before an answer is selected", () => {
+            render(<BirthdayQuiz />);
+            const feedback = screen.getByRole("status");
+            expect(feedback).toHaveAttribute("aria-live", "polite");
+            expect(feedback).toBeEmptyDOMElement();
+        });
+
+        it("announces a correct answer and its reason through the live region", () => {
+            render(<BirthdayQuiz />);
+            const options = screen.getAllByRole("button", { name: /Option/i });
+
+            // The correct option for the first default question is index 2
+            fireEvent.click(options[2]);
+
+            const feedback = screen.getByRole("status");
+            expect(feedback).toHaveAttribute("aria-live", "polite");
+            expect(feedback).toHaveTextContent(/Correct\./);
+            expect(feedback).toHaveTextContent(/Obviously!/);
+        });
+
+        it("announces an incorrect answer and its reason through the live region", () => {
+            render(<BirthdayQuiz />);
+            const options = screen.getAllByRole("button", { name: /Option/i });
+
+            fireEvent.click(options[0]);
+
+            const feedback = screen.getByRole("status");
+            expect(feedback).toHaveAttribute("aria-live", "polite");
+            expect(feedback).toHaveTextContent(/Incorrect\./);
+            expect(feedback).toHaveTextContent(/Obviously!/);
+        });
     });
 });
