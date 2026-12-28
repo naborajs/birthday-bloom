@@ -64,17 +64,26 @@
 Want to contribute to an active open-source project? We love contributions from first-time developers!
 
 ```bash
-# 1. Clone your fork
-git clone https://github.com/naborajs/birthday-bloom.git
+# 1. Fork the repository on GitHub, then clone your fork
+# Replace YOUR-GITHUB-USERNAME with your GitHub username
+git clone https://github.com/YOUR-GITHUB-USERNAME/birthday-bloom.git
 cd birthday-bloom
 
-# 2. Install dependencies
+# 2. Connect your fork to the original repo
+git remote add upstream https://github.com/naborajs/birthday-bloom.git
+
+# 3. Install dependencies
 npm install
 
-# 3. Start local development server (with HMR)
+# 4. Set up local configuration (optional)
+cp .env.example .env.local
+# Windows PowerShell alternative:
+# Copy-Item .env.example .env.local
+
+# 5. Start local development server (with HMR)
 npm run dev
 
-# 4. Run tests and full CI verification
+# 6. Run tests and full CI verification
 npm run verify
 ```
 
