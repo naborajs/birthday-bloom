@@ -5,6 +5,7 @@ import { useConfetti } from "./Confetti";
 import { useSoundManager } from "./SoundManager";
 import { KineticText } from "./KineticText";
 import { Modal } from "./Modal";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -282,6 +283,7 @@ export const CakeCutting = () => {
     }, [phase, quoteIndex, quotes.length]);
 
     const cake = selectedCake || CAKE_OPTIONS[0];
+    const cakePicture = <img src={cake.image} alt={cake.name} className="max-h-full max-w-full object-contain" />;
     const dustCount = isMobile ? 16 : 40;
     const sparkCount = isMobile ? 16 : 30;
 
@@ -296,7 +298,7 @@ export const CakeCutting = () => {
                             initial={{ opacity: 0 }} 
                             animate={{ opacity: 1 }} 
                             exit={{ opacity: 0 }} 
-                            className={`fixed inset-0 z-[100] flex flex-col items-center justify-start md:justify-center ${isMobile ? "" : "backdrop-blur-md"} overflow-y-auto overscroll-none py-10 md:py-8`} 
+                            className={`fixed inset-0 z-[100] flex flex-col items-center justify-start md:justify-center ${isMobile ? "" : "backdrop-blur-md"} overflow-y-auto overscroll-none py-10 md:py-8 [@media(max-height:500px)]:py-0`} 
                             style={{
                                 background: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.95) 100%)"
                             }}
@@ -376,10 +378,12 @@ export const CakeCutting = () => {
                                         </span>
                                     )}
                                 </div>
-                                <div className="relative w-full h-[58vh] min-h-[460px] flex justify-center items-center mt-1 overflow-visible">
-                                    <Suspense fallback={null}>
-                                        <LazyCake3D cake={cake} phase={phase} primaryColor={primaryColor} />
-                                    </Suspense>
+                                <div className="relative w-full h-[58vh] min-h-[460px] [@media(max-height:500px)]:h-[42vh] [@media(max-height:500px)]:min-h-0 flex justify-center items-center mt-1 overflow-visible">
+                                    <ErrorBoundary fallback={cakePicture}>
+                                        <Suspense fallback={null}>
+                                            <LazyCake3D cake={cake} phase={phase} primaryColor={primaryColor} fallback={cakePicture} />
+                                        </Suspense>
+                                    </ErrorBoundary>
                                     
                                     {/* Overlays on top of the Cake */}
                                     
@@ -535,7 +539,7 @@ export const CakeCutting = () => {
                 document.body
             )}
 
-            <div id="cake-section" className="relative z-20 py-4">
+            <div className="relative z-20 py-4">
                 <div className="max-w-6xl mx-auto text-center">
                     <motion.h2 
                         initial={{ opacity: 0, y: 20 }} 

@@ -5,6 +5,7 @@ import { OrbitControls, ContactShadows, Float, Instance, Instances } from "@reac
 import { useSpring, animated } from "@react-spring/three";
 import { CakeOption, Phase } from "./CakeTypes";
 import { CakeKnife3D } from "./CakeKnife3D";
+import { useWebGLRecovery } from "@/hooks/use-webgl-recovery";
 
 const radius = 2.1;
 const height = 1.65;
@@ -905,17 +906,28 @@ export const Cake3D = ({
     cake,
     phase,
     primaryColor,
+    fallback,
 }: {
     cake: CakeOption;
     phase: Phase;
     primaryColor?: string;
+    /** Shown while the WebGL context is lost */
+    fallback?: JSX.Element;
 }) => {
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const effectiveColor = primaryColor || cake.accent || "#FF2A6D";
+    const { canvasRef, contextLost, restoreCount } = useWebGLRecovery();
 
     return (
-        <div className="w-full h-full min-h-[440px] cursor-grab active:cursor-grabbing select-none overflow-visible">
+        <div className="relative w-full h-full min-h-[440px] [@media(max-height:500px)]:min-h-0 cursor-grab active:cursor-grabbing select-none overflow-visible">
+            {contextLost && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center">
+                    {fallback}
+                </div>
+            )}
             <Canvas
+                ref={canvasRef}
+                className={contextLost ? "invisible" : undefined}
                 shadows={!isMobile}
                 dpr={isMobile ? [1, 1.25] : [1, 1.75]}
                 camera={{ position: [0, 4.4, 8.4], fov: 42 }}
@@ -928,7 +940,8 @@ export const Cake3D = ({
                 }}
             >
                 <Suspense fallback={null}>
-                    <Scene cake={cake} phase={phase} primaryColor={effectiveColor} isMobile={isMobile} />
+                    {/* The contact shadows are drawn once, so a restored context needs a fresh scene */}
+                    <Scene key={restoreCount} cake={cake} phase={phase} primaryColor={effectiveColor} isMobile={isMobile} />
                 </Suspense>
             </Canvas>
         </div>
