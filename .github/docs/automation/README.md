@@ -20,7 +20,7 @@ This repository uses **Vercel** (preview deploys), **CodeRabbit** (`chill` AI fi
 
 ### `ci.yml`
 - **Triggers**: `push` and `pull_request` on `main`.
-- **Checks**: `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `npm run test`.
+- **Checks**: `Quality Checks` (`npm ci`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test`, `npm run test:coverage`) and `E2E Smoke` (Playwright Chromium against `dist/`).
 - **Permissions**: `contents: read`.
 
 ### `labeler.yml` + `.github/scripts/pr-triage.js`
@@ -30,7 +30,7 @@ This repository uses **Vercel** (preview deploys), **CodeRabbit** (`chill` AI fi
   - Applies size/type/area/contributor/status labels (without removing manual maintainer labels).
   - Flips `status:changes-requested` back to `status:needs-review` when a contributor pushes new commits after maintainer feedback and pings `@naborajs` once per commit SHA.
   - Keeps `status:ready-to-merge` synced when CI completes on approved PRs.
-  - Checks linked issues (`Closes #N`): warns if assigned to someone else and adds `status: in-progress` if unassigned.
+  - Checks linked issues (`Closes #N` / `Part of #N`): flags closing links assigned to someone else and adds `status: in-progress` if unassigned.
   - Publishes `Spam Guard` / `File Guard` check runs, checks PR template compliance & UI screenshot presence, and maintains one compact updating PR comment.
 
 ### `pr-review-sync.yml`

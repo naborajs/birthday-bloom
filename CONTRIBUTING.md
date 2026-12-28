@@ -1,63 +1,69 @@
 # Contributing to Birthday Bloom 🌸
 
-Welcome! We are thrilled that you're interested in contributing to Birthday Bloom. Whether you're a first-time contributor, a creative developer looking to build 3D WebGL scenes, or polishing UI and accessibility — you are welcome here!
+Welcome! Whether you're making your first open-source PR, tuning a 3D WebGL scene, improving accessibility, or tightening docs, we're glad you're here.
 
-👉 **[Read the Full Contributing Guide](.github/CONTRIBUTING.md)** | 🌐 **[Official Web Contributor Guide](https://naborajs.me/projects/birthday-bloom/docs/contributing)**
+👉 **[Full Contributing Guide](.github/CONTRIBUTING.md)** | **[PR Policy](.github/PULL_REQUEST_POLICY.md)** | **[Code of Conduct](.github/CODE_OF_CONDUCT.md)** | 🌐 **[Web Docs Portal](https://naborajs.me/projects/birthday-bloom/docs/contributing)**
 
 ---
 
-## 🚀 The 10-Minute Contributor Fast-Track
+## 🚀 Quick Start (10 Minutes)
 
-1. **Pick an Issue**: Browse open issues labeled [`good first issue`](https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
-2. **Auto-Assign**: Comment `/assign` or "can I take this" on the issue. Our bot will assign you automatically!
-3. **Local Setup**:
+1. **Pick an issue:** Browse open [`good first issue`](https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) issues.
+2. **Claim it first:** Comment `/assign` (or *"can I take this"*). Our bot assigns you automatically and tracks a FIFO waitlist if someone else is already assigned.
+   - Hold up to **3** open assigned issues without a PR at once.
+   - Activity check-in at **48h**; idle assignments reopen at **72h**.
+   - Avoid opening duplicate PRs on an assigned issue (unless it's a separate part of a multi-part issue — check the thread first).
+3. **Set up locally** *(requires Node `^20.19.0` or `>=22.12.0`, see Vite's engine requirement and [`.nvmrc`](.nvmrc))*:
    ```bash
-   # Clone the repo
    git clone https://github.com/naborajs/birthday-bloom.git
    cd birthday-bloom
-
-   # Install dependencies
    npm install
-
-   # Setup env template
    cp .env.example .env.local
-
-   # Start dev server
-   npm run dev
+   npm run dev   # http://localhost:5000
    ```
-4. **Make Your Changes**: Follow our clean code conventions in [`obsidian-docs/styleguide.md`](obsidian-docs/styleguide.md) or online at [TypeScript & Code Standards](https://naborajs.me/projects/birthday-bloom/docs/styleguide).
-5. **Verify Locally (All-in-One)**:
+4. **Follow project standards:** See [`obsidian-docs/styleguide.md`](obsidian-docs/styleguide.md) and [`obsidian-docs/architecture.md`](obsidian-docs/architecture.md).
+5. **Verify before opening a PR:**
    ```bash
    npm run verify
    ```
-   *(This runs `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` in one command).*
-6. **Open a Pull Request**: Submit your PR with a clear title following [Conventional Commits](https://www.conventionalcommits.org/).
+   *(Runs `typecheck`, `lint`, `build`, and `test` in order. Optional: `npm run test:coverage` and `npm run test:e2e`.)*
+6. **Open a Pull Request:**
+   - Fill out [`.github/pull_request_template.md`](.github/pull_request_template.md).
+   - Use **Conventional Commits** for the PR title (`feat:`, `fix:`, `docs:`, `perf:`, `test:`, `refactor:`, `chore:`).
+   - Link the issue with `Closes #<number>` (or **`Part of #<number>`** if other items in an umbrella issue remain open).
+   - Add before/after **desktop + mobile screenshots** for UI or animation changes.
+   - AI tools are fine, **but you own the PR**: review your diff, run checks yourself, never paste fake logs or AI-written self-reviews, and respond to review feedback directly.
 
 ---
 
-## 🛠 Tech Stack Overview
+## 🛠️ Tech Stack
 
-- **Frontend Core**: React 18 (Concurrent Mode, client-side rendering) + TypeScript 5.8
-- **3D WebGL & Physics**: Three.js + React Three Fiber + Drei + React Spring
-- **Animation Engine**: Framer Motion 12+ & HTML5 Canvas 2D particle simulation
-- **State Management**: Zustand 5+ (central store parsing URL query params & 53 env variables)
-- **Styling**: Tailwind CSS 3.4 + Dynamic HSL Theme Variables
-- **Testing**: Vitest 3+ (400+ automated tests)
+- **Core:** React 18 + TypeScript 5.8 + Vite 8
+- **3D & Physics:** Three.js + React Three Fiber + Drei + React Spring
+- **Motion & Particles:** Framer Motion 13 + HTML5 Canvas 2D (`canvas-confetti`)
+- **State:** Zustand 5 (env-first & URL-first store with **56 active `VITE_*` variables** in [`.env.example`](.env.example))
+- **Styling:** Tailwind CSS 3.4 + dynamic HSL CSS variables (**`< 100 KiB` production CSS budget**)
+- **Testing:** Vitest 3 (**57 test files**) + React Testing Library + Playwright smoke test (`npm run test:e2e`)
 
 ---
 
-## 📚 Essential Developer Documentation
+## 📚 Key Documentation
 
-- [Official Web Documentation Portal (38 Guides)](https://naborajs.me/projects/birthday-bloom/docs)
-- [Complete Architecture Guide](https://naborajs.me/projects/birthday-bloom/docs/architecture) ([Local](obsidian-docs/architecture.md))
-- [Master Environment Variable Guide (53 Keys)](https://naborajs.me/projects/birthday-bloom/docs/env-guide) ([Local](ENV_GUIDE.md))
-- [URL Query Parameters Reference](https://naborajs.me/projects/birthday-bloom/docs/url-parameters) ([Local](obsidian-docs/URL-Parameters.md))
-- [Developer Guide & Contributor Walkthroughs](https://naborajs.me/projects/birthday-bloom/docs/developer-guide) ([Local](obsidian-docs/developer-guide.md))
-- [Pull Request Policy](https://naborajs.me/projects/birthday-bloom/docs/pull-request-policy) ([Local](.github/PULL_REQUEST_POLICY.md))
-- [Code of Conduct](https://naborajs.me/projects/birthday-bloom/docs/code-of-conduct) ([Local](.github/CODE_OF_CONDUCT.md))
+- [Full Contributing Guide](.github/CONTRIBUTING.md)
+- [Pull Request Policy & Automation](.github/PULL_REQUEST_POLICY.md)
+- [Automation System Reference](.github/docs/automation/README.md)
+- [Architecture Overview](obsidian-docs/architecture.md) · [Web](https://naborajs.me/projects/birthday-bloom/docs/architecture)
+- [Environment Variable Guide (`ENV_GUIDE.md`)](ENV_GUIDE.md) · [Web](https://naborajs.me/projects/birthday-bloom/docs/env-guide)
+- [URL Query Parameters](obsidian-docs/URL-Parameters.md) · [Web](https://naborajs.me/projects/birthday-bloom/docs/url-parameters)
+- [Developer Guide](obsidian-docs/developer-guide.md) · [Web](https://naborajs.me/projects/birthday-bloom/docs/developer-guide)
+- [FAQ](obsidian-docs/faq.md)
+- [Web Docs Portal (42 Obsidian Guides)](https://naborajs.me/projects/birthday-bloom/docs)
+- [Code of Conduct](.github/CODE_OF_CONDUCT.md) · [Security Policy](.github/SECURITY.md)
 
+---
 
-### Architectural Guidelines for Pull Requests
-- Maintain strict Directed Acyclic Graph (DAG) dependencies.
-- Keep utilities pure and isolated in `src/utils/` or leaf modules.
-- Ensure all 470 tests pass with `npm test` before submitting PRs.
+## Architectural Guardrails
+
+- Keep dependencies strictly acyclic (DAG) — keep pure helpers in `src/utils/` or leaf modules (e.g., `src/i18n/languageUtils.ts`, `src/features/core/store/relationshipUtils.ts`).
+- Keep customizations **env-first** and **relationship-agnostic** (never hardcode personal names, dates, or recipient-specific text).
+- Do not weaken/skip existing tests or exceed the **`< 100 KiB`** CSS bundle limit enforced by `src/test/challenger_perf_lifecycle.test.ts`.
