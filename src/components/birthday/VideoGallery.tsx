@@ -2,10 +2,9 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { getYouTubeEmbedUrl } from "@/lib/utils";
 import { useTranslation } from "@/i18n";
 import { Film, Sparkles, Heart, Video } from "lucide-react";
-import { isDirectVideoFile, isValidVideoUrl } from "@/utils/mediaUtils";
+import { getVideoEmbedUrl, isValidVideoUrl } from "@/utils/mediaUtils";
 
 interface CaptionTrack {
     src: string;
@@ -17,21 +16,6 @@ interface VideoGalleryProps {
     poster?: string;
     captionTracks?: Record<string, CaptionTrack>;
     crossOrigin?: "anonymous" | "use-credentials";
-}
-
-// Native media is the safe default; only documented embed providers receive an iframe.
-function galleryEmbedUrl(url: string): string | null {
-    if (isDirectVideoFile(url)) return null;
-    try {
-        const parsed = new URL(url.includes("://") ? url : `https://${url}`);
-        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
-        if (["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "www.youtu.be"].includes(parsed.hostname)) {
-            const embed = getYouTubeEmbedUrl(parsed.href);
-            return /^https:\/\/www\.youtube\.com\/embed\/[\w-]+$/.test(embed) ? embed : null;
-        }
-        if (["vimeo.com", "www.vimeo.com", "player.vimeo.com"].includes(parsed.hostname)) return parsed.href;
-    } catch { /* Not a supported embed URL. */ }
-    return null;
 }
 
 export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, crossOrigin }: VideoGalleryProps = {}) => {
@@ -102,7 +86,7 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
             {validVideos.length > 0 ? (
                 <div className="flex flex-col gap-12 w-full max-w-4xl mx-auto">
                     {validVideos.map((url, i) => {
-                        const embedUrl = galleryEmbedUrl(url);
+                        const embedUrl = getVideoEmbedUrl(url);
                         const captionTrack = captionTracks?.[url];
 
                         return (

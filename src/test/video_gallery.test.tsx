@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { FinalSurprise } from "@/components/birthday/FinalSurprise";
 import { VideoGallery } from "@/components/birthday/VideoGallery";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { isDirectVideoFile, isValidVideoUrl } from "@/utils/mediaUtils";
@@ -85,6 +86,31 @@ describe("VideoGallery", () => {
         expect([...container.querySelectorAll("iframe")].map(frame => frame.getAttribute("src"))).toEqual([vimeo, "https://www.youtube.com/embed/abc123XYZ"]);
         fireEvent.error(container.querySelector("video")!);
         expect(screen.getByRole("status")).toHaveTextContent("Unable to play this video right now.");
+    });
+
+    it("keeps privacy-enhanced embeds and query-based local or provider downloads", () => {
+        const privacy = "https://www.youtube-nocookie.com/embed/abc123XYZ?rel=0";
+        const local = "/download?file=clip.mp4";
+        const vimeoDownload = "https://vimeo.com/download?file=clip.mp4";
+        const invalid = "javascript:youtube.com/watch?v=abc123XYZ";
+        setVideos([privacy, local, vimeoDownload, invalid]);
+        const { container } = render(<VideoGallery />);
+        expect([...container.querySelectorAll("iframe")].map(frame => frame.getAttribute("src"))).toEqual([privacy]);
+        expect([...container.querySelectorAll("video")].map(video => video.getAttribute("src"))).toEqual([local, vimeoDownload]);
+    });
+
+    it("uses the same embed routing in the final surprise", () => {
+        const local = "/assets/memory.mp4";
+        const setFinal = (finalVideoUrl: string) => act(() => useBirthdayStore.setState(state => ({
+            config: { ...state.config, finalVideoUrl },
+        })));
+        setFinal(local);
+        const { container } = render(<FinalSurprise />);
+        expect(container.querySelector("iframe")).toBeNull();
+        expect(container.querySelector("video")).toHaveAttribute("src", local);
+        setFinal("https://www.youtube-nocookie.com/embed/abc123XYZ?rel=0");
+        expect(container.querySelector("video")).toBeNull();
+        expect(new URL(screen.getByTitle("Final Surprise Video").getAttribute("src")!).hostname).toBe("www.youtube-nocookie.com");
     });
 
     it("announces a failed video in the selected locale without hiding other or replacement videos", () => {

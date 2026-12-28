@@ -3,12 +3,11 @@ import { motion } from "framer-motion";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { Heart, Stars, Video, Sparkles, Camera } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { getYouTubeEmbedUrl } from "@/lib/utils";
 import { useTranslation } from "@/i18n";
 import { getBigWishes } from "@/features/core/store/SuperPersonalizedLogic";
 import { getTemplateEmojiKit } from "@/config/emojiKits";
 
-import { isRealImageUrl, normalizeImageUrl, isValidVideoUrl } from "@/utils/mediaUtils";
+import { isRealImageUrl, normalizeImageUrl, isValidVideoUrl, getVideoEmbedUrl } from "@/utils/mediaUtils";
 
 export const FinalSurprise = () => {
     const { config } = useBirthdayStore();
@@ -26,11 +25,14 @@ export const FinalSurprise = () => {
     const hasRealMemories = memories.length > 0 && memories.some(m => isRealImageUrl(m.image));
     const primaryColor = config.favoriteColor || "#ff0080";
     const isValidVideo = isValidVideoUrl(config.finalVideoUrl);
-    const finalVideoEmbed = isValidVideo && config.finalVideoUrl ? getYouTubeEmbedUrl(config.finalVideoUrl) : "";
-    const finalVideoSrc = finalVideoEmbed.includes("youtube.com/embed")
-        ? `${finalVideoEmbed}?autoplay=0&controls=1&rel=0`
-        : finalVideoEmbed;
-    const hasValidVideo = Boolean(isValidVideo && finalVideoSrc);
+    const finalVideoEmbed = isValidVideo && config.finalVideoUrl ? getVideoEmbedUrl(config.finalVideoUrl) : null;
+    const finalVideoSrc = finalVideoEmbed && new URL(finalVideoEmbed);
+    if (finalVideoSrc && ["www.youtube.com", "www.youtube-nocookie.com"].includes(finalVideoSrc.hostname)) {
+        finalVideoSrc.searchParams.set("autoplay", "0");
+        finalVideoSrc.searchParams.set("controls", "1");
+        finalVideoSrc.searchParams.set("rel", "0");
+    }
+    const hasValidVideo = Boolean(isValidVideo && config.finalVideoUrl);
 
     // With no name, the greeting and English wishes are written without a name, so none is inserted.
     const nameSuffix = config.name?.trim() ? `, ${config.name}` : "";
@@ -94,7 +96,11 @@ export const FinalSurprise = () => {
 
         {hasValidVideo && (<motion.div initial={{ opacity: 0, scale: isMobile ? 1 : 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className={isMobile ? "relative max-w-4xl mx-auto rounded-[2rem] overflow-hidden border border-white/20 shadow-[0_0_60px_-20px_var(--color-primary)] bg-black/80" : "relative max-w-4xl mx-auto rounded-[3rem] overflow-hidden border border-white/20 shadow-[0_0_100px_-20px_var(--color-primary)] bg-black/40 backdrop-blur-md"}>
             <div className="aspect-video w-full">
-              <iframe src={finalVideoSrc} loading="lazy" className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen title="Final Surprise Video"/>
+              {finalVideoSrc ? (
+                <iframe src={finalVideoSrc.href} loading="lazy" className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen title="Final Surprise Video"/>
+              ) : (
+                <video src={config.finalVideoUrl} controls playsInline preload="metadata" poster="/icon-512x512.png" className="w-full h-full object-contain"/>
+              )}
             </div>
             <div className="p-10 text-center bg-gradient-to-t from-black/80 to-transparent">
               <h3 className="font-display text-2xl md:text-4xl font-black mb-4">{isFrench ? "L'Ultime Surprise 🎬" : isBengali ? "শেষ সারপ্রাইজ 🎬" : isHindi ? "आखरी सरप्राइज 🎬" : "The Final Surprise 🎬"}</h3>

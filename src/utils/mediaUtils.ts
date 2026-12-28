@@ -104,6 +104,44 @@ export const isDirectVideoFile = (url?: string | null): boolean => {
     }
 };
 
+// Query-based downloads may not have a video extension in their pathname.
+const hasVideoFileQuery = (parsed: URL): boolean =>
+    Array.from(parsed.searchParams.values()).some(value => /\.(mp4|webm|ogg)$/i.test(value));
+
+/**
+ * Returns a canonical iframe URL for a recognized video player only.
+ * Direct files, downloads and unrecognized URLs remain native media.
+ */
+export const getVideoEmbedUrl = (url: string): string | null => {
+    if (isDirectVideoFile(url)) return null;
+    try {
+        const trimmed = url.trim();
+        const input = /^(?:www\.|m\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)\//i.test(trimmed)
+            ? `https://${trimmed}` : trimmed;
+        const parsed = new URL(input);
+        if (!["https:", "http:"].includes(parsed.protocol) || hasVideoFileQuery(parsed)) return null;
+        const { hostname, pathname, searchParams } = parsed;
+        if (["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "www.youtu.be"].includes(hostname)) {
+            const id = ["youtu.be", "www.youtu.be"].includes(hostname)
+                ? pathname.match(/^\/([\w-]+)\/?$/)?.[1]
+                : pathname === "/watch" ? searchParams.get("v")
+                    : pathname.match(/^\/(?:embed|shorts|v)\/([\w-]+)\/?$/)?.[1];
+            return id && /^[\w-]+$/.test(id) ? `https://www.youtube.com/embed/${id}` : null;
+        }
+        if (["www.youtube-nocookie.com", "youtube-nocookie.com"].includes(hostname)) {
+            const id = pathname.match(/^\/embed\/([\w-]+)\/?$/)?.[1];
+            return id ? `https://www.youtube-nocookie.com/embed/${id}${parsed.search}` : null;
+        }
+        if (["vimeo.com", "www.vimeo.com", "player.vimeo.com"].includes(hostname)) {
+            const id = hostname === "player.vimeo.com"
+                ? pathname.match(/^\/video\/(\d+)\/?$/)?.[1]
+                : pathname.match(/^\/(\d+)\/?$/)?.[1];
+            return id ? `https://player.vimeo.com/video/${id}${parsed.search}` : null;
+        }
+    } catch { /* Not an absolute supported player URL. */ }
+    return null;
+};
+
 /**
  * Validates whether a given URL is a valid, supported video link
  * (YouTube embed/watch/shorts/youtu.be or direct HTML5 video stream).
@@ -126,19 +164,12 @@ export const isValidVideoUrl = (url?: string | null): boolean => {
     if (/^\/?[0-9]+$/.test(trimmed)) return false;
     if (trimmed.includes("example.com") || trimmed.includes("placeholder")) return false;
 
-    if (
-        trimmed.includes("youtube.com/watch") ||
-        trimmed.includes("youtu.be/") ||
-        trimmed.includes("youtube.com/embed") ||
-        trimmed.includes("youtube.com/shorts") ||
-        isDirectVideoFile(trimmed)
-    ) {
-        return true;
-    }
+    if (getVideoEmbedUrl(trimmed) || isDirectVideoFile(trimmed)) return true;
 
     try {
-        const parsed = new URL(trimmed);
-        return parsed.protocol === "http:" || parsed.protocol === "https:";
+        const parsed = new URL(trimmed, "https://local.invalid");
+        if (!["http:", "https:"].includes(parsed.protocol)) return false;
+        return /^https?:\/\//i.test(trimmed) || hasVideoFileQuery(parsed);
     } catch {
         return false;
     }
