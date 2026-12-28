@@ -1,11 +1,10 @@
 # Contributing to Birthday Bloom
 
-🌐 **Official Documentation**: [Contributor Guide & Workflow](https://naborajs.me/projects/birthday-bloom/docs/contributing) | [Video Tutorials](https://naborajs.me/projects/birthday-bloom/docs/video-tutorials) | [Pull Request Policy](https://naborajs.me/projects/birthday-bloom/docs/pull-request-policy) | [Code of Conduct](https://naborajs.me/projects/birthday-bloom/docs/code-of-conduct)
+🌐 **Official Documentation**: [Contributor Guide](https://naborajs.me/projects/birthday-bloom/docs/contributing) | [Video Tutorials](https://naborajs.me/projects/birthday-bloom/docs/video-tutorials) | [Pull Request Policy](https://naborajs.me/projects/birthday-bloom/docs/pull-request-policy) | [Code of Conduct](https://naborajs.me/projects/birthday-bloom/docs/code-of-conduct)
 
-Thank you for considering a contribution to Birthday Bloom. Whether you're fixing a bug, improving documentation, polishing UI, enhancing accessibility, or building new features — your help is appreciated.
+Thank you for contributing to **Birthday Bloom**. Whether you're fixing a bug, adding tests, improving accessibility, tuning 3D/canvas performance, or tightening documentation — your help makes the project better for everyone.
 
 ### 🎬 Video Guides for Contributors
-We have created two animated walkthrough guides to help you contribute to Birthday Bloom:
 
 #### 1. Official Contributing Guide (Overview)
 <p align="center">
@@ -18,7 +17,7 @@ We have created two animated walkthrough guides to help you contribute to Birthd
 
 <p align="center">
   <strong>🤝 Watch the Official Contributing Guide</strong><br>
-  Learn how to contribute to <strong>Birthday Bloom</strong>, whether you're a first-time open-source contributor or an experienced developer. This guide covers GitHub Issues, feature requests, bug reports, forking the repository, creating branches, making meaningful commits, submitting Pull Requests, the code review process, and open-source best practices to help you become a successful contributor.
+  Learn how to contribute to <strong>Birthday Bloom</strong>, whether you're a first-time open-source contributor or an experienced developer. Covers GitHub Issues, forking, branching, commits, Pull Requests, code review, and best practices.
 </p>
 
 #### 2. Detailed Step-by-Step Contributor Guide (Explainer)
@@ -32,13 +31,13 @@ We have created two animated walkthrough guides to help you contribute to Birthd
 
 <p align="center">
   <strong>📚 Watch the Complete Contributor Guide</strong><br>
-  Learn how to contribute to <strong>Birthday Bloom</strong> from start to finish. This step-by-step guide covers GitHub Issues, feature requests, bug reporting, forking the repository, cloning the project, creating branches, writing meaningful commit messages, opening Pull Requests, the review process, and open-source best practices. Whether you're making your first contribution or you're an experienced developer, this guide will help you confidently contribute to the project.
+  A complete walkthrough from finding an issue and setting up locally to opening a clean, review-ready Pull Request.
 </p>
 
 ---
 
 > [!IMPORTANT]
-> **Before writing code:** Please read [architecture.md](https://github.com/naborajs/birthday-bloom/blob/main/obsidian-docs/architecture.md) and [styleguide.md](https://github.com/naborajs/birthday-bloom/blob/main/obsidian-docs/styleguide.md) to understand how the project is structured.
+> **Before writing code:** Read [`obsidian-docs/architecture.md`](../obsidian-docs/architecture.md) and [`obsidian-docs/styleguide.md`](../obsidian-docs/styleguide.md) to match repository conventions and guardrails.
 
 ---
 
@@ -46,11 +45,12 @@ We have created two animated walkthrough guides to help you contribute to Birthd
 
 - [Project Philosophy](#project-philosophy)
 - [Development Setup](#development-setup)
-- [Finding Work](#finding-work)
+- [Finding Work & Assignment Rules](#finding-work--assignment-rules)
 - [Making Changes](#making-changes)
-- [Commit Guidelines](#commit-guidelines)
-- [Pull Request Process](#pull-request-process)
-- [Testing Requirements](#testing-requirements)
+- [Commit & Branch Guidelines](#commit--branch-guidelines)
+- [AI-Assisted Contributions](#ai-assisted-contributions)
+- [Pull Request & Automated Review Flow](#pull-request--automated-review-flow)
+- [Testing & Quality Guardrails](#testing--quality-guardrails)
 - [Documentation Standards](#documentation-standards)
 - [Ways to Contribute Beyond Code](#ways-to-contribute-beyond-code)
 - [First-Time Contributors](#first-time-contributors)
@@ -60,8 +60,7 @@ We have created two animated walkthrough guides to help you contribute to Birthd
 ## Project Philosophy
 
 ### 1. Environment First
-
-The project is env-driven. Before hardcoding a value, ask: *should this be configurable?*
+Birthday Bloom is env-driven and URL-driven (56 active `VITE_*` variables in `.env.example`). Before hardcoding a value, ask: *should this be configurable?*
 
 **Good:**
 ```env
@@ -73,246 +72,209 @@ VITE_BIRTHDAY_NAME=Priya
 const name = "Priya";
 ```
 
-#### 🛠 Adding a New Environment Variable (Contributor Checklist)
-When introducing a new customization option:
-1. **`.env.example`**: Add the `VITE_*` variable with clear comments, type annotations, and safe defaults.
-2. **`useBirthdayStore.ts`**:
-   - Add the property to the `BirthdayConfig` TypeScript interface.
-   - Parse the variable using `parseEnvString`, `parseEnvBoolean`, `parseEnvNumber`, or `parseEnvList` with safe fallbacks.
-   - Include it in the `config` store object.
-3. **Component Consumption**: Consume `useBirthdayStore(state => state.config.<prop>)` in relevant React components.
-4. **Unit Testing**: Add test assertions in `src/test/` verifying fallback and hydration.
-5. **Documentation**: Document the variable, type, default, and purpose in `obsidian-docs/ENV_GUIDE.md` and `README.md`.
+#### Adding a New Environment Variable
+1. **`.env.example`**: Add the `VITE_*` variable with clear comments, type, and safe default.
+2. **`src/features/core/store/useBirthdayStore.ts`**: Add the property to `BirthdayConfig`, parse it with safe fallbacks (`parseEnvString`, `parseEnvBoolean`, `parseEnvNumber`, or `parseEnvList`), and expose it in the store config.
+3. **Component Consumption**: Read only the slice you need via `useBirthdayStore(state => state.config.<prop>)` (or `useShallow` for multiple fields).
+4. **Tests**: Add assertions in `src/test/` verifying fallback and hydration behavior.
+5. **Docs**: Document the variable in [`ENV_GUIDE.md`](../ENV_GUIDE.md), [`obsidian-docs/ENV_GUIDE.md`](../obsidian-docs/ENV_GUIDE.md), and `README.md` if user-facing.
 
 ### 2. Build for Everyone
-
-Features should work across all relationship types — partner, friend, sibling, parent, grandparent, and more. Avoid relationship-specific hardcoding. Think in systems, not one-off implementations. For extending relationship templates, see [Template-System-Deep-Dive.md](https://github.com/naborajs/birthday-bloom/blob/main/obsidian-docs/Template-System-Deep-Dive.md).
+Features must work across all relationship types (`partner`, `friend`, `sibling`, `parent`, `grandparent`, etc.) and all supported languages (`en`, `hi`, `bn`, `fr`). Avoid recipient-specific hardcoding and preserve emoji and Indic conjunct grapheme safety using shared grapheme helpers instead of raw string splitting. See [`obsidian-docs/Template-System-Deep-Dive.md`](../obsidian-docs/Template-System-Deep-Dive.md).
 
 ### 3. Extend Existing Systems
-
-Before creating something new, check if an existing component, template, hook, or env variable can be extended. Prefer extension over duplication.
+Before adding a new helper or component, check if an existing utility, hook, or config already covers it. Prefer extending existing code over duplicating logic.
 
 ### 4. Respect the Architecture
-
-The repo uses a three-layer architecture: **data** (Zustand store + env parsing), **design** (CSS variable injection + Tailwind), **execution** (scene state machine). Understand these layers before making architectural changes. Incremental improvements are preferred over large rewrites.
-
----
-
-## 🚀 The 10-Minute Contributor Fast-Track
-
-New to the project? Here is how to get your first contribution merged in minutes:
-
-1. **Pick an Issue**: Browse open issues labeled [`good first issue`](https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
-2. **Auto-Claim**: Comment `/assign` on the issue to be assigned automatically by our bot!
-3. **Local Setup**:
-   ```bash
-   git clone https://github.com/naborajs/birthday-bloom.git
-   cd birthday-bloom
-   npm install
-   cp .env.example .env.local
-   npm run dev
-   ```
-4. **Make Your Changes**: Clean component structure, proper typing, and cleanup on unmount.
-5. **Verify Locally with One Command**:
-   ```bash
-   npm run verify
-   ```
-   *(Executes `typecheck` + `lint` + `vitest` + `build` in one unified pipeline).*
-6. **Submit PR**: Open a pull request using our interactive PR template!
+The repo uses a three-layer architecture: **data** (Zustand store + env/URL parsing), **design** (CSS variable injection + Tailwind), and **execution** (scene state machine). Keep module dependencies strictly acyclic (DAG), keeping pure helpers in `src/utils/` or leaf modules.
 
 ---
 
 ## Development Setup
 
+**Prerequisites:** **Node.js 20+** (pinned in [`.nvmrc`](../.nvmrc)) and `npm`.
+
 ```bash
-# Clone
-git clone https://github.com/naborajs/birthday-bloom.git
+# Fork on GitHub, then clone your fork
+git clone https://github.com/<your-username>/birthday-bloom.git
 cd birthday-bloom
 
 # Install dependencies
 npm install
 
-# Copy env template
+# Copy environment template
 cp .env.example .env.local
 
-# Start dev server
+# Start dev server (http://localhost:5000)
 npm run dev
-
-# Run verification suite before submitting PR
-npm run verify     # runs typecheck + lint + test + build
-npm run build      # production build
-npm run lint       # check lint
-npm test           # run tests
-npm run typecheck  # TypeScript validation
 ```
 
-The dev server runs on `http://localhost:5000` by default.
+### Verification Commands
+
+```bash
+npm run build      # production build (outputs dist/)
+npm run typecheck  # TypeScript check (tsc --noEmit)
+npm run lint       # ESLint check
+npm test           # Vitest suite (35 test files / 660+ tests)
+npm run verify     # runs typecheck + lint + test + build
+```
+
+> [!TIP]
+> On a **fresh clone**, run `npm run build && npm run verify` (matching `.github/workflows/ci.yml`). Because `src/test/challenger_perf_lifecycle.test.ts` inspects the built `dist/` bundle, running `npm test` before `npm run build` produces false `dist/` failures.
+
+The dev server runs on **`http://localhost:5000`** by default.
 
 ---
 
-## Finding Work
+## Finding Work & Assignment Rules
 
-- **Good first issues**: [Filter by label](https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
-- **Docs improvements**: [docs_improvement template](https://github.com/naborajs/birthday-bloom/issues/new?template=docs_improvement.yml)
-- **Feature requests**: [feature_request template](https://github.com/naborajs/birthday-bloom/issues/new?template=feature_request.yml)
-- **Bug fixes**: [bug_report template](https://github.com/naborajs/birthday-bloom/issues/new?template=bug_report.yml)
+- **Good first issues:** [Browse `good first issue`](https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+- **Help wanted:** [Browse `help wanted`](https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+- **Report a bug:** [`bug_report` template](https://github.com/naborajs/birthday-bloom/issues/new?template=bug_report.yml)
+- **Request a feature:** [`feature_request` template](https://github.com/naborajs/birthday-bloom/issues/new?template=feature_request.yml)
+- **Improve docs:** [`docs_improvement` template](https://github.com/naborajs/birthday-bloom/issues/new?template=docs_improvement.yml)
 
-If you want to work on something, comment on the issue first so others know it's claimed. You can comment `/assign` or "can I take this" to trigger the auto-assignment bot.
-
-### 🕒 The 48-Hour Assignment Rule
-
-To keep issues moving quickly and ensure the project remains active:
-1. You can hold up to **3** open assigned issues without an open PR at a time (maintainers are exempt).
-2. When you are assigned an issue, you have **48 hours** to show activity (e.g., commenting on your progress, or linking a Draft PR).
-3. If there is no activity for 48 hours, our bot will ping you to check your status.
-4. If another **24 hours** pass (72 hours total) with no response, the bot will automatically **unassign** you.
-5. Don't worry! If you were just busy, you can always comment `/assign` again to take it back if no one else has claimed it.
-
-### 🔄 PR Follow-Up & AI Review Flow
-
-- Every non-draft PR automatically receives a **Vercel preview link**, **CI checks**, and a first-pass **CodeRabbit** review (`chill` mode) to help catch common bugs early.
-- When a maintainer submits a review, labels update automatically. Pushing new commits after requested changes flips the PR back to `status:needs-review` and pings the maintainer.
-- If a PR is waiting on **your** changes, draft completion, CI fixes, or conflict resolution: our bot checks in at **3 days**, sends a final warning at **7 days**, and closes the PR at **14 days** while reopening any linked issue for other contributors. PRs waiting on **maintainer** review or merge are never auto-closed.
+### Assignment & Waitlist Rules
+1. Comment **`/assign`** (or a short claim like *"can I take this"*) on the issue before opening a PR. Our bot assigns you automatically.
+   *(Regular opinions, bug context, or questions do **not** trigger assignment.)*
+2. You may hold up to **3** open assigned issues without an open PR at a time (maintainers exempt), and up to **5** open PRs.
+3. **48h check-in / 72h auto-unassign:** Idle assignments receive a reminder at **48 hours** and reopen at **72 hours** if there is no comment or linked PR. Comment `/unassign` anytime if you need to step away.
+4. **FIFO Waitlist & Duplicate PR Priority:** If an issue is already assigned, do **not** open a duplicate PR — comment to join the waitlist. When two PRs fix the exact same bug, the contributor who claimed it via `/assign` first gets priority. When an issue is reassigned, the bot hands it to the next eligible person in line.
+5. **Multi-part / umbrella issues:** If your PR fixes only one part of a larger issue, link it with **`Part of #<number>`** (not `Closes #<number>`) so the remaining items stay open.
 
 ---
 
 ## Making Changes
 
-### Branch Naming
+### Coding Standards
+See [`obsidian-docs/styleguide.md`](../obsidian-docs/styleguide.md) for full details. Key rules:
+- **Components:** PascalCase, one component per file.
+- **Hooks:** `use` prefix, camelCase.
+- **Env variables:** `VITE_UPPER_SNAKE_CASE` only (never expose private secrets in `VITE_*`).
+- **Types:** Prefer `interface` for object shapes; avoid `@ts-ignore` and unchecked assertions.
+- **Styling:** Use Tailwind utility classes and theme CSS variables; avoid inline styles where utilities fit.
+- **Cleanup:** Always clean up timers, `requestAnimationFrame` IDs, event listeners, and Three.js resources on unmount.
+- **SVG IDs:** Use React's `useId()` instead of hardcoded static SVG `id`s inside reusable components.
+- **Reduced motion:** Respect both `prefers-reduced-motion` and the in-app `config.reducedMotion` setting.
+- **Assets:** Never commit local filesystem paths, broken placeholder URLs, `.env` files (other than `.env.example`), `dist/`, or `node_modules/`.
 
-```
+### What to Check Before Submitting
+- [ ] `npm run build && npm run verify` passes (0 errors).
+- [ ] App tested locally at `http://localhost:5000` with zero unexpected console errors.
+- [ ] For UI changes: tested on both desktop and mobile viewports (e.g., `390×844` portrait and `844×390` landscape).
+- [ ] For UI/template changes: tested across multiple relationship types (`partner`, `friend`, `sibling` at minimum).
+- [ ] Production CSS bundle remains **strictly under `100 KiB`** (`challenger_perf_lifecycle.test.ts`).
+- [ ] Docs updated if behavior, env variables, or contributor rules changed.
+
+---
+
+## Commit & Branch Guidelines
+
+### Branch Naming
+```text
 feat/add-emoji-trail-system
 fix/mobile-fireworks-cleanup
 docs/improve-env-guide
 refactor/simplify-store-parsing
 perf/optimize-particle-render
+test/add-i18n-regression-cases
 ```
 
-### Coding Standards
+### Conventional Commits
+Use [Conventional Commits](https://www.conventionalcommits.org/) for your **PR title** and commit messages. Our triage bot (`pr-triage.js`) uses the PR title prefix to automatically apply type labels:
 
-See [styleguide.md](../obsidian-docs/styleguide.md) for detailed conventions. Key points:
+```text
+<type>(<scope>): <short imperative summary>
+```
 
-- Components: PascalCase, one per file
-- Hooks: `use` prefix, camelCase
-- Env variables: `VITE_UPPER_SNAKE_CASE`
-- Prefer interfaces over types for object shapes
-- Use Tailwind utility classes for styling
-- Clean up timeouts, RAF IDs, and event listeners on unmount
+Common types: `feat`, `fix`, `docs`, `perf`, `refactor`, `test`, `style`, `chore`, `ci`. Keep the first line under 72 characters.
 
-### What to Check Before Submitting
-
-1. One-click verification passes: `npm run verify`
-2. Application runs locally (`npm run dev`)
-3. Production build succeeds (`npm run build`)
-4. No TypeScript errors (`npm run typecheck`)
-5. Lint passes with 0 errors (`npm run lint`)
-6. Existing tests pass (`npm test`)
-7. Mobile responsiveness is verified
-8. If the change affects UI, test with multiple relationship types
-9. Documentation is updated if behavior changes
+Examples:
+```text
+feat(audio): add floating sound toggle with persistent mute state
+fix(core): keep YYYY-MM-DD birthdays on the right local day
+docs(env): document optional preview telemetry variables
+test(i18n): cover literal $ patterns in interpolate()
+```
 
 ---
 
-## Commit Guidelines
+## AI-Assisted Contributions
 
-Use [Conventional Commits](https://www.conventionalcommits.org/):
+Using AI coding assistants (Cursor, Copilot, Claude, etc.) is completely fine — **what matters is that you understand and own your PR**:
 
-```
-feat: add template-aware emoji trail system
-fix: resolve mobile fireworks cleanup issue
-docs: improve family system documentation
-refactor: simplify birthday template configuration
-perf: optimize particle rendering
-chore: update dependencies
-```
-
-Keep the first line under 72 characters. Reference issues in the body if applicable.
+- **Review your own diff** before pushing and confirm the change actually solves the issue without unrelated churn.
+- **Run the app and checks yourself** — never paste fabricated test counts, unverified claims, or fake screenshots.
+- **Do not paste AI-generated code reviews or CodeRabbit summaries** into your PR description or comments. CodeRabbit runs automatically on the PR.
+- **Respond like a human** to review feedback. Ignoring maintainer comments or opening new PRs while leaving requested changes unaddressed slows everyone down.
+- **Keep the PR template intact** — concise, honest answers beat long generated essays every time.
 
 ---
 
-## Pull Request Process
+## Pull Request & Automated Review Flow
 
-We follow a strict, manually reviewed pull request process to maintain high codebase standards. Pull requests are never merged automatically. For details on merge criteria, approvals, and administrator reviews, please see our [PULL_REQUEST_POLICY.md](./PULL_REQUEST_POLICY.md).
+Pull requests are **never merged automatically** and always require maintainer review and approval. For full label rules, branch protection, and triage details, see [`PULL_REQUEST_POLICY.md`](./PULL_REQUEST_POLICY.md) and [`docs/automation/README.md`](./docs/automation/README.md).
 
-1. **Open early, even as a draft** — feedback is welcome
-2. **Link the issue** your PR addresses
-3. **Describe what changed and why**
-4. **Include screenshots** for UI changes
-5. **Complete the PR checklist** in the template
-6. **Keep PRs focused** — one logical change per PR
-7. **Respond to review feedback** promptly
+### What Happens After You Open a PR
+1. **Vercel Preview:** A live preview link is posted automatically so both you and the maintainer can test the exact PR build.
+2. **CodeRabbit (`chill` mode):** Provides an automated first-pass review for real bugs, mobile/cleanup issues, and guardrail violations. Reply directly or push fixes — please don't treat it as a replacement for your own verification.
+3. **Triage Bot (`labeler.yml` + `pr-triage.js`):** Applies `pr-level:*`, type, area, and contributor labels, checks **PR template completion**, **linked issue (`Closes #N` / `Part of #N`)**, and **UI screenshots**, and runs `Spam Guard` / `File Guard`.
+4. **Fork CI Approval (`Quality Checks`):** For **first-time contributors**, GitHub automatically pauses `Quality Checks` until a maintainer clicks **Approve and run**. This is normal — no action is needed from you (Vercel preview and CodeRabbit still run right away).
+5. **Re-review Sync:** Pushing new commits after `Changes requested` automatically flips the PR back to `status:needs-review` and pings `@naborajs`.
+6. **Follow-up Timing:**
+   - PRs waiting on **contributor** updates, draft completion, CI fixes, or conflict resolution receive a check-in at **3 days**, a final warning at **7 days**, and auto-close at **14 days** (reopening any linked issue).
+   - PRs waiting on **maintainer** review or merge are **never** auto-closed (the bot pings `@naborajs` at 3d / 7d).
 
-Reviewers will check for:
-- Correctness
-- Consistency with project conventions
-- Accessibility considerations
-- Documentation completeness
-- No visual regressions
+### Checklist for a Smooth Review
+1. **Keep PRs focused** — one logical change per PR (open early as a draft if you want feedback).
+2. **Use `.github/pull_request_template.md`** — fill in every relevant section concisely.
+3. **Link the issue** (`Closes #<number>` or `Part of #<number>`).
+4. **Attach visual evidence** (desktop + mobile before/after screenshots or a short video) for UI or animation changes.
+5. **Respond promptly** to review comments and resolve merge conflicts by rebasing/merging `main`.
 
 ---
 
-## Testing Requirements
+## Testing & Quality Guardrails
 
-### Required for All PRs
-
-- [ ] Project runs locally
-- [ ] Production build succeeds
-- [ ] No TypeScript errors
-- [ ] No console errors
-- [ ] No merge conflicts
-
-### For UI/Animation Changes
-
-- [ ] Mobile layout tested
-- [ ] Multiple relationship types tested (partner, friend, sibling at minimum)
-- [ ] Reduced motion respected if applicable
-- [ ] Performance is not regressed (check FPS on lower-end devices)
+- **Test suite:** `npm test` runs Vitest (**35 test files / 660+ tests**).
+- **Locked tests & budgets:** Never weaken, skip, or delete existing assertions or loosen bundle limits (including the **`< 100 KiB` production CSS budget** in `src/test/challenger_perf_lifecycle.test.ts`) to make a failing check pass.
+- **Lockfile pairing:** Only modify `package-lock.json` when `package.json` changes in the same PR (`File Guard` enforces this).
+- **Protected paths:** Never commit `.env` or `.env.*` (except `.env.example`), `node_modules/`, or `dist/`.
 
 ---
 
 ## Documentation Standards
 
-If your change affects:
-
-- **Behavior** — update relevant docs
-- **Env configuration** — update `ENV_GUIDE.md` and `.env.example`
-- **Architecture** — update `ARCHITECTURE.md`
-- **UI** — update `FAQ.md` or `README.md` if user-facing
-- **Contribution workflow** — update `CONTRIBUTING.md`
+When your change affects:
+- **User-facing behavior or setup** → update [`README.md`](../README.md) or [`obsidian-docs/faq.md`](../obsidian-docs/faq.md).
+- **Environment variables** → update `.env.example`, [`ENV_GUIDE.md`](../ENV_GUIDE.md), and [`obsidian-docs/ENV_GUIDE.md`](../obsidian-docs/ENV_GUIDE.md).
+- **Architecture or module layout** → update [`obsidian-docs/architecture.md`](../obsidian-docs/architecture.md).
+- **Components, animations, or URL params** → update the matching guide in `obsidian-docs/`.
+- **Contribution workflow or automation** → update `CONTRIBUTING.md`, `.github/CONTRIBUTING.md`, `.github/PULL_REQUEST_POLICY.md`, and `.github/docs/automation/README.md` together.
 
 ---
 
 ## Ways to Contribute Beyond Code
 
-- **Documentation** — improve guides, fix typos, add examples
-- **Issue triage** — help reproduce bugs, ask clarifying questions
-- **Design feedback** — suggest UI/UX improvements
-- **Accessibility review** — audit components for screen readers and keyboard navigation
-- **Performance profiling** — identify janky interactions on various devices
-- **Translation** — help localize docs into more languages
-- **Community** — answer questions in issues and discussions
+- **Documentation** — fix stale references, clarify guides, add reproducible examples.
+- **Issue triage** — reproduce bugs cleanly and add focused diagnostic notes.
+- **Design & UX feedback** — spot layout, clipping, or mobile responsiveness issues.
+- **Accessibility audits** — keyboard navigation, focus states, ARIA labels, contrast, reduced motion.
+- **Performance profiling** — spot unnecessary re-renders, leaks, or heavy particle overdraw.
+- **Translations** — polish `en`, `hi`, `bn`, and `fr` strings while keeping grapheme handling safe.
 
 ---
 
 ## First-Time Contributors
 
-Welcome! Here's how to get started:
-
-1. **Find a `good first issue`** — these are labeled and scoped for newcomers
-2. **Read the [architecture.md](../obsidian-docs/architecture.md)** to understand the codebase
-3. **Set up the project** using the [Development Setup](#development-setup) section
-4. **Ask questions** — comment on the issue if something is unclear
-5. **Submit a draft PR** — we'll help you polish it
-
-We appreciate every contribution, no matter how small. A typo fix, a clearer sentence in the docs, or a better error message all make a difference.
+1. Pick an unassigned [`good first issue`](https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and comment `/assign`.
+2. Skim [`obsidian-docs/architecture.md`](../obsidian-docs/architecture.md) and run the app locally at `http://localhost:5000`.
+3. Make the smallest clean change that solves the issue and add/update a test when behavior changes.
+4. Run `npm run build && npm run verify`, fill out the PR template honestly, and open your PR (draft is totally welcome!).
+5. Ask questions anytime on the issue or PR thread — happy to help you land your first merge.
 
 ---
 
-## Final Note
-
 > *"Build features that scale across templates, relationships, and future versions — not just your own use case."*
 
-Thank you for helping make Birthday Bloom better for everyone.
-
-— Naboraj Sarkar  
-Maintainer
+— Naboraj Sarkar, Maintainer

@@ -480,11 +480,19 @@ async function runPRMode() {
 
   // F2. Check linked issues for conflicts or missing in-progress label
   const linkedIssueNumbers = new Set();
+  const referencedIssueNumbers = new Set();
   const linkText = `${title}\n${pr.body || ''}`;
   const linkRegex = /(?:closes|fixes|resolves)\s+#(\d+)/gi;
   let linkMatch;
   while ((linkMatch = linkRegex.exec(linkText)) !== null) {
-    linkedIssueNumbers.add(Number(linkMatch[1]));
+    const num = Number(linkMatch[1]);
+    linkedIssueNumbers.add(num);
+    referencedIssueNumbers.add(num);
+  }
+  const refRegex = /(?:part of|refs|related to)\s+#(\d+)/gi;
+  let refMatch;
+  while ((refMatch = refRegex.exec(linkText)) !== null) {
+    referencedIssueNumbers.add(Number(refMatch[1]));
   }
 
   const linkedIssueWarnings = [];
@@ -536,14 +544,14 @@ async function runPRMode() {
   const hasTemplateSections =
     /PR Information|Type of Change/i.test(bodyText) &&
     /Contributor Checklist/i.test(bodyText);
-  const hasLinkedIssue = linkedIssueNumbers.size > 0;
+  const hasLinkedIssue = referencedIssueNumbers.size > 0;
   const touchesUI = detectedAreas.includes('area:frontend') || detectedAreas.includes('area: 3d-webgl');
   const hasVisualEvidence = /!\[.*\]\(.*\)|<img\s|<video\s|user-attachments\/assets/i.test(bodyText);
 
   let templateNote = '';
   const missingItems = [];
   if (!hasTemplateSections) missingItems.push('the [PR template](https://github.com/' + owner + '/' + repo + '/blob/main/.github/pull_request_template.md)');
-  if (!hasLinkedIssue) missingItems.push('a linked issue (`Closes #<number>`)');
+  if (!hasLinkedIssue) missingItems.push('a linked issue (`Closes #<number>` or `Part of #<number>`)');
   if (touchesUI && !hasVisualEvidence) missingItems.push('before/after screenshots for the UI change');
   if (missingItems.length > 0) {
     templateNote = `\n> Quick note: please update your PR description with ${missingItems.join(', ')}.\n`;

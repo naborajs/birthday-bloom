@@ -1,16 +1,16 @@
-<!-- 
-  Thank you for contributing to Birthday Bloom! 🌸
-  
-  Before submitting your Pull Request, please ensure you have:
-  1. Read the CONTRIBUTING.md (https://github.com/naborajs/birthday-bloom/blob/main/.github/CONTRIBUTING.md)
-  2. Read the Obsidian Documentation Vault (https://github.com/naborajs/birthday-bloom/tree/main/obsidian-docs)
-  3. Checked that all tests, linting, and type-checks pass.
-  4. Followed the Conventional Commits style for your commit messages.
+<!--
+  Thanks for contributing to Birthday Bloom! 🌸
+
+  Quick reminders before submitting:
+  - Read .github/CONTRIBUTING.md for setup, /assign priority, and AI-assisted PR guidelines.
+  - Keep descriptions concise and accurate — don't paste AI-generated code reviews or CodeRabbit summaries.
+  - CodeRabbit reviews and Vercel previews run automatically on non-draft PRs.
+  - First-time contributors: GitHub pauses `Quality Checks` until a maintainer clicks "Approve and run" — that's normal.
 -->
 
 ## 📝 Pull Request Summary
 
-<!-- A clear, concise, and highly detailed description of the changes introduced by this pull request. -->
+<!-- 1–3 concise sentences explaining what changed and why. -->
 
 ---
 
@@ -18,110 +18,73 @@
 
 | Question | Answer |
 | :--- | :--- |
-| **Type of Change** | `[ ] Bug Fix 🐛` \| `[ ] New Feature ✨` \| `[ ] Refactoring 🛠️` \| `[ ] Documentation 📚` \| `[ ] Performance ⚡` \| `[ ] CI/CD / Chore ⚙️` \| `[ ] Style/Formatting 🎨` |
+| **Type of Change** | `[ ] Bug Fix` \| `[ ] Feature` \| `[ ] Refactor` \| `[ ] Docs` \| `[ ] Performance` \| `[ ] Test` \| `[ ] CI / Chore` \| `[ ] Style` |
 | **Target Branch** | `[ ] main` |
-| **Related Issue(s)** | Closes #<!-- Issue Number --> |
-| **Requires Env Changes?** | `[ ] Yes` / `[ ] No` (If yes, update `.env.example` and `ENV_GUIDE.md`) |
-| **Is Breaking Change?** | `[ ] Yes` / `[ ] No` (If yes, describe the breaking impact below) |
+| **Related Issue(s)** | <!-- Use `Closes #<number>` when fully fixed, or `Part of #<number>` for umbrella/multi-part issues. --> |
+| **Requires Env Changes?** | `[ ] Yes` / `[ ] No` *(If yes, update `.env.example` and `ENV_GUIDE.md`)* |
+| **Breaking Change?** | `[ ] Yes` / `[ ] No` *(If yes, describe migration steps below)* |
 
 ---
 
-## 📖 Detailed Description
+## 📖 Changes Made
 
-### 1. Problem / Motivation
-<!-- Describe the problem you are solving, or the motivation behind this feature. Provide context for why this change is necessary. -->
+<!-- Briefly explain the approach and list the key files changed. -->
 
-### 2. Architectural Solution / Implementation Details
-<!-- Explain the exact approach you took. Describe any new Zustand store modifications, React Three Fiber additions, or complex Framer Motion logic. Be extremely detailed. -->
-
-### 3. File-by-File Changes (Detailed)
-<!-- List the primary files modified and the exhaustive purpose of the change in each. -->
-* `path/to/file.tsx`: <!-- Exhaustive explanation of change -->
-* `path/to/file.css`: <!-- Exhaustive explanation of change -->
+* `path/to/file.tsx`: <!-- What changed and why -->
 
 ---
 
-## 🎨 UI/UX & Visual Changes (Required if applicable)
+## 🎨 Visual Evidence *(required for UI / layout / animation changes)*
 
-> [!IMPORTANT]
-> If your changes affect the user interface (UI), user experience (UX), layouts, colors, or animations, you **MUST** provide visual evidence. Please provide side-by-side before/after comparisons, and upload a screen recording (Video/MP4) for animations.
+<!-- Skip if this PR does not change UI/UX or animations. Attach before/after screenshots (or a short GIF/MP4 for animations). -->
 
-### Visual Comparison Table
-
-#### 🖥️ Desktop View
-| Before (Original State) | After (Modified State) |
-| :---: | :---: |
-| <!-- Drag and drop or link your "Before" image/GIF/video here --> | <!-- Drag and drop or link your "After" image/GIF/video here --> |
-
-#### 📱 Mobile / Responsive View
-| Before (Original State) | After (Modified State) |
-| :---: | :---: |
-| <!-- Drag and drop or link your "Before" image/GIF/video here --> | <!-- Drag and drop or link your "After" image/GIF/video here --> |
-
-### 🎬 Interactive Demos / Screen Recordings
-<!-- For animations, transitions, or complex interactive flows, please link a screen recording (GIF/MP4) here. -->
-**Video Upload**: <!-- Drop video here -->
+| View | Before | After |
+| :--- | :---: | :---: |
+| **Desktop** | <!-- image/link --> | <!-- image/link --> |
+| **Mobile (`390×844`)** | <!-- image/link --> | <!-- image/link --> |
 
 ---
 
-## 🧪 Verification & Testing Details
+## 🧪 Verification
 
-### Step-by-Step Testing Guide
-<!--
-  Provide exhaustive instructions so that reviewers can verify your changes locally.
-  Include any setup steps, specific environment configurations, or inputs to try.
--->
-1. Run `npm install` and ensure all dependencies are resolved.
-2. Start the dev server: `npm run dev`
-3. Navigate to `http://localhost:5000`
-4. [Describe actions to trigger/test the new behavior]
-5. Verify that [expected result] occurs.
+### How to Test
+1. `npm run dev` (opens `http://localhost:5000`)
+2. <!-- Short steps to reproduce / verify your change -->
+3. <!-- Expected result -->
 
-### Test Environment
-* **OS**: <!-- e.g., Windows 11, macOS, Linux -->
-* **Browser(s)**: <!-- e.g., Chrome, Safari, Firefox, Edge -->
-* **Node Version**: <!-- e.g., v18.16.0 -->
+### Environment
+* **OS / Browser:** <!-- e.g., Windows 11 / Chrome 131 -->
+* **Node Version:** <!-- Node 20+ (see .nvmrc) -->
 
-### Automated Quality Checks
-- [ ] Ran unified verification check: `npm run verify` (includes typecheck, lint, test, build)
-- [ ] Checked for TypeScript errors (`npm run typecheck` succeeds with 0 errors)
-- [ ] Ran ESLint and formatting checks (`npm run lint` passes without errors)
-- [ ] Ran existing test suites (`npm test` passes 100%)
-- [ ] Tested responsiveness on multiple screen sizes (Mobile, Tablet, Desktop)
-- [ ] Checked console logs to verify no unexpected warnings or memory leaks in animations
-- [ ] Verified that GitHub Actions CI passes locally if possible
+### Local Checks *(on a fresh clone, run `npm run build && npm run verify`)*
+- [ ] `npm run typecheck` passed (0 errors)
+- [ ] `npm run lint` passed (0 errors)
+- [ ] `npm test` passed *(without weakening/skipping existing tests)*
+- [ ] `npm run build` succeeded *(CSS bundle remains `< 100 KiB`)*
+- [ ] Checked mobile & desktop responsiveness + console warnings *(if UI/animation changed)*
 
 ---
 
-## ⚠️ Breaking Changes & Migration Path
+## ⚠️ Breaking Changes / Docs
 
-<!-- If yes was selected for breaking changes above, detail them here. Describe the impact and any migration steps required for users/developers. -->
-
----
-
-## 📚 Documentation Updates
-
-- [ ] I have updated the relevant documentation in the Obsidian Vault (`obsidian-docs/`)
-- [ ] The change is minor and does not require documentation updates
+- [ ] No breaking changes *(or explained below)*
+- [ ] Docs updated where relevant (`README.md`, `ENV_GUIDE.md`, `obsidian-docs/`) — or N/A
 
 ---
 
 ## ✅ Contributor Checklist
 
-- [ ] My code adheres to the project's style guidelines defined in `obsidian-docs/styleguide.md`.
-- [ ] I have cleaned up my code (removed unused imports, commented-out code, and temporary debugging logs).
-- [ ] My commit messages follow the Conventional Commits specification.
-- [ ] There are no merge conflicts with the `main` branch.
+- [ ] I followed [`.github/CONTRIBUTING.md`](https://github.com/naborajs/birthday-bloom/blob/main/.github/CONTRIBUTING.md) and [`obsidian-docs/styleguide.md`](https://github.com/naborajs/birthday-bloom/blob/main/obsidian-docs/styleguide.md).
+- [ ] My PR title uses Conventional Commits (e.g., `fix(core): ...`, `feat(ui): ...`).
+- [ ] I reviewed my own diff, tested the change, and removed unused imports/debug logs.
+- [ ] If I used AI tools, I verified the output myself and did **not** paste generated self-reviews or CodeRabbit summaries.
+- [ ] No secrets, `.env` files, or unrequested lockfile changes are included, and there are no merge conflicts with `main`.
 
 ---
 
-## 🛡️ Reviewer & Maintainer Checklist (Admin Use Only)
+## 🛡️ Maintainer Checklist *(Admin Use Only)*
 
-> [!IMPORTANT]
-> **Strict Merge Policy**: Pull requests must **not** be merged automatically or without explicit approval from a repository maintainer or administrator.
-
-- [ ] Approved by repository owner or administrator
-- [ ] Code review completed and all discussions resolved
-- [ ] Status checks (Lint, TSC type check, Build, Tests) passed
-- [ ] Security audit completed (no exposed secrets, safe HTML/JS execution, inputs sanitized)
-- [ ] Merged manually by authorized administrator
+- [ ] Formal review approved & all review threads resolved
+- [ ] `Quality Checks`, `File Guard`, `Spam Guard`, CodeRabbit, and Vercel preview checked
+- [ ] No regressions in security, accessibility, or `< 100 KiB` CSS budget
+- [ ] Merged manually by maintainer

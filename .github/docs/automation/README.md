@@ -30,7 +30,7 @@ This repository uses **Vercel** (preview deploys), **CodeRabbit** (`chill` AI fi
   - Applies size/type/area/contributor/status labels (without removing manual maintainer labels).
   - Flips `status:changes-requested` back to `status:needs-review` when a contributor pushes new commits after maintainer feedback and pings `@naborajs` once per commit SHA.
   - Keeps `status:ready-to-merge` synced when CI completes on approved PRs.
-  - Checks linked issues (`Closes #N`): warns if assigned to someone else and adds `status: in-progress` if unassigned.
+  - Checks linked issues (`Closes #N` / `Part of #N`): flags closing links assigned to someone else and adds `status: in-progress` if unassigned.
   - Publishes `Spam Guard` / `File Guard` check runs, checks PR template compliance & UI screenshot presence, and maintains one compact updating PR comment.
 
 ### `pr-review-sync.yml`
