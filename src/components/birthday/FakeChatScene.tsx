@@ -1046,7 +1046,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                         type="button"
                                         aria-label="Burst hearts"
                                         initial={{ scale: 0 }}
-                                        animate={{ scale: [0, 1.3, 1] }}
+                                        animate={{ scale: 1 }}
                                         transition={{ delay: 0.1, duration: 0.25, type: "spring" }}
                                         onClick={burstAtButton}
                                         className="absolute -bottom-2.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-[#1C1C20] border border-white/15 flex items-center shadow-lg cursor-pointer hover:scale-110 active:scale-95 transition-transform z-10 focus-visible:ring-2 focus-visible:ring-white"
@@ -1099,7 +1099,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                         type="button"
                                         aria-label="Burst hearts"
                                         initial={{ scale: 0 }}
-                                        animate={{ scale: [0, 1.3, 1] }}
+                                        animate={{ scale: 1 }}
                                         transition={{ delay: 0.6, duration: 0.3, type: "spring" }}
                                         onClick={burstAtButton}
                                         className="absolute -bottom-2.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-[#1C1C20] border border-white/15 flex items-center shadow-lg cursor-pointer hover:scale-110 active:scale-95 transition-transform z-10 focus-visible:ring-2 focus-visible:ring-white"
@@ -1171,7 +1171,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                                 type="button"
                                                 aria-label="Burst hearts"
                                                 initial={{ scale: 0 }}
-                                                animate={{ scale: [0, 1.3, 1] }}
+                                                animate={{ scale: 1 }}
                                                 transition={{ duration: 0.25, type: "spring" }}
                                                 onClick={burstAtButton}
                                                 className="self-end -mt-3.5 mr-1 px-1.5 py-0.5 rounded-full bg-[#1C1C20] border border-white/15 flex items-center shadow-lg cursor-pointer hover:scale-110 active:scale-95 transition-transform z-10 focus-visible:ring-2 focus-visible:ring-white"
