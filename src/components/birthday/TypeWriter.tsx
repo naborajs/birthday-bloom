@@ -43,22 +43,23 @@ export const TypeWriter = ({ text, speed = 45, delay = 0, className = "", onComp
         }
     }, [started, currentIndex, graphemes.length, speed]);
 
-    if (!started)
-        return (
-            <span className={className} aria-hidden="true">
-                <span className="invisible">{text}</span>
-            </span>
-        );
-
     const displayed = graphemes.slice(0, currentIndex).join("");
 
+    // The invisible full text sets the box size for the whole animation, so the
+    // height and width do not change when typing starts or while it runs.
+    // The typed text is laid over it in the same grid cell.
     return (
         <span className={className}>
-            <span className="sr-only">{text}</span>
-            <span aria-hidden="true">
-                {displayed}
-                {cursor && !done && (
-                    <span className="inline-block w-[3px] h-[1em] ml-1 bg-primary animate-blink align-middle" />
+            {started && <span className="sr-only">{text}</span>}
+            <span aria-hidden="true" className="inline-grid">
+                <span className="invisible col-start-1 row-start-1">{text}</span>
+                {started && (
+                    <span className="col-start-1 row-start-1">
+                        {displayed}
+                        {cursor && !done && (
+                            <span className="inline-block w-[3px] h-[1em] ml-1 bg-primary animate-blink align-middle" />
+                        )}
+                    </span>
                 )}
             </span>
         </span>
