@@ -640,7 +640,7 @@ describe("Adversarial Stress Suite: Multilingual & State Machine Challenger", ()
       });
 
       expect(customProfile.memberType).toBe("custom");
-      expect(customProfile.specialized.customTypeLabel).toBe("Godparent");
+      expect(customProfile.specialized).toHaveProperty("customTypeLabel", "Godparent");
       const errors = validateFamilyMemberProfile(customProfile);
       expect(errors.length).toBe(0);
     });

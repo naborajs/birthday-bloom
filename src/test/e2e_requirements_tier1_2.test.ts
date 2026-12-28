@@ -344,7 +344,6 @@ describe("Tier 1: Feature Coverage (Opaque-Box Requirement Verification)", () =>
     it("4.4: Haptic feedback triggers pattern array on supported mobile runtimes", () => {
       const vibrateMock = vi.fn();
       const originalNavigator = global.navigator;
-      // @ts-expect-error mocking navigator
       global.navigator = { ...originalNavigator, vibrate: vibrateMock };
 
       // Simulate blow sequence vibration

@@ -16,11 +16,18 @@
     "jsx": "react-jsx",
 
     /* Linting */
+    // Strict mode is being enabled in steps. The flags below hold for all of src/.
+    // tsconfig.strict.json applies the full set to the directories already migrated.
     "strict": false,
+    "alwaysStrict": true,
+    "noImplicitThis": true,
+    "strictBindCallApply": true,
+    "strictFunctionTypes": true,
+    "useUnknownInCatchVariables": true,
+    "noFallthroughCasesInSwitch": true,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noImplicitAny": false,
-    "noFallthroughCasesInSwitch": false,
 
     "paths": {
       "@/*": ["./src/*"]

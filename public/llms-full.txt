@@ -13,7 +13,7 @@ To provide a premium (1%-tier) cinematic, interactive birthday landing page that
 
 ## 🛠 2. TECH STACK & SPECIFICATIONS
 * **Framework:** React 18 / 19 (Concurrent Mode, client-side rendering)
-* **Language:** TypeScript 5.8 (Strict mode)
+* **Language:** TypeScript 5.8 (strict in `src/utils` and `src/features/core` through `tsconfig.strict.json`; being extended to the rest of `src/`)
 * **Build System:** Vite 8 (Hot Module Replacement enabled, manual chunking)
 * **Styling:** Tailwind CSS 3.4 + Custom HSL CSS Custom Properties (for dynamic theme injection)
 * **Animation & 3D:** Framer Motion 12+ (physics-spring transitions) + Three.js + React Three Fiber + Drei + React Spring + HTML5 Canvas 2D

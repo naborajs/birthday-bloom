@@ -146,13 +146,10 @@ describe("Adversarial Stress Test: getYouTubeEmbedUrl", () => {
     });
 
     it("safely returns non-string inputs without throwing", () => {
-      // @ts-expect-error testing runtime non-string resilience
-      expect(getYouTubeEmbedUrl(null)).toBe("");
-      // @ts-expect-error testing runtime non-string resilience
-      expect(getYouTubeEmbedUrl(undefined)).toBe("");
+      expect(getYouTubeEmbedUrl(null as unknown as string)).toBe("");
+      expect(getYouTubeEmbedUrl(undefined as unknown as string)).toBe("");
       // @ts-expect-error testing runtime non-string resilience
       expect(getYouTubeEmbedUrl(12345)).toBe(12345);
-      // @ts-expect-error testing runtime non-string resilience
       const obj = { foo: "bar" };
       // @ts-expect-error testing runtime non-string resilience
       expect(getYouTubeEmbedUrl(obj)).toBe(obj);
@@ -538,7 +535,7 @@ describe("Adversarial Stress Test: Multi-Language Emotional Letters Matrix", () 
     "daughter",
     "guardian",
     "family",
-    "custom",
+    "custom" as unknown as RelationshipType, // not a store archetype: checks the fallback letter
   ];
 
   it("verifies all relationships produce authentic, non-empty letters with no bracket placeholders in English", () => {

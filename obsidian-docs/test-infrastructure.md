@@ -88,9 +88,18 @@ npm test
 # Run tests in watch mode
 npm run test:watch
 
-# Run all quality checks (types, lint, test, build)
+# Measure coverage (text summary, plus an HTML report in coverage/)
+npm run test:coverage
+
+# Browser smoke test against the production build
+npx playwright install chromium   # first time only
+npm run build && npm run test:e2e
+
+# Run all quality checks (types, lint, build, test)
 npm run verify
 ```
+
+`verify` builds before it tests because `challenger_perf_lifecycle.test.ts` inspects `dist/`. The coverage run leaves that file out, since instrumentation distorts its timing checks.
 
 ---
 

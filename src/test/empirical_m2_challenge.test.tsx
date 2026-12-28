@@ -30,14 +30,12 @@ describe("Milestone 2 Empirical Challenge Tests", () => {
       document.documentElement.removeAttribute("style");
       useBirthdayStore.setState({
         config: {
+          ...useBirthdayStore.getState().config,
           name: "Test User",
           age: 25,
-          birthDate: "2000-01-01",
           relationship: "friend",
           gender: "female",
           favoriteColor: "#ff3366",
-          theme: "vibrant",
-          musicEnabled: false,
           customMessage: "Happy Birthday",
         },
       });
