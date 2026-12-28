@@ -15,6 +15,7 @@ interface CaptionTrack {
 interface VideoGalleryProps {
     poster?: string;
     captionTracks?: Record<string, CaptionTrack>;
+    /** Enables CORS for remote video and caption servers; use-credentials requires an explicit Access-Control-Allow-Origin and Access-Control-Allow-Credentials: true. */
     crossOrigin?: "anonymous" | "use-credentials";
 }
 

@@ -73,6 +73,8 @@ describe("VideoGallery", () => {
         }} />);
         expect(container.querySelector("video")).toHaveAttribute("crossorigin", "anonymous");
         expect(container.querySelector("track")).toHaveAttribute("src", "https://captions.example.org/english.vtt");
+        rerender(<VideoGallery crossOrigin="use-credentials" />);
+        expect(container.querySelector("video")).toHaveAttribute("crossorigin", "use-credentials");
     });
 
     it("uses native playback for query-based media and unknown hosts rather than framing them", () => {
