@@ -10,16 +10,21 @@ const confettiMock = vi.hoisted(() => {
 vi.mock("canvas-confetti", () => ({ default: confettiMock }));
 
 import { useConfetti } from "@/components/birthday/Confetti";
+import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 
 describe("useConfetti mobile particle cap", () => {
     const originalWidth = window.innerWidth;
+    const originalReducedMotion = useBirthdayStore.getState().config.reducedMotion;
 
     beforeEach(() => {
         confettiMock.mockClear();
+        // Pin reduced motion off so VITE_REDUCED_MOTION=true cannot change the mobile cap
+        useBirthdayStore.setState((state) => ({ config: { ...state.config, reducedMotion: false } }));
         Object.defineProperty(window, "innerWidth", { configurable: true, value: 375 });
     });
 
     afterEach(() => {
+        useBirthdayStore.setState((state) => ({ config: { ...state.config, reducedMotion: originalReducedMotion } }));
         Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
     });
 
