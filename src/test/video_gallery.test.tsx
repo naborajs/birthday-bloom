@@ -1,0 +1,78 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { VideoGallery } from "@/components/birthday/VideoGallery";
+import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
+import { isDirectVideoFile, isValidVideoUrl } from "@/utils/mediaUtils";
+
+vi.mock("framer-motion", () => ({
+    motion: {
+        div: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+    },
+}));
+
+const initialConfig = useBirthdayStore.getState().config;
+const mp4 = "https://media.example.org/memory.MP4?token=123#t=2";
+const webm = "https://media.example.org/memory.WEBM";
+const youtube = "https://www.youtube.com/watch?v=abc123XYZ";
+
+const setVideos = (videos: string[], language = "en") => {
+    act(() => useBirthdayStore.setState((state) => ({
+        config: { ...state.config, videos, language },
+    })));
+};
+
+afterEach(() => {
+    act(() => useBirthdayStore.setState({ config: initialConfig }));
+});
+
+describe("VideoGallery", () => {
+    it("uses the URL pathname for direct media detection", () => {
+        for (const url of [mp4, webm, "/assets/memory.ogg#t=1", "https://media.example.org/clip.WEBM?q=x"]) {
+            expect(isDirectVideoFile(url)).toBe(true);
+            expect(isValidVideoUrl(url)).toBe(true);
+        }
+        expect(isDirectVideoFile("https://media.example.org/watch?file=clip.mp4")).toBe(false);
+        expect(isDirectVideoFile("https://media.example.org/watch#clip.webm")).toBe(false);
+        expect(isDirectVideoFile("javascript:clip.mp4")).toBe(false);
+    });
+
+    it("renders uppercase media with native controls and retains YouTube embeds", () => {
+        setVideos([mp4, webm, youtube]);
+        const { container } = render(<VideoGallery />);
+        const videos = container.querySelectorAll("video");
+        expect(videos).toHaveLength(2);
+        expect(videos[0]).toHaveAttribute("src", mp4);
+        expect(videos[1]).toHaveAttribute("src", webm);
+        expect(videos[0]).toHaveAttribute("controls");
+        expect(videos[0]).toHaveAttribute("poster", "/icon-512x512.png");
+        expect(screen.getByTitle("Video memory 3")).toHaveAttribute("src", "https://www.youtube.com/embed/abc123XYZ");
+    });
+
+    it("renders supplied captions and poster without advertising nonexistent captions", () => {
+        setVideos([mp4, webm]);
+        const { container } = render(<VideoGallery poster="/poster.jpg" captionTracks={{
+            [mp4]: { src: "/captions.vtt", srcLang: "en", label: "English" },
+        }} />);
+        const videos = container.querySelectorAll("video");
+        expect(videos[0]).toHaveAttribute("poster", "/poster.jpg");
+        const track = videos[0].querySelector("track");
+        expect(track).toHaveAttribute("kind", "captions");
+        expect(track).toHaveAttribute("src", "/captions.vtt");
+        expect(track).toHaveAttribute("srclang", "en");
+        expect(track).toHaveAttribute("label", "English");
+        expect(videos[1].querySelector("track")).toBeNull();
+    });
+
+    it("announces a failed video in the selected locale without hiding other or replacement videos", () => {
+        setVideos([mp4, webm], "fr");
+        const { container } = render(<VideoGallery />);
+        fireEvent.error(container.querySelectorAll("video")[0]);
+        expect(screen.getByRole("status")).toHaveTextContent("Impossible de lire cette vidéo pour le moment.");
+        expect(container.querySelectorAll("video")).toHaveLength(1);
+        expect(container.querySelector("video")).toHaveAttribute("src", webm);
+
+        setVideos([webm], "fr");
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
+        expect(container.querySelector("video")).toHaveAttribute("src", webm);
+    });
+});

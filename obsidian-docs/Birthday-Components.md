@@ -63,7 +63,7 @@ Powered by React Three Fiber (`@react-three/fiber`), Three.js Drei, and Framer M
 
 ## 4. Memories & Media
 - **[[PhotoGallery.tsx]]**: Polaroid-style 3D-tilt slider gallery with caption reveal, lightbox expansion, and automatic multi-language placeholder card when custom photos are omitted.
-- **[[VideoGallery.tsx]]**: Video memories carousel supporting YouTube embeds and direct MP4/WebM videos with sanitized responsive iframes.
+- **[[VideoGallery.tsx]]**: Video memories gallery supporting YouTube embeds and direct MP4/WebM/OGG videos (case-insensitive extensions, query strings and fragments). Direct videos use native controls, an optional poster and optional WebVTT caption tracks supplied by the component caller, and a localized fallback if playback fails. Videos without a supplied caption file do not advertise an empty caption track.
 - **[[SpecialMemories]] / [[FinalSurprise.tsx]]**: Grand finale celebration screen with memory cards, closing video embed, and celebration replay button.
 
 | Polaroid Memories Gallery | Special Video Memories Gallery |
