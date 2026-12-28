@@ -28,7 +28,18 @@ export const parseRawBirthdayDate = (rawDate: string | null | undefined): Parsed
         };
     }
 
-    const dateObj = new Date(clean);
+    // Date-only values are calendar dates. `new Date("2000-05-15")` reads them as UTC
+    // midnight, which is the previous day in time zones behind UTC.
+    const dateOnlyMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (dateOnlyMatch) {
+        const month = parseInt(dateOnlyMatch[2], 10);
+        const day = parseInt(dateOnlyMatch[3], 10);
+        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    }
+
+    const dateObj = dateOnlyMatch
+        ? new Date(Number(dateOnlyMatch[1]), Number(dateOnlyMatch[2]) - 1, Number(dateOnlyMatch[3]))
+        : new Date(clean);
     if (!isNaN(dateObj.getTime())) {
         const year = String(dateObj.getFullYear());
         const month = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -61,6 +72,15 @@ export const parseRawBirthdayDate = (rawDate: string | null | undefined): Parsed
         };
     }
     return null;
+};
+
+/**
+ * Parses a raw birthday string into a Date at local midnight, or null if it is not a usable date.
+ */
+export const parseBirthdayDate = (rawDate: string | null | undefined): Date | null => {
+    const parsed = parseRawBirthdayDate(rawDate);
+    if (!parsed) return null;
+    return new Date(Number(parsed.year), Number(parsed.month) - 1, Number(parsed.day));
 };
 
 /**
@@ -119,7 +139,8 @@ export const getDaysUntilBirthday = (
     }
 
     const diffMs = nextBday.getTime() - today.getTime();
-    return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    // Both dates are local midnights, so a DST change makes the gap an hour more or less than whole days.
+    return Math.round(diffMs / (1000 * 60 * 60 * 24));
 };
 
 /**

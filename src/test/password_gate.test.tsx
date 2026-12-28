@@ -153,6 +153,19 @@ describe("password gate", () => {
         });
     });
 
+    describe("VITE_BIRTHDAY_DATE", () => {
+        it("is stored as a local calendar date", async () => {
+            vi.stubEnv("TZ", "America/New_York");
+            const { birthdayDate } = await loadApp("", { VITE_BIRTHDAY_DATE: "2000-05-15" });
+            expect(birthdayDate).toEqual(new Date(2000, 4, 15));
+        });
+
+        it("is stored as null when it is not a date", async () => {
+            const { birthdayDate } = await loadApp("", { VITE_BIRTHDAY_DATE: "not a date" });
+            expect(birthdayDate).toBeNull();
+        });
+    });
+
     describe("accepted passwords", () => {
         it("accepts only the custom password when one is set", () => {
             const config = { password: "sunflower", birthdayDate: "2000-08-09T00:00:00", passwordFormat: "MMDD" };

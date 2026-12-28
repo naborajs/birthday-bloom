@@ -14,6 +14,7 @@ import {
     type GenderType,
 } from './relationshipUtils';
 import { normalizeLanguage } from '@/i18n/languageUtils';
+import { parseBirthdayDate } from '@/utils/dateUtils';
 import { normalizeImageUrl } from '@/utils/mediaUtils';
 import { resolvePasswordLock } from '@/utils/password';
 
@@ -157,16 +158,7 @@ const envColor = parseEnvString(import.meta.env.VITE_BIRTHDAY_COLOR, import.meta
 const envMessage = parseEnvString(import.meta.env.VITE_BIRTHDAY_CUSTOM_MESSAGE, import.meta.env.VITE_CUSTOM_MESSAGE);
 const envSenderName = parseEnvString(import.meta.env.VITE_BIRTHDAY_WISHER_NAME, import.meta.env.VITE_WISHER_NAME);
 const envAge = parseEnvNumber(import.meta.env.VITE_BIRTHDAY_AGE, null);
-let envDate: Date | null = null;
-try {
-    if (import.meta.env.VITE_BIRTHDAY_DATE) {
-        const cleanDate = import.meta.env.VITE_BIRTHDAY_DATE.replace('TH', 'T');
-        envDate = new Date(cleanDate);
-    }
-}
-catch (_e) {
-    envDate = null;
-}
+const envDate = parseBirthdayDate(import.meta.env.VITE_BIRTHDAY_DATE);
 const envItems = parseEnvList(import.meta.env.VITE_BIRTHDAY_INTERESTS, import.meta.env.VITE_FAVORITE_ITEMS);
 const envFavoriteEmojis = parseEnvList(import.meta.env.VITE_FAVORITE_EMOJIS, import.meta.env.VITE_BIRTHDAY_EMOJIS);
 

@@ -1,9 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
     getDaysUntilBirthday,
     isTodayBirthday,
     calculateAge,
     formatBirthdayDisplay,
+    parseBirthdayDate,
+    parseRawBirthdayDate,
 } from "@/utils/dateUtils";
 import { validateCelebrationPassword, getAllValidPasswords } from "@/utils/password";
 
@@ -73,6 +75,47 @@ describe("dateUtils", () => {
         it("returns empty string on empty input", () => {
             expect(formatBirthdayDisplay(null)).toBe("");
             expect(formatBirthdayDisplay("")).toBe("");
+        });
+    });
+
+    describe("time zones", () => {
+        afterEach(() => {
+            vi.unstubAllEnvs();
+        });
+
+        // January offsets in minutes, to prove the time zone override took effect
+        it.each([
+            ["America/Los_Angeles", 480],
+            ["America/New_York", 300],
+            ["UTC", 0],
+            ["Asia/Kolkata", -330],
+        ])("keeps the calendar day of a YYYY-MM-DD birthday in %s", (timeZone, offset) => {
+            vi.stubEnv("TZ", timeZone);
+            expect(new Date(2026, 0, 1).getTimezoneOffset()).toBe(offset);
+
+            expect(parseRawBirthdayDate("2000-05-15")).toEqual({ year: "2000", month: "05", day: "15" });
+            expect(parseBirthdayDate("2000-05-15")).toEqual(new Date(2000, 4, 15));
+            expect(formatBirthdayDisplay("2000-05-15", "en-US")).toBe("May 15");
+            expect(isTodayBirthday("2000-05-15", new Date(2026, 4, 15))).toBe(true);
+            expect(calculateAge("2000-05-15", new Date(2026, 4, 14))).toBe(25);
+            expect(validateCelebrationPassword("0515", { birthdayDate: "2000-05-15" })).toBe(true);
+        });
+
+        it("counts whole days across daylight saving changes", () => {
+            vi.stubEnv("TZ", "America/New_York");
+            // Clocks go forward on March 8 and back on November 1, 2026
+            expect(getDaysUntilBirthday("2000-03-09", new Date(2026, 2, 7))).toBe(2);
+            expect(getDaysUntilBirthday("2000-11-02", new Date(2026, 9, 31))).toBe(2);
+        });
+    });
+
+    describe("parseBirthdayDate", () => {
+        it.each(["2021-13-45", "2021-00-10", "not a date", "", null, undefined])("returns null for %s", (raw) => {
+            expect(parseBirthdayDate(raw)).toBeNull();
+        });
+
+        it("accepts the documented date-time format", () => {
+            expect(parseBirthdayDate("2026-04-24T00:00:00")).toEqual(new Date(2026, 3, 24));
         });
     });
 
