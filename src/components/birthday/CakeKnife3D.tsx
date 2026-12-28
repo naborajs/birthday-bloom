@@ -3,6 +3,10 @@ import * as THREE from "three";
 import { useSpring, animated } from "@react-spring/three";
 import { Phase } from "./CakeTypes";
 
+// Shared objects: a new options object on every render would rebuild the geometry
+const BLADE_EXTRUDE = { depth: 0.024, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.008, bevelThickness: 0.008 };
+const HANDLE_EXTRUDE = { depth: 0.09, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: 0.035, bevelThickness: 0.035 };
+
 interface CakeKnife3DProps {
     phase: Phase;
 }
@@ -13,7 +17,7 @@ export const CakeKnife3D = ({ phase }: CakeKnife3DProps) => {
 
     // Animated 3D Knife Coordinates and Rotations
     // Target cut angle aligns with cake slice (~-25 deg bisector => X ~ 1.9, Z ~ 0.85)
-    const { position, rotation, opacity } = useSpring({
+    const { position, rotation } = useSpring({
         position: !isVisible
             ? [1.35, 5.2, 0.65]
             : phase === "knife-enter"
@@ -28,7 +32,6 @@ export const CakeKnife3D = ({ phase }: CakeKnife3DProps) => {
                 : isCutting
                     ? [0.02, 2.69, 0.02] // Leveled flat after cutting through
                     : [0.08, 2.55, -0.12], // Resting presentation angle
-        opacity: isVisible ? 1 : 0,
         config: isCutting
             ? { mass: 1.2, tension: 140, friction: 18 } // Solid cutting resistance feel
             : { mass: 1, tension: 180, friction: 22 }
@@ -56,7 +59,7 @@ export const CakeKnife3D = ({ phase }: CakeKnife3DProps) => {
         return s;
     }, []);
 
-    if (!isVisible && opacity.get() < 0.01) {
+    if (!isVisible) {
         return null;
     }
 
@@ -65,19 +68,7 @@ export const CakeKnife3D = ({ phase }: CakeKnife3DProps) => {
         <animated.group position={position as any} rotation={rotation as any}>
             {/* 1. Stainless Steel Blade */}
             <mesh castShadow receiveShadow position={[0, 0, -0.012]}>
-                <extrudeGeometry
-                    args={[
-                        bladeShape,
-                        {
-                            depth: 0.024,
-                            bevelEnabled: true,
-                            bevelSegments: 3,
-                            steps: 1,
-                            bevelSize: 0.008,
-                            bevelThickness: 0.008,
-                        }
-                    ]}
-                />
+                <extrudeGeometry args={[bladeShape, BLADE_EXTRUDE]} />
                 <meshPhysicalMaterial
                     color="#ffffff"
                     metalness={0.96}
@@ -106,19 +97,7 @@ export const CakeKnife3D = ({ phase }: CakeKnife3DProps) => {
 
             {/* 3. Ergonomic Walnut Handle */}
             <mesh castShadow receiveShadow position={[0, 0, -0.045]}>
-                <extrudeGeometry
-                    args={[
-                        handleShape,
-                        {
-                            depth: 0.09,
-                            bevelEnabled: true,
-                            bevelSegments: 4,
-                            steps: 1,
-                            bevelSize: 0.035,
-                            bevelThickness: 0.035,
-                        }
-                    ]}
-                />
+                <extrudeGeometry args={[handleShape, HANDLE_EXTRUDE]} />
                 <meshPhysicalMaterial
                     color="#2a1810"
                     roughness={0.4}
