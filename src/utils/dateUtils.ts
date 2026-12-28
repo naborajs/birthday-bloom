@@ -5,6 +5,15 @@ export interface ParsedDate {
 }
 
 /**
+ * Creates a Date at local midnight. `new Date(50, 0, 1)` means 1950, so the year is set with setFullYear.
+ */
+const createLocalDate = (year: number, month: number, day: number): Date => {
+    const date = new Date(2000, 0, 1);
+    date.setFullYear(year, month - 1, day);
+    return date;
+};
+
+/**
  * Parses raw date string or ISO timestamp into structured year/month/day parts.
  */
 export const parseRawBirthdayDate = (rawDate: string | null | undefined): ParsedDate | null => {
@@ -28,18 +37,26 @@ export const parseRawBirthdayDate = (rawDate: string | null | undefined): Parsed
         };
     }
 
-    // Date-only values are calendar dates. `new Date("2000-05-15")` reads them as UTC
-    // midnight, which is the previous day in time zones behind UTC.
-    const dateOnlyMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
-    if (dateOnlyMatch) {
-        const month = parseInt(dateOnlyMatch[2], 10);
-        const day = parseInt(dateOnlyMatch[3], 10);
-        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    // Reject impossible dates such as 2021-02-31, with or without a time. Date would roll them into March.
+    const calendarMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (calendarMatch) {
+        const month = Number(calendarMatch[2]);
+        const day = Number(calendarMatch[3]);
+        const date = createLocalDate(Number(calendarMatch[1]), month, day);
+        if (date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+
+        // Date-only values are calendar dates. `new Date("2000-05-15")` reads them as UTC
+        // midnight, which is the previous day in time zones behind UTC.
+        if (calendarMatch[0] === clean) {
+            return {
+                year: calendarMatch[1],
+                month: String(month).padStart(2, '0'),
+                day: String(day).padStart(2, '0'),
+            };
+        }
     }
 
-    const dateObj = dateOnlyMatch
-        ? new Date(Number(dateOnlyMatch[1]), Number(dateOnlyMatch[2]) - 1, Number(dateOnlyMatch[3]))
-        : new Date(clean);
+    const dateObj = new Date(clean);
     if (!isNaN(dateObj.getTime())) {
         const year = String(dateObj.getFullYear());
         const month = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -47,12 +64,11 @@ export const parseRawBirthdayDate = (rawDate: string | null | undefined): Parsed
         return { year, month, day };
     }
 
-    const ymdMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-    if (ymdMatch) {
+    if (calendarMatch) {
         return {
-            year: ymdMatch[1],
-            month: ymdMatch[2].padStart(2, '0'),
-            day: ymdMatch[3].padStart(2, '0'),
+            year: calendarMatch[1],
+            month: calendarMatch[2].padStart(2, '0'),
+            day: calendarMatch[3].padStart(2, '0'),
         };
     }
 
@@ -80,7 +96,7 @@ export const parseRawBirthdayDate = (rawDate: string | null | undefined): Parsed
 export const parseBirthdayDate = (rawDate: string | null | undefined): Date | null => {
     const parsed = parseRawBirthdayDate(rawDate);
     if (!parsed) return null;
-    return new Date(Number(parsed.year), Number(parsed.month) - 1, Number(parsed.day));
+    return createLocalDate(Number(parsed.year), Number(parsed.month), Number(parsed.day));
 };
 
 /**
@@ -202,7 +218,7 @@ export const formatBirthdayDisplay = (
     } else {
         const parsed = parseRawBirthdayDate(birthday);
         if (!parsed) return "";
-        dateObj = new Date(parseInt(parsed.year, 10), parseInt(parsed.month, 10) - 1, parseInt(parsed.day, 10));
+        dateObj = createLocalDate(Number(parsed.year), Number(parsed.month), Number(parsed.day));
     }
 
     if (isNaN(dateObj.getTime())) return "";

@@ -114,6 +114,31 @@ describe("dateUtils", () => {
             expect(parseBirthdayDate(raw)).toBeNull();
         });
 
+        it.each([
+            "2021-02-29",
+            "2021-02-30",
+            "2021-02-31",
+            "2021/02/31",
+            "2021-04-31",
+            "1900-02-29",
+            "2021-02-31T00:00:00",
+        ])("rejects the impossible date %s", (raw) => {
+            expect(parseRawBirthdayDate(raw)).toBeNull();
+            expect(parseBirthdayDate(raw)).toBeNull();
+        });
+
+        it("accepts February 29 in leap years", () => {
+            expect(parseBirthdayDate("2000-02-29")).toEqual(new Date(2000, 1, 29));
+            expect(parseBirthdayDate("2024-02-29")).toEqual(new Date(2024, 1, 29));
+        });
+
+        it("keeps years below 100", () => {
+            expect(parseRawBirthdayDate("0050-01-01")).toEqual({ year: "0050", month: "01", day: "01" });
+            const date = parseBirthdayDate("0050-01-01");
+            expect([date?.getFullYear(), date?.getMonth(), date?.getDate()]).toEqual([50, 0, 1]);
+            expect(calculateAge("0050-01-01", new Date(2026, 5, 1))).toBe(1976);
+        });
+
         it("accepts the documented date-time format", () => {
             expect(parseBirthdayDate("2026-04-24T00:00:00")).toEqual(new Date(2026, 3, 24));
         });

@@ -1222,10 +1222,8 @@ describe("Tier 2: Boundary & Corner Cases (Adversarial Edge Verification)", () =
       expect(generatePasswordFromDate("2001-01-01", "DDMM")).toBe("0101");
     });
 
-    it("T2.30: Date rollover (Feb 31) handles JavaScript Date mechanics consistently", () => {
-      const rolledOver = parseRawBirthdayDate("2023-02-31");
-      expect(rolledOver).not.toBeNull();
-      expect(rolledOver?.month).toBe("03"); // Feb 31 rolled over to March
+    it("T2.30: Impossible date (Feb 31) is rejected instead of rolling into March", () => {
+      expect(parseRawBirthdayDate("2023-02-31")).toBeNull();
     });
   });
 
