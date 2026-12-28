@@ -11,7 +11,7 @@ This module operates under Birthday Bloom's **v3.5 Directed Acyclic Graph (DAG)*
 - Centralized domain normalizers ensure zero logic duplication across builds and query strings.
 - Leaf utility modules (`languageUtils.ts`, `relationshipUtils.ts`, `dateUtils.ts`) eliminate circular dependency hazards.
 - WebP cake textures (`-89%` asset payload reduction), mobile WebGL DPR clamping (`[1, 1.25]`), and GPU-accelerated CSS compositing (`will-change-transform`, reduced mobile `backdrop-blur`) for locked 60 FPS on mobile devices.
-- 100% automated test coverage across 478 test assertions in 24 test suites.
+- Automated unit and integration tests run with Vitest (`npm test`).
 
 ## Implementation Details
 For complete details and source code references, see the corresponding obsidian notes in `obsidian-docs/` and interactive web demonstrations at [birthday-bloom.vercel.app](https://birthday-bloom.vercel.app).
