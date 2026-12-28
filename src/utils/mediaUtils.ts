@@ -60,6 +60,15 @@ export const normalizeImageUrl = (url?: string | null): string => {
 };
 
 /**
+ * Returns the Google Drive thumbnail URL for an lh3.googleusercontent.com/d/ image, or null for any other URL.
+ * Used as a fallback when the direct image does not load.
+ */
+export const getGoogleDriveThumbnailUrl = (src: string, size: number): string | null => {
+    const id = src.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/)?.[1];
+    return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${size}` : null;
+};
+
+/**
  * Checks if an image URL looks like a genuine, loadable photo
  * and not an empty string, null, undefined, or obvious fake placeholder domain.
  */
