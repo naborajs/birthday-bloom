@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FinalSurprise } from "@/components/birthday/FinalSurprise";
 import { VideoGallery } from "@/components/birthday/VideoGallery";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
-import { isDirectVideoFile, isValidVideoUrl } from "@/utils/mediaUtils";
+import { getVideoEmbedUrl, isDirectVideoFile, isValidVideoUrl } from "@/utils/mediaUtils";
 
 vi.mock("framer-motion", () => ({
     motion: {
@@ -35,6 +35,30 @@ describe("VideoGallery", () => {
         expect(isDirectVideoFile("https://media.example.org/watch?file=clip.mp4")).toBe(false);
         expect(isDirectVideoFile("https://media.example.org/watch#clip.webm")).toBe(false);
         expect(isDirectVideoFile("javascript:clip.mp4")).toBe(false);
+    });
+
+    it("normalizes protocol-relative and live YouTube URLs and retains Vimeo privacy hashes", () => {
+        expect(getVideoEmbedUrl("//www.youtube.com/embed/abc123XYZ")).toBe("https://www.youtube.com/embed/abc123XYZ");
+        expect(getVideoEmbedUrl("https://www.youtube.com/live/abc123XYZ")).toBe("https://www.youtube.com/embed/abc123XYZ");
+        const vimeo = new URL(getVideoEmbedUrl("https://vimeo.com/123456789/secretHash?autoplay=1")!);
+        expect(vimeo.origin + vimeo.pathname).toBe("https://player.vimeo.com/video/123456789");
+        expect(vimeo.searchParams.get("autoplay")).toBe("1");
+        expect(vimeo.searchParams.get("h")).toBe("secretHash");
+    });
+
+    it("routes recognized player URLs to embeds even when a query value looks like a video file", () => {
+        const withFileQuery = "https://www.youtube.com/watch?v=abc123XYZ&download=clip.mp4";
+        const vimeoWithFileQuery = "https://vimeo.com/123456789/secretHash?download=clip.mp4";
+        expect(isValidVideoUrl(withFileQuery)).toBe(true);
+        expect(getVideoEmbedUrl(withFileQuery)).toBe("https://www.youtube.com/embed/abc123XYZ");
+        expect(isValidVideoUrl(vimeoWithFileQuery)).toBe(true);
+        const vimeoEmbed = new URL(getVideoEmbedUrl(vimeoWithFileQuery)!);
+        expect(vimeoEmbed.searchParams.get("download")).toBe("clip.mp4");
+        expect(vimeoEmbed.searchParams.get("h")).toBe("secretHash");
+        setVideos([withFileQuery]);
+        const { container } = render(<VideoGallery />);
+        expect(container.querySelector("video")).toBeNull();
+        expect(container.querySelector("iframe")).toHaveAttribute("src", "https://www.youtube.com/embed/abc123XYZ");
     });
 
     it("renders uppercase media with native controls and retains YouTube embeds", () => {
@@ -73,8 +97,35 @@ describe("VideoGallery", () => {
         }} />);
         expect(container.querySelector("video")).toHaveAttribute("crossorigin", "anonymous");
         expect(container.querySelector("track")).toHaveAttribute("src", "https://captions.example.org/english.vtt");
-        rerender(<VideoGallery crossOrigin="use-credentials" />);
+        rerender(<VideoGallery crossOrigin="use-credentials" captionTracks={{
+            [mp4]: { src: "https://captions.example.org/english.vtt", srcLang: "en", label: "English" },
+        }} />);
         expect(container.querySelector("video")).toHaveAttribute("crossorigin", "use-credentials");
+    });
+
+    it("does not apply crossOrigin unless a native video has a remote caption track", () => {
+        setVideos([mp4]);
+        const { container, rerender } = render(<VideoGallery crossOrigin="anonymous" captionTracks={{
+            [mp4]: { src: "/captions.vtt", srcLang: "en", label: "English" },
+        }} />);
+        expect(container.querySelector("video")).not.toHaveAttribute("crossorigin");
+        rerender(<VideoGallery crossOrigin="anonymous" captionTracks={{
+            [mp4]: { src: "https://captions.example.org/english.vtt", srcLang: "en", label: "English" },
+        }} />);
+        expect(container.querySelector("video")).toHaveAttribute("crossorigin", "anonymous");
+    });
+
+    it("clears a failed playback state when the caption CORS configuration changes", () => {
+        setVideos([mp4]);
+        const { container, rerender } = render(<VideoGallery />);
+        fireEvent.error(container.querySelector("video")!);
+        expect(screen.getByRole("status")).toBeInTheDocument();
+
+        rerender(<VideoGallery crossOrigin="anonymous" captionTracks={{
+            [mp4]: { src: "https://captions.example.org/english.vtt", srcLang: "en", label: "English" },
+        }} />);
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
+        expect(container.querySelector("video")).toHaveAttribute("crossorigin", "anonymous");
     });
 
     it("uses native playback for query-based media and unknown hosts rather than framing them", () => {

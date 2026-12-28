@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -19,6 +19,15 @@ interface VideoGalleryProps {
     crossOrigin?: "anonymous" | "use-credentials";
 }
 
+const isCrossOriginCaption = (src: string): boolean => {
+    if (typeof window === "undefined") return false;
+    try {
+        return new URL(src, window.location.href).origin !== window.location.origin;
+    } catch {
+        return false;
+    }
+};
+
 export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, crossOrigin }: VideoGalleryProps = {}) => {
     const { config } = useBirthdayStore();
     const { isHindi, isBengali, isFrench } = useTranslation();
@@ -26,8 +35,17 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
     const [failedVideos, setFailedVideos] = useState<Record<string, boolean>>({});
     const rawVideos = config.videos || [];
     const validVideos = rawVideos.filter(isValidVideoUrl);
+    const playbackConfigKey = JSON.stringify(validVideos.map((url) => {
+        const captionTrack = captionTracks?.[url];
+        const videoCrossOrigin = captionTrack && isCrossOriginCaption(captionTrack.src) ? crossOrigin : undefined;
+        return [url, captionTrack?.src, videoCrossOrigin];
+    }));
     const relationship = config.relationship || "partner";
     const primaryColor = config.favoriteColor || "#FF2A6D";
+
+    useEffect(() => {
+        setFailedVideos({});
+    }, [playbackConfigKey]);
 
     return (
         <section className="relative z-20 px-4 py-24 sm:py-32 max-w-7xl mx-auto overflow-hidden" aria-label="Special Video Memories Gallery">
@@ -89,6 +107,8 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
                     {validVideos.map((url, i) => {
                         const embedUrl = getVideoEmbedUrl(url);
                         const captionTrack = captionTracks?.[url];
+                        const videoCrossOrigin = captionTrack && isCrossOriginCaption(captionTrack.src) ? crossOrigin : undefined;
+                        const failureKey = JSON.stringify([url, captionTrack?.src, videoCrossOrigin]);
 
                         return (
                             <motion.div
@@ -111,7 +131,7 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
                                 }}
                                 className="relative aspect-video rounded-3xl overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.6)] border border-white/15 bg-black/75 group"
                             >
-                                {failedVideos[url] ? (
+                                {failedVideos[failureKey] ? (
                                     <div role="status" className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-white/5 text-white/70">
                                         <Film size={28} className="text-primary/70" />
                                         <p className="text-sm font-medium">
@@ -132,8 +152,8 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
                                         className="w-full h-full object-contain"
                                         preload="metadata"
                                         poster={poster}
-                                        crossOrigin={crossOrigin}
-                                        onError={() => setFailedVideos((prev) => ({ ...prev, [url]: true }))}
+                                        crossOrigin={videoCrossOrigin}
+                                        onError={() => setFailedVideos((prev) => ({ ...prev, [failureKey]: true }))}
                                     >
                                         {captionTrack && (
                                             <track kind="captions" src={captionTrack.src} srcLang={captionTrack.srcLang} label={captionTrack.label} />
