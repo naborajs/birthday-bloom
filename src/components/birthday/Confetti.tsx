@@ -26,15 +26,18 @@ export const useConfetti = () => {
 
     const fireConfetti = useCallback((options?: confetti.Options) => {
         const fire = dialogFire.current ?? confetti;
+        const { particleCount: requested, ...rest } = options ?? {};
+        const maxParticles = isReducedMotion ? 15 : isMobile ? 30 : Infinity;
         fire({
-            particleCount: isReducedMotion ? 15 : isMobile ? 30 : 100,
             spread: isMobile ? 55 : 70,
             origin: { y: 0.6 },
             scalar: isMobile ? 0.8 : 1,
             ticks: isReducedMotion ? 50 : isMobile ? 80 : undefined,
             disableForReducedMotion: isReducedMotion,
             colors: ["#e84393", "#a855f7", "#f59e0b", "#38bdf8", "#f97316", "#34d399"],
-            ...options,
+            ...rest,
+            // Applied after the caller's options so the mobile / reduced-motion cap always holds
+            particleCount: Math.min(requested ?? (isReducedMotion ? 15 : isMobile ? 30 : 100), maxParticles),
         });
     }, [isMobile, isReducedMotion]);
     const fireCannon = useCallback(() => {
