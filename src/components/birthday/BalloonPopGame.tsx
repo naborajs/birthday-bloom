@@ -208,11 +208,10 @@ export const BalloonPopGame = () => {
                                             y: [0, -18, 0],
                                             rotate: [0, 4, -4, 0],
                                         }}
-                                        exit={{ scale: [1, 1.35, 0], opacity: [1, 1, 0] }}
+                                        exit={{ scale: [1, 1.35, 0], opacity: [1, 1, 0], transition: { duration: 0.25 } }}
                                         transition={{
                                             y: { duration: 3.5 + balloon.delay, repeat: Infinity, ease: "easeInOut" },
                                             rotate: { duration: 4 + balloon.delay, repeat: Infinity, ease: "easeInOut" },
-                                            exit: { duration: 0.25 },
                                         }}
                                         whileHover={{ scale: 1.15 }}
                                         whileTap={{ scale: 0.9 }}

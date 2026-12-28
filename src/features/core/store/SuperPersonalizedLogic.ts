@@ -12,7 +12,8 @@ const LETTER_CATALOG = {
     fr: FRENCH_EMOTIONAL_LETTERS,
 } as const;
 
-type LetterTemplateSet = typeof EMOTIONAL_LETTERS;
+// Every locale must supply a letter for every relationship. English also has extra moods the others lack.
+type LetterTemplateSet = Pick<typeof EMOTIONAL_LETTERS, RelationshipType>;
 
 const resolveLetterTemplate = (
     catalog: LetterTemplateSet,

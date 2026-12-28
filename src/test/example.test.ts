@@ -312,10 +312,8 @@ describe("UI Utilities (src/lib/utils.ts)", () => {
     it("handles null, undefined, empty string, and whitespace safely", () => {
       expect(getYouTubeEmbedUrl("")).toBe("");
       expect(getYouTubeEmbedUrl("   ")).toBe("");
-      // @ts-expect-error test non-string runtime safety
-      expect(getYouTubeEmbedUrl(null)).toBe("");
-      // @ts-expect-error test non-string runtime safety
-      expect(getYouTubeEmbedUrl(undefined)).toBe("");
+      expect(getYouTubeEmbedUrl(null as unknown as string)).toBe("");
+      expect(getYouTubeEmbedUrl(undefined as unknown as string)).toBe("");
     });
   });
 

@@ -286,7 +286,7 @@ const envFamilyProfile = envFamilyProfileJson ??
             relationshipOverrides: {
                 relationshipLabel: parseEnvString(import.meta.env.VITE_FAMILY_RELATIONSHIP_LABEL) || undefined,
                 closenessLevel: (parseEnvNumber(import.meta.env.VITE_FAMILY_CLOSENESS, 7) || 7) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10,
-                yearsKnown: parseEnvNumber(import.meta.env.VITE_FAMILY_YEARS_KNOWN, undefined) ?? undefined,
+                yearsKnown: parseEnvNumber(import.meta.env.VITE_FAMILY_YEARS_KNOWN, null) ?? undefined,
                 familySide: envFamilySide,
             },
             privacy: {
@@ -295,6 +295,11 @@ const envFamilyProfile = envFamilyProfileJson ??
             },
         })
         : undefined);
+const envAnimationSpeedRaw = parseEnvString(import.meta.env.VITE_ANIMATION_SPEED).toLowerCase();
+const envAnimationSpeed: BirthdayConfig['animationSpeed'] =
+    envAnimationSpeedRaw === 'slow' || envAnimationSpeedRaw === 'moderate' || envAnimationSpeedRaw === 'fast'
+        ? envAnimationSpeedRaw
+        : undefined;
 const urlOverrides = parseBirthdayUrlParams();
 const passwordLock = resolvePasswordLock(urlOverrides, {
     password: envPassword,
@@ -303,7 +308,7 @@ const passwordLock = resolvePasswordLock(urlOverrides, {
     passwordFormat: envPasswordFormat,
 });
 
-export const useBirthdayStore = create<BirthdayStore>((set, get) => ({
+export const useBirthdayStore = create<BirthdayStore>((_set, get) => ({
     config: {
         name: urlOverrides.name !== undefined ? urlOverrides.name : envName,
         age: urlOverrides.age !== undefined ? urlOverrides.age : envAge,
@@ -315,7 +320,7 @@ export const useBirthdayStore = create<BirthdayStore>((set, get) => ({
         customMessage: urlOverrides.customMessage !== undefined ? urlOverrides.customMessage : envMessage,
         senderName: urlOverrides.senderName !== undefined ? urlOverrides.senderName : envSenderName,
         birthdayDate: envDate,
-        animationSpeed: (urlOverrides.animationSpeed || (import.meta.env.VITE_ANIMATION_SPEED as 'slow' | 'moderate' | 'fast')) || null,
+        animationSpeed: urlOverrides.animationSpeed ?? envAnimationSpeed,
         animationIntensity: (parseEnvString(import.meta.env.VITE_ANIMATION_INTENSITY) as 'low' | 'medium' | 'high') || 'high',
         particleCount: parseEnvNumber(import.meta.env.VITE_PARTICLE_COUNT, 25) ?? 25,
         photos: urlOverrides.photos !== undefined && urlOverrides.photos.length > 0 ? urlOverrides.photos : envPhotos,

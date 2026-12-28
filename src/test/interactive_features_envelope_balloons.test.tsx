@@ -64,13 +64,13 @@ describe("Interactive Features: EnvelopeLetterScene and BalloonPopGame", () => {
         vi.useFakeTimers();
         useBirthdayStore.setState({
             config: {
+                ...useBirthdayStore.getState().config,
                 name: "Aria",
                 age: 24,
                 gender: "female",
                 relationship: "partner",
                 language: "en",
                 favoriteColor: "#FF2A6D",
-                mood: "romantic",
                 interests: ["music"],
             },
         });
@@ -138,12 +138,12 @@ describe("Interactive Features: EnvelopeLetterScene and BalloonPopGame", () => {
         it("renders French localized letter when language is fr", async () => {
             useBirthdayStore.setState({
                 config: {
+                    ...useBirthdayStore.getState().config,
                     name: "Camille",
                     gender: "female",
                     relationship: "partner",
                     language: "fr",
                     favoriteColor: "#FF2A6D",
-                    mood: "romantic",
                     interests: [],
                 },
             });
