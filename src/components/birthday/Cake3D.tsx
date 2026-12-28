@@ -1,4 +1,4 @@
-import { useMemo, useRef, useEffect, Suspense } from "react";
+import { useMemo, useRef, useEffect, useLayoutEffect, Suspense } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, ContactShadows, Float, Instance, Instances } from "@react-three/drei";
@@ -10,84 +10,84 @@ const radius = 2.1;
 const height = 1.65;
 const cutAngle = Math.PI * 0.28; // ~50.4 degrees wedge
 
+const HALF_TURN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
+
+/** Copies of one geometry that never move, drawn in a single call. */
+const StaticInstances = ({
+    geometry,
+    material,
+    matrices,
+    castShadow = false,
+}: {
+    geometry: THREE.BufferGeometry;
+    material: THREE.Material;
+    matrices: THREE.Matrix4[];
+    castShadow?: boolean;
+}) => {
+    const ref = useRef<THREE.InstancedMesh>(null);
+    useLayoutEffect(() => {
+        const mesh = ref.current!;
+        matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.computeBoundingSphere();
+    }, [matrices, geometry, material]);
+    return <instancedMesh ref={ref} args={[geometry, material, matrices.length]} castShadow={castShadow} />;
+};
+
 /* ========================================================================= */
 /* 1. Organic Flowing Ganache Drips                                          */
 /* ========================================================================= */
 const Drips = ({ config, isSlice }: { config: CakeOption["config"]; isSlice?: boolean }) => {
-    const drips = useMemo(() => {
-        const arr = [];
+    const { stems, beads } = useMemo(() => {
+        const stems: THREE.Matrix4[] = [];
+        const beads: THREE.Matrix4[] = [];
         const numDrips = 28;
         for (let i = 0; i < numDrips; i++) {
             const angle = (Math.PI * 2 / numDrips) * i;
             const inSlice = angle > (Math.PI * 2 - cutAngle + 0.04) && angle < (Math.PI * 2 - 0.04);
-            if (isSlice && !inSlice) continue;
-            if (!isSlice && inSlice) continue; // skip the slice gap in main body
+            if (Boolean(isSlice) !== inSlice) continue;
 
             // Organic pseudo-random varied drip lengths
-            const dripLength = 0.28 + Math.abs(Math.sin(i * 9.17)) * 0.55;
-            arr.push({
-                angle,
-                length: dripLength,
-                i,
-                stemGeo: new THREE.CylinderGeometry(0.045, 0.065, dripLength, 10),
-            });
+            const length = 0.28 + Math.abs(Math.sin(i * 9.17)) * 0.55;
+            const x = Math.cos(angle) * (radius + 0.015);
+            const y = Math.sin(angle) * (radius + 0.015);
+            const zTop = height - 0.02;
+            stems.push(
+                new THREE.Matrix4().compose(
+                    new THREE.Vector3(x, y, zTop - length / 2),
+                    HALF_TURN,
+                    new THREE.Vector3(1, length, 1)
+                )
+            );
+            beads.push(new THREE.Matrix4().makeTranslation(x, y, zTop - length));
         }
-        return arr;
+        return { stems, beads };
     }, [isSlice]);
 
+    // One unit tall: each instance scales it to its own length
+    const stemGeometry = useMemo(() => new THREE.CylinderGeometry(0.045, 0.065, 1, 10), []);
     const beadGeometry = useMemo(() => new THREE.SphereGeometry(0.075, 12, 12), []);
 
-    const stemMaterial = useMemo(
+    const material = useMemo(
         () =>
             new THREE.MeshPhysicalMaterial({
                 color: config.dripColor,
                 roughness: 0.06,
                 clearcoat: 1.0,
-                clearcoatRoughness: 0.08,
+                clearcoatRoughness: 0.06,
             }),
         [config.dripColor]
     );
 
-    const beadMaterial = useMemo(
-        () =>
-            new THREE.MeshPhysicalMaterial({
-                color: config.dripColor,
-                roughness: 0.05,
-                clearcoat: 1.0,
-                clearcoatRoughness: 0.05,
-            }),
-        [config.dripColor]
-    );
-
-    useEffect(() => () => drips.forEach((d) => d.stemGeo.dispose()), [drips]);
+    useEffect(() => () => stemGeometry.dispose(), [stemGeometry]);
     useEffect(() => () => beadGeometry.dispose(), [beadGeometry]);
-    useEffect(() => () => stemMaterial.dispose(), [stemMaterial]);
-    useEffect(() => () => beadMaterial.dispose(), [beadMaterial]);
+    useEffect(() => () => material.dispose(), [material]);
 
     return (
         <group>
-            {drips.map((d) => {
-                const x = Math.cos(d.angle) * (radius + 0.015);
-                const y = Math.sin(d.angle) * (radius + 0.015);
-                const zTop = height - 0.02;
-                return (
-                    <group key={d.i} position={[x, y, zTop]}>
-                        {/* Tapered upper drip stem */}
-                        <mesh
-                            position={[0, 0, -d.length / 2]}
-                            rotation={[Math.PI / 2, 0, 0]}
-                            geometry={d.stemGeo}
-                            material={stemMaterial}
-                        />
-                        {/* Luscious rounded droplet bead at tip */}
-                        <mesh
-                            position={[0, 0, -d.length]}
-                            geometry={beadGeometry}
-                            material={beadMaterial}
-                        />
-                    </group>
-                );
-            })}
+            <StaticInstances geometry={stemGeometry} material={material} matrices={stems} />
+            <StaticInstances geometry={beadGeometry} material={material} matrices={beads} />
         </group>
     );
 };
@@ -109,18 +109,36 @@ const Rosettes = ({
     const strawberryColor = config.cherryColor || "#e63946";
     const toppingColor = config.toppingColor || "#ffd700";
 
-    const rosettes = useMemo(() => {
-        const arr = [];
+    const matrices = useMemo(() => {
+        const swirl: THREE.Matrix4[] = [];
+        const pearl: THREE.Matrix4[] = [];
+        const berryBody: THREE.Matrix4[] = [];
+        const berryCone: THREE.Matrix4[] = [];
+        const calyx: THREE.Matrix4[] = [];
+        const rosetteRadius = radius - (bottom ? 0.05 : 0.22);
         const numRosettes = bottom ? 24 : 16;
         for (let i = 0; i < numRosettes; i++) {
             const angle = (Math.PI * 2 / numRosettes) * i;
             const inSlice = angle >= (Math.PI * 2 - cutAngle - 0.02) && angle <= (Math.PI * 2 + 0.02);
-            if (isSlice && !inSlice) continue;
-            if (!isSlice && inSlice) continue;
+            if (Boolean(isSlice) !== inSlice) continue;
 
-            arr.push({ angle, idx: i });
+            const base = new THREE.Matrix4()
+                .makeRotationAxis(Z_AXIS, angle)
+                .setPosition(Math.cos(angle) * rosetteRadius, Math.sin(angle) * rosetteRadius, 0);
+            swirl.push(base.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, 0.06)));
+
+            const garnish = (y: number, scale: number) =>
+                base.clone()
+                    .multiply(new THREE.Matrix4().makeTranslation(0, 0, 0.22))
+                    .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2))
+                    .multiply(new THREE.Matrix4().makeScale(scale, scale, scale))
+                    .multiply(new THREE.Matrix4().makeTranslation(0, y, 0));
+            pearl.push(garnish(0, 1));
+            berryBody.push(garnish(0, 1.05));
+            berryCone.push(garnish(-0.075, 1.05));
+            calyx.push(garnish(0.095, 1.05));
         }
-        return arr;
+        return { swirl, pearl, berryBody, berryCone, calyx };
     }, [isSlice, bottom]);
 
     const sharedGeos = useMemo(
@@ -147,16 +165,10 @@ const Rosettes = ({
                 metalness: 0.96,
                 roughness: 0.08,
             }),
-            berryBody: new THREE.MeshPhysicalMaterial({
+            berry: new THREE.MeshPhysicalMaterial({
                 color: strawberryColor,
                 roughness: 0.12,
                 clearcoat: 1.0,
-                clearcoatRoughness: 0.05,
-            }),
-            berryCone: new THREE.MeshPhysicalMaterial({
-                color: strawberryColor,
-                roughness: 0.14,
-                clearcoat: 0.95,
                 clearcoatRoughness: 0.05,
             }),
             calyx: new THREE.MeshStandardMaterial({
@@ -172,59 +184,19 @@ const Rosettes = ({
 
     return (
         <group position={[0, 0, bottom ? 0.08 : height]}>
-            {rosettes.map((r) => {
-                const rosetteRadius = radius - (bottom ? 0.05 : 0.22);
-                const x = Math.cos(r.angle) * rosetteRadius;
-                const y = Math.sin(r.angle) * rosetteRadius;
-                return (
-                    <group key={r.idx} position={[x, y, 0]} rotation={[0, 0, r.angle]}>
-                        {/* Piped Buttercream Swirl */}
-                        <mesh
-                            castShadow
-                            position={[0, 0, 0.06]}
-                            geometry={sharedGeos.swirl}
-                            material={sharedMats.cream}
-                        />
+            {/* Piped Buttercream Swirls */}
+            <StaticInstances castShadow geometry={sharedGeos.swirl} material={sharedMats.cream} matrices={matrices.swirl} />
 
-                        {/* Top Crown Garnishes: Glazed Strawberry / Pearl (only on top rosettes) */}
-                        {!bottom && (
-                            <group position={[0, 0, 0.22]} rotation={[Math.PI / 2, 0, 0]}>
-                                {cake.id === "chocolate" || cake.id === "royal" ? (
-                                    /* Edible Gold Pearl / Dragée */
-                                    <mesh
-                                        castShadow
-                                        geometry={sharedGeos.pearl}
-                                        material={sharedMats.pearl}
-                                    />
-                                ) : (
-                                    /* Glazed Fresh Strawberry */
-                                    <group scale={1.05}>
-                                        {/* Strawberry Body */}
-                                        <mesh
-                                            castShadow
-                                            position={[0, 0, 0]}
-                                            geometry={sharedGeos.berryBody}
-                                            material={sharedMats.berryBody}
-                                        />
-                                        <mesh
-                                            castShadow
-                                            position={[0, -0.075, 0]}
-                                            geometry={sharedGeos.berryCone}
-                                            material={sharedMats.berryCone}
-                                        />
-                                        {/* Little Green Stem Calyx */}
-                                        <mesh
-                                            position={[0, 0.095, 0]}
-                                            geometry={sharedGeos.calyx}
-                                            material={sharedMats.calyx}
-                                        />
-                                    </group>
-                                )}
-                            </group>
-                        )}
-                    </group>
-                );
-            })}
+            {/* Top Crown Garnishes: Edible Gold Pearls or Glazed Strawberries (only on top rosettes) */}
+            {!bottom && (cake.id === "chocolate" || cake.id === "royal" ? (
+                <StaticInstances castShadow geometry={sharedGeos.pearl} material={sharedMats.pearl} matrices={matrices.pearl} />
+            ) : (
+                <>
+                    <StaticInstances castShadow geometry={sharedGeos.berryBody} material={sharedMats.berry} matrices={matrices.berryBody} />
+                    <StaticInstances castShadow geometry={sharedGeos.berryCone} material={sharedMats.berry} matrices={matrices.berryCone} />
+                    <StaticInstances geometry={sharedGeos.calyx} material={sharedMats.calyx} matrices={matrices.calyx} />
+                </>
+            ))}
         </group>
     );
 };
@@ -450,6 +422,10 @@ const CakeBody = ({ cake, isSlice }: { cake: CakeOption; isSlice?: boolean }) =>
 /* ========================================================================= */
 /* 5. Birthday Candle with Dynamic Flame & Extinguish Smoke                  */
 /* ========================================================================= */
+const SMOKE_SECONDS = 1.6;
+const SMOKE_START_Y = 0.95;
+const smokeOpacity = (puff: number) => 0.5 - puff * 0.15;
+
 const Candle = ({
     lit,
     accent,
@@ -466,8 +442,9 @@ const Candle = ({
     const flameRef = useRef<THREE.Group>(null);
     const outerFlameRef = useRef<THREE.Mesh>(null);
     const smokeRef = useRef<THREE.Group>(null);
+    const smokeAge = useRef(0);
 
-    useFrame(({ clock }) => {
+    useFrame(({ clock }, delta) => {
         const t = clock.elapsedTime + phaseOffset;
         if (lit && flameRef.current && outerFlameRef.current) {
             flameRef.current.scale.y = 1 + Math.sin(t * 14) * 0.12;
@@ -476,12 +453,20 @@ const Candle = ({
             outerFlameRef.current.scale.setScalar(1 + Math.sin(t * 7) * 0.12);
         }
 
-        // Animate curling smoke wisp when extinguished
-        if (!lit && smokeRef.current) {
-            smokeRef.current.position.y += 0.015;
-            smokeRef.current.scale.x += 0.01;
-            smokeRef.current.scale.z += 0.01;
+        // Smoke rises, spreads and fades out once, at the same speed on every display
+        if (lit) {
+            smokeAge.current = 0;
+        } else if (smokeRef.current && smokeAge.current < SMOKE_SECONDS) {
+            smokeAge.current = Math.min(smokeAge.current + delta, SMOKE_SECONDS);
+            const age = smokeAge.current;
+            const fade = 1 - age / SMOKE_SECONDS;
+            smokeRef.current.position.y = SMOKE_START_Y + age * 0.9;
+            smokeRef.current.scale.set(1 + age * 0.6, 1, 1 + age * 0.6);
             smokeRef.current.rotation.y = t * 0.8;
+            smokeRef.current.children.forEach((puff, i) => {
+                ((puff as THREE.Mesh).material as THREE.Material).opacity = smokeOpacity(i) * fade;
+            });
+            smokeRef.current.visible = fade > 0;
         }
     });
 
@@ -539,23 +524,25 @@ const Candle = ({
                             depthWrite={false}
                         />
                     </mesh>
-                    {/* Dynamic Point Light (only on primary center candle to save GPU lights) */}
-                    {phaseOffset === 0 && (
-                        <pointLight color="#ffb703" intensity={3.2} distance={7} decay={2} />
-                    )}
                 </group>
+            )}
+
+            {/* Only the center candle has a light, to save GPU lights. It stays mounted when the flame is out,
+                because changing the number of lights makes Three.js recompile every material. */}
+            {phaseOffset === 0 && (
+                <pointLight position={[0, 0.98, 0]} color="#ffb703" intensity={lit ? 3.2 : 0} distance={7} decay={2} />
             )}
 
             {/* Extinguish Smoke Wisps */}
             {!lit && (
-                <group ref={smokeRef} position={[0, 0.95, 0]}>
+                <group ref={smokeRef} position={[0, SMOKE_START_Y, 0]}>
                     {[0, 1, 2].map((i) => (
                         <mesh key={i} position={[Math.sin(i * 2) * 0.04, i * 0.12, Math.cos(i * 2) * 0.04]}>
                             <sphereGeometry args={[0.035 + i * 0.02, 10, 10]} />
                             <meshBasicMaterial
                                 color="#e0e0e0"
                                 transparent
-                                opacity={Math.max(0, 0.5 - i * 0.15)}
+                                opacity={smokeOpacity(i)}
                                 depthWrite={false}
                             />
                         </mesh>
@@ -920,7 +907,7 @@ export const Cake3D = ({
                 dpr={isMobile ? [1, 1.25] : [1, 1.75]}
                 camera={{ position: [0, 4.4, 8.4], fov: 42 }}
                 gl={{ 
-                    powerPreference: "high-performance", 
+                    powerPreference: "default", 
                     antialias: !isMobile, 
                     alpha: true,
                     stencil: false,
