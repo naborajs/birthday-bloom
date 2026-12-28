@@ -55,7 +55,7 @@ server: { port: 5001 }
 
 ### WebGL Context Loss on Mobile
 
-**Symptoms**: 3D Cake turns into a black box or console logs `WebGL context lost`.  
+**Symptoms**: The 3D cake is replaced by the cake's picture, or the console logs `WebGL context lost`. The 3D cake comes back when the browser restores the context.  
 **Cause**: GPU memory pressure on low-power mobile devices with multiple browser tabs.  
 **Fix**:
 - Set `VITE_REDUCED_MOTION=true` to switch to lightweight 2D cake fallback.

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { forwardRef, type ReactNode } from "react";
 import { act as actRoot, advance, createRoot, extend, type RootState } from "@react-three/fiber";
 import { render } from "@testing-library/react";
 import { Globals } from "@react-spring/three";
@@ -11,11 +11,11 @@ import { CAKE_OPTIONS, type Phase } from "@/components/birthday/CakeTypes";
 const captured = vi.hoisted(() => ({ scene: null as unknown, gl: null as unknown }));
 vi.mock("@react-three/fiber", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@react-three/fiber")>()),
-    Canvas: ({ children, gl }: { children: ReactNode; gl: unknown }) => {
+    Canvas: forwardRef<HTMLCanvasElement, { children: ReactNode; gl: unknown }>(({ children, gl }, ref) => {
         captured.scene = children;
         captured.gl = gl;
-        return null;
-    },
+        return <canvas ref={ref} />;
+    }),
 }));
 
 const fakeRenderer = (canvas: HTMLCanvasElement) => ({
