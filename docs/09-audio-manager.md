@@ -10,7 +10,7 @@ HTMLAudioElement pooling, volume cross-fades, haptic vibration feedback, and mut
 This module operates under Birthday Bloom's **v3.5 Directed Acyclic Graph (DAG)** architecture:
 - Centralized domain normalizers ensure zero logic duplication across builds and query strings.
 - Leaf utility modules (`languageUtils.ts`, `relationshipUtils.ts`, `dateUtils.ts`) eliminate circular dependency hazards.
-- 100% automated test coverage across 470 test assertions in 24 test suites.
+- Automated unit and integration tests run with Vitest (`npm test`).
 
 ## Implementation Details
 For complete details and source code references, see the corresponding obsidian notes in `obsidian-docs/` and interactive web demonstrations at [birthday-bloom.vercel.app](https://birthday-bloom.vercel.app).
