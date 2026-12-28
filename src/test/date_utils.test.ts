@@ -45,6 +45,10 @@ describe("dateUtils", () => {
             const today = new Date(2026, 3, 20);
             expect(isTodayBirthday("2026-04-24", today)).toBe(false);
         });
+
+        it.each(["2021-02-31", "not a date", "", null, undefined, new Date(NaN)])("returns false for %s", (birthday) => {
+            expect(isTodayBirthday(birthday, new Date(2026, 3, 24))).toBe(false);
+        });
     });
 
     describe("calculateAge", () => {
@@ -101,6 +105,15 @@ describe("dateUtils", () => {
             expect(validateCelebrationPassword("0515", { birthdayDate: "2000-05-15" })).toBe(true);
         });
 
+        it("accepts a calendar day that the local time zone skipped", () => {
+            vi.stubEnv("TZ", "Pacific/Apia");
+            // Samoa went from December 29 straight to December 31, 2011
+            expect(new Date(2011, 11, 30).getDate()).toBe(31);
+
+            expect(parseRawBirthdayDate("2011-12-30")).toEqual({ year: "2011", month: "12", day: "30" });
+            expect(parseRawBirthdayDate("2011-12-30T12:00:00Z")).toEqual({ year: "2011", month: "12", day: "31" });
+        });
+
         it("counts whole days across daylight saving changes", () => {
             vi.stubEnv("TZ", "America/New_York");
             // Clocks go forward on March 8 and back on November 1, 2026
@@ -139,8 +152,22 @@ describe("dateUtils", () => {
             expect(calculateAge("0050-01-01", new Date(2026, 5, 1))).toBe(1976);
         });
 
-        it("accepts the documented date-time format", () => {
-            expect(parseBirthdayDate("2026-04-24T00:00:00")).toEqual(new Date(2026, 3, 24));
+        it.each(["2026-04-24T25:00:00", "2026-04-24T10:60:00", "2026-04-24T", "2026-04-24 foo", "2026-04-245"])(
+            "rejects the invalid suffix in %s",
+            (raw) => {
+                expect(parseRawBirthdayDate(raw)).toBeNull();
+                expect(parseBirthdayDate(raw)).toBeNull();
+            },
+        );
+
+        it.each([
+            "2026-04-24T00:00:00",
+            "2026-04-24T23:59:59",
+            "2026-04-24TH14:30:00",
+            "2026-04-24 10:00",
+            "2026/4/24T10:00:00",
+        ])("accepts the valid time in %s", (raw) => {
+            expect(parseBirthdayDate(raw)).toEqual(new Date(2026, 3, 24));
         });
     });
 
