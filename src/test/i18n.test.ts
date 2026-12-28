@@ -19,6 +19,18 @@ describe("translation placeholders", () => {
             .toBe("$& {x} $& {x} {axb} 0");
     });
 
+    it("preserves literal $ replacement patterns in interpolated values", () => {
+        expect(interpolate("Hi {name}", { name: "A$&B" })).toBe("Hi A$&B");
+        expect(interpolate("Hi {{name}}", { name: "A$1B" })).toBe("Hi A$1B");
+        expect(interpolate("Hi {name}", { name: "$$ $` $'" })).toBe("Hi $$ $` $'");
+    });
+
+    it("treats regex metacharacters in keys as literal placeholder names", () => {
+        expect(interpolate("Hi {user.name}", { "user.name": "Ada", userXname: "Eve" })).toBe("Hi Ada");
+        expect(interpolate("Hi {a[}", { "a[": "ok" })).toBe("Hi ok");
+        expect(interpolate("{a*} {abc}", { "a*": "star", abc: "plain" })).toBe("star plain");
+    });
+
     it("keeps missing placeholders and returns the key for a namespace", () => {
         expect(interpolate("{{missing}} {name}", { name: "Lee" })).toBe("{{missing}} Lee");
         expect(getTranslationValue("fr", "gift")).toBe("gift");
