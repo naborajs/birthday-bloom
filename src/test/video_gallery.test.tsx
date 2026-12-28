@@ -63,6 +63,30 @@ describe("VideoGallery", () => {
         expect(videos[1].querySelector("track")).toBeNull();
     });
 
+    it("opts into caption CORS without changing the default", () => {
+        setVideos([mp4]);
+        const { container, rerender } = render(<VideoGallery />);
+        expect(container.querySelector("video")).not.toHaveAttribute("crossorigin");
+        rerender(<VideoGallery crossOrigin="anonymous" captionTracks={{
+            [mp4]: { src: "https://captions.example.org/english.vtt", srcLang: "en", label: "English" },
+        }} />);
+        expect(container.querySelector("video")).toHaveAttribute("crossorigin", "anonymous");
+        expect(container.querySelector("track")).toHaveAttribute("src", "https://captions.example.org/english.vtt");
+    });
+
+    it("uses native playback for query-based media and unknown hosts rather than framing them", () => {
+        const queryMedia = "https://media.example.org/download?file=clip.mp4";
+        const unknown = "https://media.example.org/view";
+        const spoofed = "https://notyoutube.example.org/youtube.com/watch?v=abc123XYZ";
+        const vimeo = "https://player.vimeo.com/video/12345";
+        setVideos([queryMedia, unknown, spoofed, vimeo, youtube]);
+        const { container } = render(<VideoGallery />);
+        expect([...container.querySelectorAll("video")].map(video => video.getAttribute("src"))).toEqual([queryMedia, unknown, spoofed]);
+        expect([...container.querySelectorAll("iframe")].map(frame => frame.getAttribute("src"))).toEqual([vimeo, "https://www.youtube.com/embed/abc123XYZ"]);
+        fireEvent.error(container.querySelector("video")!);
+        expect(screen.getByRole("status")).toHaveTextContent("Unable to play this video right now.");
+    });
+
     it("announces a failed video in the selected locale without hiding other or replacement videos", () => {
         setVideos([mp4, webm], "fr");
         const { container } = render(<VideoGallery />);

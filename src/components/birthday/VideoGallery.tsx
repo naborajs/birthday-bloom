@@ -16,9 +16,25 @@ interface CaptionTrack {
 interface VideoGalleryProps {
     poster?: string;
     captionTracks?: Record<string, CaptionTrack>;
+    crossOrigin?: "anonymous" | "use-credentials";
 }
 
-export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks }: VideoGalleryProps = {}) => {
+// Native media is the safe default; only documented embed providers receive an iframe.
+function galleryEmbedUrl(url: string): string | null {
+    if (isDirectVideoFile(url)) return null;
+    try {
+        const parsed = new URL(url.includes("://") ? url : `https://${url}`);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+        if (["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "www.youtu.be"].includes(parsed.hostname)) {
+            const embed = getYouTubeEmbedUrl(parsed.href);
+            return /^https:\/\/www\.youtube\.com\/embed\/[\w-]+$/.test(embed) ? embed : null;
+        }
+        if (["vimeo.com", "www.vimeo.com", "player.vimeo.com"].includes(parsed.hostname)) return parsed.href;
+    } catch { /* Not a supported embed URL. */ }
+    return null;
+}
+
+export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, crossOrigin }: VideoGalleryProps = {}) => {
     const { config } = useBirthdayStore();
     const { isHindi, isBengali, isFrench } = useTranslation();
     const isMobile = useIsMobile();
@@ -86,9 +102,8 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks }: Vi
             {validVideos.length > 0 ? (
                 <div className="flex flex-col gap-12 w-full max-w-4xl mx-auto">
                     {validVideos.map((url, i) => {
-                        const isVideoFile = isDirectVideoFile(url);
+                        const embedUrl = galleryEmbedUrl(url);
                         const captionTrack = captionTracks?.[url];
-                        const embedUrl = getYouTubeEmbedUrl(url);
 
                         return (
                             <motion.div
@@ -124,7 +139,7 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks }: Vi
                                                         : "Unable to play this video right now."}
                                         </p>
                                     </div>
-                                ) : isVideoFile ? (
+                                ) : !embedUrl ? (
                                     <video
                                         src={url}
                                         controls
@@ -132,6 +147,7 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks }: Vi
                                         className="w-full h-full object-contain"
                                         preload="metadata"
                                         poster={poster}
+                                        crossOrigin={crossOrigin}
                                         onError={() => setFailedVideos((prev) => ({ ...prev, [url]: true }))}
                                     >
                                         {captionTrack && (
