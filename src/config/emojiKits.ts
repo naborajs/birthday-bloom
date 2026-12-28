@@ -599,7 +599,9 @@ const kits: Record<RelationshipType, Omit<TemplateEmojiKit, "relationship">> = {
         ],
     },
 };
-export const getTemplateEmojiKit = (config: BirthdayConfig): TemplateEmojiKit => {
+export type EmojiKitConfig = Pick<BirthdayConfig, "relationship" | "gender" | "favoriteEmojis" | "interests">;
+
+export const getTemplateEmojiKit = (config: EmojiKitConfig): TemplateEmojiKit => {
     const relationship = config.relationship ?? "family";
     const base = kits[relationship] ?? kits.family;
     const isFemale = config.gender === "female";
