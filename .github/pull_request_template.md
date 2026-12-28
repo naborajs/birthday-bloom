@@ -54,14 +54,13 @@
 
 ### Environment
 * **OS / Browser:** <!-- e.g., Windows 11 / Chrome 131 -->
-* **Node Version:** <!-- Node 20+ (see .nvmrc) -->
+* **Node Version:** <!-- Node ^20.19.0 or >=22.12.0 -->
 
-### Local Checks *(on a fresh clone, run `npm run build && npm run verify`)*
-- [ ] `npm run typecheck` passed (0 errors)
-- [ ] `npm run lint` passed (0 errors)
-- [ ] `npm test` passed *(without weakening/skipping existing tests)*
-- [ ] `npm run build` succeeded *(CSS bundle remains `< 100 KiB`)*
+### Local Checks
+- [ ] `npm run verify` passed (`typecheck`, `lint`, `build`, `test` — without weakening/skipping existing tests)
+- [ ] CSS bundle remains `< 100 KiB` (enforced by `challenger_perf_lifecycle.test.ts`)
 - [ ] Checked mobile & desktop responsiveness + console warnings *(if UI/animation changed)*
+- [ ] *(Optional)* `npm run test:coverage` / `npm run test:e2e` run when relevant
 
 ---
 

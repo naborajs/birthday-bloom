@@ -92,7 +92,7 @@ The repo uses a three-layer architecture: **data** (Zustand store + env/URL pars
 
 ## Development Setup
 
-**Prerequisites:** **Node.js 20+** (pinned in [`.nvmrc`](../.nvmrc)) and `npm`.
+**Prerequisites:** **Node.js `^20.19.0` or `>=22.12.0`** (Vite 8 engine requirement; [`.nvmrc`](../.nvmrc) specifies major `20`) and `npm`.
 
 ```bash
 # Fork on GitHub, then clone your fork
@@ -112,15 +112,14 @@ npm run dev
 ### Verification Commands
 
 ```bash
-npm run build      # production build (outputs dist/)
-npm run typecheck  # TypeScript check (tsc --noEmit)
-npm run lint       # ESLint check
-npm test           # Vitest suite (35 test files / 660+ tests)
-npm run verify     # runs typecheck + lint + test + build
+npm run build         # production build (outputs dist/)
+npm run typecheck     # app, node, and strict core TypeScript checks
+npm run lint          # ESLint check
+npm test              # Vitest suite (57 test files)
+npm run test:coverage # Vitest coverage report
+npm run test:e2e      # Playwright smoke test against dist/
+npm run verify        # runs typecheck + lint + build + test
 ```
-
-> [!TIP]
-> On a **fresh clone**, run `npm run build && npm run verify` (matching `.github/workflows/ci.yml`). Because `src/test/challenger_perf_lifecycle.test.ts` inspects the built `dist/` bundle, running `npm test` before `npm run build` produces false `dist/` failures.
 
 The dev server runs on **`http://localhost:5000`** by default.
 
@@ -139,7 +138,7 @@ The dev server runs on **`http://localhost:5000`** by default.
    *(Regular opinions, bug context, or questions do **not** trigger assignment.)*
 2. You may hold up to **3** open assigned issues without an open PR at a time (maintainers exempt), and up to **5** open PRs.
 3. **48h check-in / 72h auto-unassign:** Idle assignments receive a reminder at **48 hours** and reopen at **72 hours** if there is no comment or linked PR. Comment `/unassign` anytime if you need to step away.
-4. **FIFO Waitlist & Duplicate PR Priority:** If an issue is already assigned, do **not** open a duplicate PR — comment to join the waitlist. When two PRs fix the exact same bug, the contributor who claimed it via `/assign` first gets priority. When an issue is reassigned, the bot hands it to the next eligible person in line.
+4. **FIFO Waitlist & Duplicate PR Priority:** If an issue is already assigned and has **no** open PR yet, commenting to claim adds you to the FIFO waitlist (if the assignee already has an open linked PR, the bot links that PR instead of waitlisting). When two PRs fix the same bug, the contributor who claimed it via `/assign` first gets priority. When an issue is reassigned, the bot hands it to the next eligible person in line.
 5. **Multi-part / umbrella issues:** If your PR fixes only one part of a larger issue, link it with **`Part of #<number>`** (not `Closes #<number>`) so the remaining items stay open.
 
 ---
@@ -159,7 +158,7 @@ See [`obsidian-docs/styleguide.md`](../obsidian-docs/styleguide.md) for full det
 - **Assets:** Never commit local filesystem paths, broken placeholder URLs, `.env` files (other than `.env.example`), `dist/`, or `node_modules/`.
 
 ### What to Check Before Submitting
-- [ ] `npm run build && npm run verify` passes (0 errors).
+- [ ] `npm run verify` passes (0 errors).
 - [ ] App tested locally at `http://localhost:5000` with zero unexpected console errors.
 - [ ] For UI changes: tested on both desktop and mobile viewports (e.g., `390×844` portrait and `844×390` landscape).
 - [ ] For UI/template changes: tested across multiple relationship types (`partner`, `friend`, `sibling` at minimum).
@@ -222,7 +221,7 @@ Pull requests are **never merged automatically** and always require maintainer r
 4. **Fork CI Approval (`Quality Checks`):** For **first-time contributors**, GitHub automatically pauses `Quality Checks` until a maintainer clicks **Approve and run**. This is normal — no action is needed from you (Vercel preview and CodeRabbit still run right away).
 5. **Re-review Sync:** Pushing new commits after `Changes requested` automatically flips the PR back to `status:needs-review` and pings `@naborajs`.
 6. **Follow-up Timing:**
-   - PRs waiting on **contributor** updates, draft completion, CI fixes, or conflict resolution receive a check-in at **3 days**, a final warning at **7 days**, and auto-close at **14 days** (reopening any linked issue).
+   - PRs waiting on **contributor** updates, draft completion, CI fixes, or conflict resolution receive a check-in at **3 days**, a final warning at **7 days**, and auto-close at **14 days** (reopening any linked issue referenced with a closing keyword like `Closes #N`; non-closing `Part of #N` references stay assigned until the separate 48h/72h inactivity sweep).
    - PRs waiting on **maintainer** review or merge are **never** auto-closed (the bot pings `@naborajs` at 3d / 7d).
 
 ### Checklist for a Smooth Review
@@ -236,7 +235,7 @@ Pull requests are **never merged automatically** and always require maintainer r
 
 ## Testing & Quality Guardrails
 
-- **Test suite:** `npm test` runs Vitest (**35 test files / 660+ tests**).
+- **Test suite:** `npm test` runs Vitest (**57 test files**). Use `npm run test:coverage` for coverage and `npm run test:e2e` for the Playwright smoke check against `dist/`.
 - **Locked tests & budgets:** Never weaken, skip, or delete existing assertions or loosen bundle limits (including the **`< 100 KiB` production CSS budget** in `src/test/challenger_perf_lifecycle.test.ts`) to make a failing check pass.
 - **Lockfile pairing:** Only modify `package-lock.json` when `package.json` changes in the same PR (`File Guard` enforces this).
 - **Protected paths:** Never commit `.env` or `.env.*` (except `.env.example`), `node_modules/`, or `dist/`.
@@ -270,7 +269,7 @@ When your change affects:
 1. Pick an unassigned [`good first issue`](https://github.com/naborajs/birthday-bloom/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and comment `/assign`.
 2. Skim [`obsidian-docs/architecture.md`](../obsidian-docs/architecture.md) and run the app locally at `http://localhost:5000`.
 3. Make the smallest clean change that solves the issue and add/update a test when behavior changes.
-4. Run `npm run build && npm run verify`, fill out the PR template honestly, and open your PR (draft is totally welcome!).
+4. Run `npm run verify`, fill out the PR template honestly, and open your PR (draft is totally welcome!).
 5. Ask questions anytime on the issue or PR thread — happy to help you land your first merge.
 
 ---

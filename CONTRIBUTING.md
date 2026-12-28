@@ -13,7 +13,7 @@ Welcome! Whether you're making your first open-source PR, tuning a 3D WebGL scen
    - Hold up to **3** open assigned issues without a PR at once.
    - Activity check-in at **48h**; idle assignments reopen at **72h**.
    - Avoid opening duplicate PRs on an assigned issue (unless it's a separate part of a multi-part issue — check the thread first).
-3. **Set up locally** *(requires Node 20+, see [`.nvmrc`](.nvmrc))*:
+3. **Set up locally** *(requires Node `^20.19.0` or `>=22.12.0`, see Vite's engine requirement and [`.nvmrc`](.nvmrc))*:
    ```bash
    git clone https://github.com/naborajs/birthday-bloom.git
    cd birthday-bloom
@@ -24,9 +24,9 @@ Welcome! Whether you're making your first open-source PR, tuning a 3D WebGL scen
 4. **Follow project standards:** See [`obsidian-docs/styleguide.md`](obsidian-docs/styleguide.md) and [`obsidian-docs/architecture.md`](obsidian-docs/architecture.md).
 5. **Verify before opening a PR:**
    ```bash
-   npm run build && npm run verify
+   npm run verify
    ```
-   > **Fresh-clone tip:** `npm run verify` runs `typecheck`, `lint`, `test`, and `build` in that order. On a fresh clone, run `npm run build` first so the production-bundle tests in `src/test/challenger_perf_lifecycle.test.ts` can read `dist/`.
+   *(Runs `typecheck`, `lint`, `build`, and `test` in order. Optional: `npm run test:coverage` and `npm run test:e2e`.)*
 6. **Open a Pull Request:**
    - Fill out [`.github/pull_request_template.md`](.github/pull_request_template.md).
    - Use **Conventional Commits** for the PR title (`feat:`, `fix:`, `docs:`, `perf:`, `test:`, `refactor:`, `chore:`).
@@ -43,7 +43,7 @@ Welcome! Whether you're making your first open-source PR, tuning a 3D WebGL scen
 - **Motion & Particles:** Framer Motion 13 + HTML5 Canvas 2D (`canvas-confetti`)
 - **State:** Zustand 5 (env-first & URL-first store with **56 active `VITE_*` variables** in [`.env.example`](.env.example))
 - **Styling:** Tailwind CSS 3.4 + dynamic HSL CSS variables (**`< 100 KiB` production CSS budget**)
-- **Testing:** Vitest 3 (**35 test files / 660+ tests**) + React Testing Library
+- **Testing:** Vitest 3 (**57 test files**) + React Testing Library + Playwright smoke test (`npm run test:e2e`)
 
 ---
 

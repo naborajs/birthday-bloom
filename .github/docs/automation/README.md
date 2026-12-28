@@ -20,7 +20,7 @@ This repository uses **Vercel** (preview deploys), **CodeRabbit** (`chill` AI fi
 
 ### `ci.yml`
 - **Triggers**: `push` and `pull_request` on `main`.
-- **Checks**: `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `npm run test`.
+- **Checks**: `Quality Checks` (`npm ci`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test`, `npm run test:coverage`) and `E2E Smoke` (Playwright Chromium against `dist/`).
 - **Permissions**: `contents: read`.
 
 ### `labeler.yml` + `.github/scripts/pr-triage.js`

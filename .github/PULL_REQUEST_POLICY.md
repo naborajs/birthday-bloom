@@ -13,16 +13,16 @@ To keep `main` stable and maintainable:
 - **Maintainer Approval**: Every PR requires formal review and approval from a repository maintainer/owner (`@naborajs`).
 - **Pre-Submission Verification**: Authors must run:
   ```bash
-  npm run build && npm run verify
+  npm run verify
   ```
-  *(On a fresh clone, building first ensures `dist/` exists for `src/test/challenger_perf_lifecycle.test.ts`. `npm run verify` runs `typecheck`, `lint`, `test`, and `build`.)*
+  *(Runs `typecheck`, `lint`, `build`, and `test` in order.)*
 - **Locked Guardrails**: Existing tests, assertions, and the **`< 100 KiB` production CSS bundle budget** must not be weakened or bypassed.
 - **Issue Assignment Priority**: Contributors who claim an issue via `/assign` first get priority when two PRs solve the exact same bug. For multi-part/umbrella issues, use `Part of #<number>` instead of `Closes #<number>` so remaining work stays open.
 - **PR Ownership (Including AI-Assisted PRs)**: AI tools are allowed, but the contributor owns the PR — they must review the diff, verify the change locally, avoid pasting AI self-reviews/CodeRabbit summaries, follow `.github/pull_request_template.md`, and respond directly to review feedback.
 - **Dependabot Group Merging**: Dependabot PRs are batched by update group (`minor-and-patch`, `github-actions`, etc.) and require maintainer review plus green checks before merging.
 - **Semver-Major Protection**: Major version upgrades (e.g. `@eslint/*`, `tailwindcss@4`, `typescript@6`) must be tested in branch isolation and reviewed for breaking changes.
 - **Codeowner Review**: Core directories (`.github/`, `src/`, `docs/`, config files, `vercel.json`) require review by the owner listed in [`.github/CODEOWNERS`](./CODEOWNERS).
-- **CI Status Checks**: `Quality Checks`, `File Guard`, `Spam Guard`, CodeRabbit review, and Vercel preview checks must be healthy before merging. For first-time fork contributors, `Quality Checks` pauses in `action_required` until a maintainer clicks **Approve and run** (public repo runs are free).
+- **CI Status Checks**: `Quality Checks`, `E2E Smoke`, CodeRabbit review, and Vercel preview checks must be healthy before merging (`File Guard` and `Spam Guard` also run for non-exempt contributors; bots/maintainers are exempt). For first-time fork contributors, CI jobs pause in `action_required` until a maintainer clicks **Approve and run** (public repo runs are free).
 
 ---
 
@@ -89,4 +89,4 @@ graph TD
    - **Guards:** `Spam Guard` (max `5` open PRs per non-exempt author) and `File Guard` (blocks forbidden paths like `.env` and lockfile edits without `package.json`).
    - **CodeRabbit (`chill` mode):** Runs automatically on non-draft PRs targeting `main` and release/feature branches configured in `.coderabbit.yaml`.
    - **Issue Assignments & Waitlist (`issue-assignment.yml`):** Max `3` open assigned issues without a PR; `48h` check-in, `72h` auto-unassign, and automatic FIFO waitlist handoff.
-   - **PR Health (`repo-health.yml`):** Tracks true human activity — pings `@naborajs` at **3d** (repeating every **7d**) on maintainer-blocked PRs (never auto-closes), and follows up on contributor-blocked/draft PRs at **3d**, **7d** (final warning), and **14d** (auto-close + reopen linked issue).
+   - **PR Health (`repo-health.yml`):** Tracks true human activity — pings `@naborajs` at **3d** (repeating every **7d**) on maintainer-blocked PRs (never auto-closes), and follows up on contributor-blocked/draft PRs at **3d**, **7d** (final warning), and **14d** (auto-close + release linked issues using closing keywords like `Closes #N`; `Part of #N` references stay assigned until the separate 48h/72h inactivity sweep).
