@@ -562,14 +562,10 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
     const handleInstantComplete = useCallback(() => {
         if (completedRef.current) return;
         playReveal();
-        if (typeof playBoom === "function") {
-            playBoom();
-        } else {
-            playPop();
-        }
+        playBoom();
         triggerHeartBurst();
         finishScene();
-    }, [playReveal, playBoom, playPop, triggerHeartBurst, finishScene]);
+    }, [playReveal, playBoom, triggerHeartBurst, finishScene]);
 
     useEffect(() => {
         return () => {

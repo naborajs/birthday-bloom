@@ -125,15 +125,6 @@ class AudioManager {
             console.debug("Audio effect playback failed:", e);
         }
     }
-    stop() {
-        if (this.fadeInterval) {
-            clearInterval(this.fadeInterval);
-            this.fadeInterval = null;
-        }
-        this.bgMusic?.pause();
-        this.bgMusic = null;
-        this.started = false;
-    }
 }
 const globalAudioManager = new AudioManager();
 export const useSoundManager = () => {

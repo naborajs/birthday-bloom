@@ -134,12 +134,8 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
     const { playPop } = useSoundManager();
 
     useEffect(() => {
-        if (isInView) return undefined;
         const el = containerRef.current;
-        if (!el || typeof IntersectionObserver === "undefined") {
-            setIsInView(true);
-            return undefined;
-        }
+        if (isInView || !el) return undefined;
         const observer = new IntersectionObserver(
             (entries) => {
                 if (entries.some((entry) => entry.isIntersecting)) {
