@@ -63,8 +63,8 @@ Powered by React Three Fiber (`@react-three/fiber`), Three.js Drei, and Framer M
 
 ## 4. Memories & Media
 - **[[PhotoGallery.tsx]]**: Polaroid-style 3D-tilt slider gallery with caption reveal, lightbox expansion, and automatic multi-language placeholder card when custom photos are omitted.
-- **[[VideoGallery.tsx]]**: Video memories carousel supporting YouTube embeds and direct MP4/WebM videos with sanitized responsive iframes.
-- **[[SpecialMemories]] / [[FinalSurprise.tsx]]**: Grand finale celebration screen with memory cards, closing video embed, and celebration replay button.
+- **[[VideoGallery.tsx]]**: Video memories gallery supporting YouTube embeds and direct MP4/WebM/OGG videos (case-insensitive extensions, query strings and fragments). Direct videos use native controls, an optional poster and optional WebVTT caption tracks supplied by the component caller, and a localized fallback if playback fails. Videos without a supplied caption file do not advertise an empty caption track. For remote WebVTT tracks, callers may set `crossOrigin="anonymous"` (or `"use-credentials"` when required); both the video and caption origins must allow the dashboard origin via CORS (credentials require an explicit origin and `Access-Control-Allow-Credentials: true`). Omit this option for media without CORS headers. Only recognized YouTube (including privacy-enhanced embeds) and Vimeo player routes use iframes; other admitted media URLs, including local query-based download URLs, use native playback and the error fallback. Replace unsupported arbitrary iframe player URLs in existing configurations with a supported YouTube/Vimeo URL or a direct MP4, WebM, or OGG media URL; arbitrary iframe hosts are not embedded. The deployment must allow a player origin in its frame-src policy for the embed to load.
+- **[[SpecialMemories]] / [[FinalSurprise.tsx]]**: Grand finale celebration screen with memory cards, closing video (using the same player routing or native media controls), and celebration replay button.
 
 | Polaroid Memories Gallery | Special Video Memories Gallery |
 | :---: | :---: |
