@@ -4,7 +4,7 @@ import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTranslation } from "@/i18n";
 import { Sparkles } from "lucide-react";
-import { isRealImageUrl, normalizeImageUrl } from "@/utils/mediaUtils";
+import { getGoogleDriveThumbnailUrl, isRealImageUrl, normalizeImageUrl } from "@/utils/mediaUtils";
 import { Modal } from "./Modal";
 
 export const PhotoGallery = () => {
@@ -265,11 +265,11 @@ export const PhotoGallery = () => {
                   onLoad={(e) => handleImageLoad(photos[activeIndex].key, e)}
                   onError={() => {
                     const currentSrc = fallbackUrls[photos[activeIndex].key] || photos[activeIndex].src;
-                    const gDriveMatch = currentSrc.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-                    if (gDriveMatch && !fallbackUrls[photos[activeIndex].key]) {
+                    const thumbnailUrl = getGoogleDriveThumbnailUrl(currentSrc, 1600);
+                    if (thumbnailUrl && !fallbackUrls[photos[activeIndex].key]) {
                       setFallbackUrls(prev => ({
                         ...prev,
-                        [photos[activeIndex].key]: `https://drive.google.com/thumbnail?id=${gDriveMatch[1]}&sz=w1600`
+                        [photos[activeIndex].key]: thumbnailUrl
                       }));
                       return;
                     }
@@ -332,9 +332,9 @@ export const PhotoGallery = () => {
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     const currentTarget = e.currentTarget as HTMLImageElement;
-                    const gDriveMatch = photo.src.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-                    if (gDriveMatch && !currentTarget.src.includes('drive.google.com/thumbnail')) {
-                      currentTarget.src = `https://drive.google.com/thumbnail?id=${gDriveMatch[1]}&sz=w400`;
+                    const thumbnailUrl = getGoogleDriveThumbnailUrl(photo.src, 400);
+                    if (thumbnailUrl && !currentTarget.src.includes('drive.google.com/thumbnail')) {
+                      currentTarget.src = thumbnailUrl;
                       return;
                     }
                     currentTarget.style.opacity = '0.4';

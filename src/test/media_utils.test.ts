@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+    getGoogleDriveThumbnailUrl,
     isRealImageUrl,
     normalizeImageUrl,
     isValidVideoUrl,
@@ -46,6 +47,23 @@ describe("mediaUtils", () => {
             expect(normalizeImageUrl("")).toBe("");
             expect(normalizeImageUrl(null)).toBe("");
             expect(normalizeImageUrl(undefined)).toBe("");
+        });
+    });
+
+    describe("getGoogleDriveThumbnailUrl", () => {
+        it("builds a thumbnail URL of the given size for a normalized Google Drive image", () => {
+            const src = normalizeImageUrl("https://drive.google.com/file/d/1A2B-3C4D_5E6F/view?usp=sharing");
+            expect(getGoogleDriveThumbnailUrl(src, 400))
+                .toBe("https://drive.google.com/thumbnail?id=1A2B-3C4D_5E6F&sz=w400");
+            expect(getGoogleDriveThumbnailUrl(src, 1600))
+                .toBe("https://drive.google.com/thumbnail?id=1A2B-3C4D_5E6F&sz=w1600");
+        });
+
+        it("returns null for other URLs, including a thumbnail that already failed", () => {
+            expect(getGoogleDriveThumbnailUrl("https://images.unsplash.com/photo-1513151233558", 400)).toBeNull();
+            expect(getGoogleDriveThumbnailUrl("/assets/photos/celebrant.png", 400)).toBeNull();
+            expect(getGoogleDriveThumbnailUrl("", 400)).toBeNull();
+            expect(getGoogleDriveThumbnailUrl("https://drive.google.com/thumbnail?id=1A2B3C&sz=w400", 400)).toBeNull();
         });
     });
 

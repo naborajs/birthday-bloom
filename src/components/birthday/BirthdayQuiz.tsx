@@ -217,13 +217,14 @@ const QuizRound = () => {
         });
         return base;
     }, [config, isHindi, isBengali, isFrench]);
-    const question = questions[currentIdx];
+    const currentQuestion = questions[currentIdx];
+    if (!currentQuestion) return null;
     const handleSelect = (index: number) => {
         if (selected !== null)
             return;
         setSelected(index);
         playPop();
-        if (index === question.correct) {
+        if (index === currentQuestion.correct) {
             setScore(prev => prev + 1);
             playReveal();
         }
@@ -250,13 +251,13 @@ const QuizRound = () => {
               </div>
 
               <h3 className="font-display text-2xl md:text-4xl font-bold leading-tight min-h-[4rem] flex items-center justify-center">
-                {question.q}
+                {currentQuestion.q}
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {question.options.map((opt, i) => {
+                {currentQuestion.options.map((opt, i) => {
                 const isSelected = selected === i;
-                const isCorrect = i === question.correct;
+                const isCorrect = i === currentQuestion.correct;
                 let btnStyle = "bg-white/5 border-white/10 hover:bg-white/10 hover:border-primary/50 text-foreground";
                 if (selected !== null) {
                     if (isCorrect)
@@ -274,9 +275,12 @@ const QuizRound = () => {
             })}
               </div>
 
-              {selected !== null && (<motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-muted-foreground italic text-lg pt-4 border-t border-white/5">
-                  {question.reason}
-                </motion.p>)}
+              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: selected !== null ? 1 : 0, y: selected !== null ? 0 : 10 }} aria-live="polite" aria-atomic="true" role="status" className={selected !== null ? "text-muted-foreground italic text-lg pt-4 border-t border-white/5" : "sr-only"}>
+                  {selected !== null && (<>
+                    <span className="sr-only">{selected === currentQuestion.correct ? (isFrench ? "Correct ! " : isBengali ? "সঠিক। " : isHindi ? "सही। " : "Correct. ") : (isFrench ? "Incorrect. " : isBengali ? "ভুল। " : isHindi ? "गलत। " : "Incorrect. ")}</span>
+                    {currentQuestion.reason}
+                  </>)}
+                </motion.p>
             </motion.div>
           </AnimatePresence>) : (<motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8 py-8">
             <div className="flex justify-center mb-6">
