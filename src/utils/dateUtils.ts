@@ -5,11 +5,30 @@ export interface ParsedDate {
 }
 
 /**
+ * Creates a Date at local midnight. `new Date(50, 0, 1)` means 1950, so the year is set with setFullYear.
+ */
+const createLocalDate = (year: number, month: number, day: number): Date => {
+    const date = new Date(2000, 0, 1);
+    date.setFullYear(year, month - 1, day);
+    return date;
+};
+
+/**
+ * Checks that a calendar date exists. Uses UTC because a local time zone can skip a whole day,
+ * as Pacific/Apia did on 2011-12-30.
+ */
+const isCalendarDate = (year: number, month: number, day: number): boolean => {
+    const date = new Date(0);
+    date.setUTCFullYear(year, month - 1, day);
+    return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
+
+/**
  * Parses raw date string or ISO timestamp into structured year/month/day parts.
  */
 export const parseRawBirthdayDate = (rawDate: string | null | undefined): ParsedDate | null => {
     if (!rawDate) return null;
-    const clean = rawDate.trim().replace('TH', 'T');
+    let clean = rawDate.trim().replace('TH', 'T');
     if (!clean) return null;
 
     // Fully matched two-part inputs (e.g. "32/12") must be validated before the
@@ -28,21 +47,29 @@ export const parseRawBirthdayDate = (rawDate: string | null | undefined): Parsed
         };
     }
 
+    // Reject impossible dates such as 2021-02-31, with or without a time. Date would roll them into March.
+    const calendarMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (calendarMatch) {
+        const year = calendarMatch[1];
+        const month = calendarMatch[2].padStart(2, '0');
+        const day = calendarMatch[3].padStart(2, '0');
+        if (!isCalendarDate(Number(year), Number(month), Number(day))) return null;
+
+        // Date-only values are calendar dates. `new Date("2000-05-15")` reads them as UTC
+        // midnight, which is the previous day in time zones behind UTC.
+        const time = clean.slice(calendarMatch[0].length);
+        if (!time) return { year, month, day };
+
+        // Use the ISO form so that Date accepts any valid time and rejects the rest.
+        clean = `${year}-${month}-${day}${time}`;
+    }
+
     const dateObj = new Date(clean);
     if (!isNaN(dateObj.getTime())) {
         const year = String(dateObj.getFullYear());
         const month = String(dateObj.getMonth() + 1).padStart(2, '0');
         const day = String(dateObj.getDate()).padStart(2, '0');
         return { year, month, day };
-    }
-
-    const ymdMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-    if (ymdMatch) {
-        return {
-            year: ymdMatch[1],
-            month: ymdMatch[2].padStart(2, '0'),
-            day: ymdMatch[3].padStart(2, '0'),
-        };
     }
 
     const mdMatch = clean.match(/^(\d{1,2})[-/](\d{1,2})/);
@@ -61,6 +88,15 @@ export const parseRawBirthdayDate = (rawDate: string | null | undefined): Parsed
         };
     }
     return null;
+};
+
+/**
+ * Parses a raw birthday string into a Date at local midnight, or null if it is not a usable date.
+ */
+export const parseBirthdayDate = (rawDate: string | null | undefined): Date | null => {
+    const parsed = parseRawBirthdayDate(rawDate);
+    if (!parsed) return null;
+    return createLocalDate(Number(parsed.year), Number(parsed.month), Number(parsed.day));
 };
 
 /**
@@ -119,16 +155,20 @@ export const getDaysUntilBirthday = (
     }
 
     const diffMs = nextBday.getTime() - today.getTime();
-    return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    // Both dates are local midnights, so a DST change makes the gap an hour more or less than whole days.
+    return Math.round(diffMs / (1000 * 60 * 60 * 24));
 };
 
 /**
- * Determines if today is the birthday.
+ * Determines if today is the birthday. Returns false if the birthday is missing or invalid.
  */
 export const isTodayBirthday = (
     birthday: Date | string | null | undefined,
     referenceDate: Date = new Date()
 ): boolean => {
+    // getDaysUntilBirthday also returns 0 for a missing or invalid birthday
+    const date = birthday instanceof Date ? birthday : parseBirthdayDate(birthday);
+    if (!date || isNaN(date.getTime())) return false;
     return getDaysUntilBirthday(birthday, referenceDate) === 0;
 };
 
@@ -181,7 +221,7 @@ export const formatBirthdayDisplay = (
     } else {
         const parsed = parseRawBirthdayDate(birthday);
         if (!parsed) return "";
-        dateObj = new Date(parseInt(parsed.year, 10), parseInt(parsed.month, 10) - 1, parseInt(parsed.day, 10));
+        dateObj = createLocalDate(Number(parsed.year), Number(parsed.month), Number(parsed.day));
     }
 
     if (isNaN(dateObj.getTime())) return "";

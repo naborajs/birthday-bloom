@@ -236,13 +236,9 @@ describe("Adversarial Stress Test: password.ts", () => {
       expect(parsed0520?.day).toBe("20");
     });
 
-    it("demonstrates JavaScript Date rollover behavior on non-calendar dates", () => {
-      // "2021-02-31": in JS Date, Feb 31 rolls over into March 3
-      const rolledOver = parseRawBirthdayDate("2021-02-31");
-      expect(rolledOver).not.toBeNull();
-      expect(rolledOver?.year).toBe("2021");
-      expect(rolledOver?.month).toBe("03");
-      expect(rolledOver?.day).toBe("03");
+    it("rejects non-calendar dates instead of rolling them over", () => {
+      // JS Date would turn "2021-02-31" into March 3
+      expect(parseRawBirthdayDate("2021-02-31")).toBeNull();
     });
   });
 
