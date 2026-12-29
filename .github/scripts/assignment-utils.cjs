@@ -15,17 +15,47 @@ function escapeRegex(value) {
  * mentions inside docs or quotes never trigger assignment actions.
  */
 function stripNoise(rawBody = '') {
-  return String(rawBody)
+  const withoutBlocks = String(rawBody)
     .replace(/```[\s\S]*?```/g, ' ')
     .split(/\r?\n/)
     .filter((line) => !line.trimStart().startsWith('>'))
     .join('\n')
-    .replace(/`[^`]*`/g, ' ')
-    // Quoted examples are discussion, not commands or claims by the commenter.
-    .replace(/"(?:\\.|[^"\\\r\n])*"/g, ' ')
-    .replace(/[“”][^“”]*[“”]/g, ' ')
-    .replace(/(^|[\s([{])'[^'\n]*'(?=$|[\s)\]},.!?])/g, '$1 ')
-    .trim();
+    .replace(/`[^`]*`/g, ' ');
+
+  // Scan once rather than applying several quote regexes to the same input.
+  // An unmatched opener only consumes the remainder of its line, so malformed
+  // comments cannot make the scanner repeatedly revisit a long suffix.
+  let output = '';
+  for (let index = 0; index < withoutBlocks.length;) {
+    const char = withoutBlocks[index];
+    const previous = withoutBlocks[index - 1] || '';
+    const opener = char === '"' || char === '“' ||
+      (char === "'" && (!previous || /[\\s([{]/.test(previous)));
+    if (!opener || (char === '"' && /\d/.test(previous))) {
+      output += char;
+      index++;
+      continue;
+    }
+
+    const closer = char === '“' ? '”' : char;
+    let cursor = index + 1;
+    while (cursor < withoutBlocks.length && withoutBlocks[cursor] !== '\n') {
+      if (withoutBlocks[cursor] === '\\' && cursor + 1 < withoutBlocks.length) {
+        cursor += 2;
+        continue;
+      }
+      if (withoutBlocks[cursor] === closer) break;
+      cursor++;
+    }
+    if (cursor < withoutBlocks.length && withoutBlocks[cursor] === closer) {
+      output += ' ';
+      index = cursor + 1;
+    } else {
+      output += withoutBlocks.slice(index, cursor);
+      index = cursor;
+    }
+  }
+  return output.trim();
 }
 
 /**
@@ -38,10 +68,10 @@ function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
   const cleanBody = stripNoise(rawBody);
   if (!cleanBody) return 'none';
 
-  const hasExplicitUnassign = /^\s*\/unassign\s*$/im.test(cleanBody);
+  const hasExplicitUnassign = /^[^\S\r\n]*\/unassign[^\S\r\n]*$/im.test(cleanBody);
   if (hasExplicitUnassign) return 'unassign';
 
-  const hasExplicitAssign = /^\s*\/assign\s*$/im.test(cleanBody);
+  const hasExplicitAssign = /^[^\S\r\n]*\/assign[^\S\r\n]*$/im.test(cleanBody);
   if (hasExplicitAssign) return 'assign';
 
   // Maintainers discussing an issue shouldn't trigger natural-language auto-replies.
@@ -49,11 +79,7 @@ function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
 
   // Ignore negation of an actual assignment claim, but do not let an unrelated
   // limitation (for example, "I can't run tests") cancel a separate claim.
-  const isNegatedClaim =
-    /\b(don'?t|do not|never|shouldn'?t|no need to|not|won'?t|cannot|can'?t)\s+(auto[- ]?)?(assign|take|taking|work|working|fix|fixing|submit|submitting|open|opening|raise|raising|send|sending)\b/i.test(
-      cleanBody
-    );
-  if (isNegatedClaim) return 'none';
+  const clauses = cleanBody.split(/\b(?:but|however|although|yet)\b|[.!?;\n]+/i);
 
   // Require first-person intent or a standalone claim/PR-incoming sentence.
   const requestPatterns = [
@@ -72,7 +98,12 @@ function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
     /(?:^|[.!?]\s+)(?:my\s+)?pr\s+(?:is\s+)?(?:incoming|shortly|coming soon|on the way)\b/i,
   ];
 
-  if (requestPatterns.some((re) => re.test(cleanBody))) {
+  const isNegatedRequest = (clause) =>
+    /\b(don'?t|do not|never|shouldn'?t|no need to|not|won'?t|cannot|can'?t)\s+(?:auto[- ]?)?(?:assign|take|taking|work|working|fix|fixing|submit|submitting|open|opening|raise|raising|send|sending)\b/i.test(clause)
+  const hasPositiveRequest = clauses.some((clause) =>
+    !isNegatedRequest(clause) && requestPatterns.some((re) => re.test(clause))
+  );
+  if (hasPositiveRequest) {
     return 'assign';
   }
 

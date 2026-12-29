@@ -8,6 +8,23 @@ test("explicit assignment commands work when sent as standalone commands", () =>
   assert.equal(classifyCommentIntent("/unassign"), "unassign");
 });
 
+test("a negated request does not cancel a positive request in another clause", () => {
+  assert.equal(classifyCommentIntent("I can't fix another file, but I can take this issue."), "assign");
+  assert.equal(classifyCommentIntent("I don't want to take this issue."), "none");
+});
+
+test("standalone commands cannot be assembled across separate lines", () => {
+  assert.equal(classifyCommentIntent("/\nassign"), "none");
+  assert.equal(classifyCommentIntent("/\nunassign"), "none");
+});
+
+test("quote scanning handles malformed quotes and measurement marks", () => {
+  assert.equal(stripNoise('A 13" screen is fine.'), 'A 13" screen is fine.');
+  assert.equal(classifyCommentIntent('The docs say "please take this issue" but I can take this issue.'), "assign");
+  const adversarial = '"'.repeat(20000) + ' unmatched quote';
+  assert.doesNotThrow(() => stripNoise(adversarial));
+});
+
 test("quoted command examples do not trigger assignment", () => {
   assert.equal(classifyCommentIntent('The docs say "/assign".'), "none");
   assert.equal(classifyCommentIntent("Please don't run '/assign' here."), "none");
