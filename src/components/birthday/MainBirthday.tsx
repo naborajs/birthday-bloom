@@ -358,7 +358,14 @@ export const MainBirthday = () => {
           <span className="text-white/90 font-semibold">{senderName || 'Someone Special'}</span>
         </p>
         <p className="mt-2 text-white/70 text-[10px] tracking-[0.3em] uppercase">
-          Birthday Bloom ✨
+          <a
+            href="https://github.com/naborajs/birthday-bloom"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-white/70 hover:text-white transition-colors duration-300 underline underline-offset-4"
+          >
+            Birthday Bloom ✨
+          </a>
         </p>
       </footer>
 
