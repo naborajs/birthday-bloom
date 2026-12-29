@@ -8,6 +8,20 @@ test("explicit assignment commands work when sent as standalone commands", () =>
   assert.equal(classifyCommentIntent("/unassign"), "unassign");
 });
 
+test("negation continues across a line break", () => {
+  assert.equal(classifyCommentIntent("I can take this issue, but don't\nassign me yet."), "none");
+  assert.equal(classifyCommentIntent("I can take this issue, but do not\nassign me yet."), "none");
+  assert.equal(classifyCommentIntent("I can't run tests.\nI can take this issue."), "assign");
+});
+
+test("possessive apostrophes do not start quoted spans", () => {
+  assert.equal(
+    classifyCommentIntent("The contributors' consensus is that I'll take this issue."),
+    "assign"
+  );
+  assert.equal(stripNoise("The contributors' notes are ready."), "The contributors' notes are ready.");
+});
+
 test("a negated request does not cancel a positive request in another clause", () => {
   assert.equal(classifyCommentIntent("I can't fix another file, but I can take this issue."), "assign");
   assert.equal(classifyCommentIntent("I don't want to take this issue."), "none");

@@ -30,7 +30,7 @@ function stripNoise(rawBody = '') {
     const char = withoutBlocks[index];
     const previous = withoutBlocks[index - 1] || '';
     const opener = char === '"' || char === '“' ||
-      (char === "'" && (!previous || /[\\s([{]/.test(previous)));
+      (char === "'" && (!previous || /[\s([{]/.test(previous)));
     if (!opener || (char === '"' && /\d/.test(previous))) {
       output += char;
       index++;
@@ -79,7 +79,21 @@ function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
 
   // Ignore negation of an actual assignment claim, but do not let an unrelated
   // limitation (for example, "I can't run tests") cancel a separate claim.
-  const clauses = cleanBody.split(/\b(?:but|however|although|yet)\b|[.!?;\n]+/i);
+  const clauses = cleanBody
+    .split(/\b(?:but|however|although|yet)\b|[.!?;]+/i)
+    .flatMap((part) => {
+      const lines = part.split(/\r?\n/);
+      const grouped = [];
+      for (const line of lines) {
+        const previous = grouped[grouped.length - 1];
+        if (previous && /\b(?:don'?t|do not|cannot|can'?t|won'?t|shouldn'?t)\s*$/i.test(previous)) {
+          grouped[grouped.length - 1] = `${previous} ${line}`;
+        } else {
+          grouped.push(line);
+        }
+      }
+      return grouped;
+    });
 
   // Require first-person intent or a standalone claim/PR-incoming sentence.
   const requestPatterns = [
