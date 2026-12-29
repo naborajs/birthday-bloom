@@ -13,7 +13,6 @@ interface BalloonItem {
     lightColor: string;
     word: string;
     isPopped: boolean;
-    xOffset: number;
     delay: number;
 }
 
@@ -78,10 +77,10 @@ export const BalloonPopGame = () => {
 
     // The words follow the language and relationship, so only the popped ids are kept in state
     const balloons: BalloonItem[] = useMemo(() => [
-        { id: 0, color: "#FF4D6D", lightColor: "#FFAAA6", word: words[0] || "You", xOffset: -12, delay: 0 },
-        { id: 1, color: "#6C5CE7", lightColor: "#A29BFE", word: words[1] || "are", xOffset: -4, delay: 0.3 },
-        { id: 2, color: "#00CEC9", lightColor: "#81ECEC", word: words[2] || "so", xOffset: 4, delay: 0.6 },
-        { id: 3, color: "#FDCB6E", lightColor: "#FFEAA7", word: words[3] || "special! 💖", xOffset: 12, delay: 0.9 },
+        { id: 0, color: "#FF4D6D", lightColor: "#FFAAA6", word: words[0] || "You", delay: 0 },
+        { id: 1, color: "#6C5CE7", lightColor: "#A29BFE", word: words[1] || "are", delay: 0.3 },
+        { id: 2, color: "#00CEC9", lightColor: "#81ECEC", word: words[2] || "so", delay: 0.6 },
+        { id: 3, color: "#FDCB6E", lightColor: "#FFEAA7", word: words[3] || "special! 💖", delay: 0.9 },
     ].map((balloon) => ({ ...balloon, isPopped: poppedIds.includes(balloon.id) })), [words, poppedIds]);
 
     const poppedCount = balloons.filter((b) => b.isPopped).length;
@@ -225,7 +224,15 @@ export const BalloonPopGame = () => {
                                         }}
                                         role="button"
                                         tabIndex={0}
-                                        aria-label={`Pop balloon ${balloon.id + 1}`}
+                                        aria-label={
+                                            isFrench
+                                                ? `Éclatez le ballon ${balloon.id + 1}`
+                                                : isBengali
+                                                    ? `বেলুন ${balloon.id + 1} ফাটান`
+                                                    : isHindi
+                                                    ? `गुब्बारा ${balloon.id + 1} फोड़ें`
+                                                    : `Pop balloon ${balloon.id + 1}`
+                                        }
                                         className="cursor-pointer flex flex-col items-center group touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
                                     >
                                         {/* Balloon Bulb */}
