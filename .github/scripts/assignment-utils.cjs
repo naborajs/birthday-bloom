@@ -22,7 +22,7 @@ function stripNoise(rawBody = '') {
     .join('\n')
     .replace(/`[^`]*`/g, ' ')
     // Quoted examples are discussion, not commands or claims by the commenter.
-    .replace(/"(?:\\.|[^"\\])*"/g, ' ')
+    .replace(/"(?:\\.|[^"\\\r\n])*"/g, ' ')
     .replace(/[“”][^“”]*[“”]/g, ' ')
     .replace(/(^|[\s([{])'[^'\n]*'(?=$|[\s)\]},.!?])/g, '$1 ')
     .trim();
@@ -47,12 +47,16 @@ function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
   // Maintainers discussing an issue shouldn't trigger natural-language auto-replies.
   if (isMaintainer) return 'none';
 
-  // Ignore negated phrasing ("don't assign", "not working on this", etc.).
-  const isNegated =
-    /\b(don'?t|do not|never|shouldn'?t|no need to|not|won'?t|cannot|can'?t)\s+(auto[- ]?)?(assign|take|taking|work|working|fix|fixing|submit|submitting|open|opening|raise|raising|send|sending|use|using|mention|mentioning|type|typing|write|writing|say|saying|run|running)\b/i.test(
+  // Ignore negation of an actual assignment claim, but do not let an unrelated
+  // limitation (for example, "I can't run tests") cancel a separate claim.
+  const isNegatedClaim =
+    /\b(don'?t|do not|never|shouldn'?t|no need to|not|won'?t|cannot|can'?t)\s+(auto[- ]?)?(assign|take|taking|work|working|fix|fixing|submit|submitting|open|opening|raise|raising|send|sending)\b/i.test(
+      cleanBody
+    ) ||
+    /\b(don'?t|do not|never|shouldn'?t|won'?t|cannot|can'?t)\s+want\s+to\s+(take|work on|fix|handle|pick up|grab|tackle)\b/i.test(
       cleanBody
     );
-  if (isNegated) return 'none';
+  if (isNegatedClaim) return 'none';
 
   // Require first-person intent or a standalone claim/PR-incoming sentence.
   const requestPatterns = [

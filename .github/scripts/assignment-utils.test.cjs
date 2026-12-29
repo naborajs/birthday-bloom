@@ -29,3 +29,15 @@ test("code and quoted reply noise are ignored", () => {
   assert.equal(stripNoise("Example: `/assign`\n> /assign"), "Example:");
   assert.equal(classifyCommentIntent("Example: `/assign`\n> Can I take this issue?"), "none");
 });
+
+
+test("measurement marks do not consume standalone assignment commands", () => {
+  assert.equal(classifyCommentIntent('The screen is 13".\n/assign\nI will test on a 15" screen.'), "assign");
+  assert.equal(classifyCommentIntent('The screen is 13".\n/unassign\nI will test on a 15" screen.'), "unassign");
+});
+
+test("unrelated test limitations do not cancel a separate assignment claim", () => {
+  assert.equal(classifyCommentIntent("I can't run the tests yet, but I can take this issue."), "assign");
+  assert.equal(classifyCommentIntent("I cannot run the tests locally, but I can take this issue."), "assign");
+  assert.equal(classifyCommentIntent("I don't want to take this issue."), "none");
+});
