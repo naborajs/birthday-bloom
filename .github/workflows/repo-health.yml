@@ -210,8 +210,28 @@ jobs:
               console.log(`Maintainer review ping: ${maintainerPingDays}d (repeat every ${maintainerRepingDays}d)`);
               console.log(`Exempt labels: ${[...exemptLabels].join(', ')}`);
 
-              // A. STALE ISSUES (never mark starter, help-wanted, security, or assigned issues stale)
+              // A. STALE ISSUES (never mark starter, help-wanted, security, pinned, or assigned issues)
               try {
+                // Pinned issues are not reliably represented by labels, so fetch them separately.
+                const pinnedIssueNumbers = new Set();
+                try {
+                  const pinned = await github.graphql(
+                    `query($owner: String!, $repo: String!) {
+                      repository(owner: $owner, name: $repo) {
+                        pinnedIssues(first: 100) { nodes { issue { number } } }
+                      }
+                    }`,
+                    { owner, repo }
+                  );
+                  for (const pinnedIssue of pinned.repository?.pinnedIssues?.nodes || []) {
+                    if (Number.isInteger(pinnedIssue.issue?.number)) {
+                      pinnedIssueNumbers.add(pinnedIssue.issue.number);
+                    }
+                  }
+                } catch (err) {
+                  console.warn('Could not load pinned issues; continuing with label/assignee exemptions:', err.message);
+                }
+
                 const exemptQuery = [...exemptLabels].map((l) => `-label:"${l}"`).join(' ');
                 const staleIssuesQuery = `repo:${owner}/${repo} is:issue is:open no:assignee updated:<${issueStaleDate} -label:status:stale ${exemptQuery}`;
                 const staleIssues = await github.paginate(
@@ -223,6 +243,7 @@ jobs:
                   // Double-check exemptions defensively
                   const itemLabels = (item.labels || []).map((l) => l.name);
                   if (itemLabels.some((l) => exemptLabels.has(l))) continue;
+                  if (pinnedIssueNumbers.has(item.number)) continue;
                   if ((item.assignees || []).length > 0) continue;
 
                   console.log(`Marking issue #${item.number} as stale.`);

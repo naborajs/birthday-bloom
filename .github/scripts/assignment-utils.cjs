@@ -21,6 +21,10 @@ function stripNoise(rawBody = '') {
     .filter((line) => !line.trimStart().startsWith('>'))
     .join('\n')
     .replace(/`[^`]*`/g, ' ')
+    // Quoted examples are discussion, not commands or claims by the commenter.
+    .replace(/"(?:\\.|[^"\\])*"/g, ' ')
+    .replace(/[“”][^“”]*[“”]/g, ' ')
+    .replace(/(^|[\s([{])'[^'\n]*'(?=$|[\s)\]},.!?])/g, '$1 ')
     .trim();
 }
 
@@ -34,10 +38,10 @@ function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
   const cleanBody = stripNoise(rawBody);
   if (!cleanBody) return 'none';
 
-  const hasExplicitUnassign = /(?:^|\s)\/unassign\b/i.test(cleanBody);
+  const hasExplicitUnassign = /^\s*\/unassign\s*$/im.test(cleanBody);
   if (hasExplicitUnassign) return 'unassign';
 
-  const hasExplicitAssign = /(?:^|\s)\/assign\b/i.test(cleanBody);
+  const hasExplicitAssign = /^\s*\/assign\s*$/im.test(cleanBody);
   if (hasExplicitAssign) return 'assign';
 
   // Maintainers discussing an issue shouldn't trigger natural-language auto-replies.
@@ -45,7 +49,7 @@ function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
 
   // Ignore negated phrasing ("don't assign", "not working on this", etc.).
   const isNegated =
-    /\b(don'?t|do not|never|shouldn'?t|no need to|not|won'?t|cannot|can'?t)\s+(auto[- ]?)?(assign|take|taking|work|working|fix|fixing|submit|submitting|open|opening|raise|raising|send|sending)\b/i.test(
+    /\b(don'?t|do not|never|shouldn'?t|no need to|not|won'?t|cannot|can'?t)\s+(auto[- ]?)?(assign|take|taking|work|working|fix|fixing|submit|submitting|open|opening|raise|raising|send|sending|use|using|mention|mentioning|type|typing|write|writing|say|saying|run|running)\b/i.test(
       cleanBody
     );
   if (isNegated) return 'none';

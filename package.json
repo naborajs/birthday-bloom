@@ -44,10 +44,11 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:automation": "node --test .github/scripts/assignment-utils.test.cjs",
     "test:coverage": "vitest run --coverage --testTimeout=20000 --exclude src/test/challenger_perf_lifecycle.test.ts",
     "test:e2e": "playwright test",
     "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && tsc -p tsconfig.strict.json",
-    "verify": "npm run typecheck && npm run lint && npm run build && npm test"
+    "verify": "npm run typecheck && npm run lint && npm run build && npm test && npm run test:automation"
   },
   "dependencies": {
     "@radix-ui/react-tooltip": "^1.2.16",
