@@ -60,7 +60,7 @@ describe('FakeChatScene Component (Instagram DM Style)', () => {
     it('renders simulated iOS status bar with time indicator', () => {
         const onComplete = vi.fn();
         render(<FakeChatScene onComplete={onComplete} />);
-        expect(screen.getByText('9:41')).toBeTruthy();
+        expect(screen.getByText('9:41')).toBeInTheDocument();
     });
 
     it('lets keyboard users react to a message and activate a heart badge', () => {
@@ -93,23 +93,23 @@ describe('FakeChatScene Component (Instagram DM Style)', () => {
         render(<FakeChatScene onComplete={onComplete} />);
 
         const keypad = screen.getByTestId('virtual-mobile-keypad');
-        expect(keypad).toBeTruthy();
+        expect(keypad).toBeInTheDocument();
 
         const predictiveBar = screen.getByTestId('keypad-predictive-bar');
-        expect(predictiveBar).toBeTruthy();
+        expect(predictiveBar).toBeInTheDocument();
 
         const keyH = keypad.querySelector('button[data-key="h"]') as HTMLButtonElement;
-        expect(keyH).toBeTruthy();
+        expect(keyH).toBeInTheDocument();
         expect(keyH.getAttribute('data-active')).toBe('false');
 
         fireEvent.click(keyH);
         expect(keyH.getAttribute('data-active')).toBe('true');
-        expect(screen.getByTestId('key-callout-popup')).toBeTruthy();
+        expect(screen.getByTestId('key-callout-popup')).toBeInTheDocument();
 
         const backspaceBtn = screen.getByRole('button', { name: /backspace/i });
-        expect(backspaceBtn).toBeTruthy();
+        expect(backspaceBtn).toBeInTheDocument();
         const keyboardSendBtn = screen.getByRole('button', { name: /keyboard send/i });
-        expect(keyboardSendBtn).toBeTruthy();
+        expect(keyboardSendBtn).toBeInTheDocument();
     });
 
     it("does not render a duplicate Skip control (Index provides the bottom-right Skip button)", () => {
