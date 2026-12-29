@@ -13,6 +13,12 @@ test("a negated request does not cancel a positive request in another clause", (
   assert.equal(classifyCommentIntent("I don't want to take this issue."), "none");
 });
 
+test("a later explicit withdrawal cancels an earlier assignment offer", () => {
+  assert.equal(classifyCommentIntent("I can take this issue, but don't assign me yet."), "none");
+  assert.equal(classifyCommentIntent("I'll work on this. Actually, don't assign me."), "none");
+  assert.equal(classifyCommentIntent("I don't want to fix another file, but I can take this issue."), "assign");
+});
+
 test("standalone commands cannot be assembled across separate lines", () => {
   assert.equal(classifyCommentIntent("/\nassign"), "none");
   assert.equal(classifyCommentIntent("/\nunassign"), "none");

@@ -100,14 +100,17 @@ function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
 
   const isNegatedRequest = (clause) =>
     /\b(don'?t|do not|never|shouldn'?t|no need to|not|won'?t|cannot|can'?t)\s+(?:auto[- ]?)?(?:assign|take|taking|work|working|fix|fixing|submit|submitting|open|opening|raise|raising|send|sending)\b/i.test(clause)
-  const hasPositiveRequest = clauses.some((clause) =>
-    !isNegatedRequest(clause) && requestPatterns.some((re) => re.test(clause))
-  );
-  if (hasPositiveRequest) {
-    return 'assign';
+  // Read claims in order: an unrelated earlier limitation must not cancel a
+  // later offer, but an explicit later withdrawal must cancel an earlier one.
+  let claimIntent = 'none';
+  for (const clause of clauses) {
+    if (isNegatedRequest(clause)) {
+      claimIntent = 'none';
+    } else if (requestPatterns.some((re) => re.test(clause))) {
+      claimIntent = 'assign';
+    }
   }
-
-  return 'none';
+  return claimIntent;
 }
 
 /**
