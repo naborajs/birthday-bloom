@@ -40,4 +40,5 @@ test("unrelated test limitations do not cancel a separate assignment claim", () 
   assert.equal(classifyCommentIntent("I can't run the tests yet, but I can take this issue."), "assign");
   assert.equal(classifyCommentIntent("I cannot run the tests locally, but I can take this issue."), "assign");
   assert.equal(classifyCommentIntent("I don't want to take this issue."), "none");
+  assert.equal(classifyCommentIntent("I don't want to fix the typo in another file, but I can take this issue."), "assign");
 });

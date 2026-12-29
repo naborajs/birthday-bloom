@@ -52,9 +52,6 @@ function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
   const isNegatedClaim =
     /\b(don'?t|do not|never|shouldn'?t|no need to|not|won'?t|cannot|can'?t)\s+(auto[- ]?)?(assign|take|taking|work|working|fix|fixing|submit|submitting|open|opening|raise|raising|send|sending)\b/i.test(
       cleanBody
-    ) ||
-    /\b(don'?t|do not|never|shouldn'?t|won'?t|cannot|can'?t)\s+want\s+to\s+(take|work on|fix|handle|pick up|grab|tackle)\b/i.test(
-      cleanBody
     );
   if (isNegatedClaim) return 'none';
 

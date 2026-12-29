@@ -223,13 +223,18 @@ jobs:
                     }`,
                     { owner, repo }
                   );
-                  for (const pinnedIssue of pinned.repository?.pinnedIssues?.nodes || []) {
+                  if (!Array.isArray(pinned.repository?.pinnedIssues?.nodes)) {
+                    throw new Error('GitHub did not return the pinned issue list');
+                  }
+                  for (const pinnedIssue of pinned.repository.pinnedIssues.nodes) {
                     if (Number.isInteger(pinnedIssue.issue?.number)) {
                       pinnedIssueNumbers.add(pinnedIssue.issue.number);
                     }
                   }
                 } catch (err) {
-                  console.warn('Could not load pinned issues; continuing with label/assignee exemptions:', err.message);
+                  // Fail closed: without the pin list, do not mutate any stale issue.
+                  console.error('Aborting stale issue sweep because pinned issues could not be loaded:', err.message);
+                  throw err;
                 }
 
                 const exemptQuery = [...exemptLabels].map((l) => `-label:"${l}"`).join(' ');
