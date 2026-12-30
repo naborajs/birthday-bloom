@@ -6,7 +6,8 @@ import type { RelationshipType, GenderType } from '@/features/core/store/useBirt
 describe('Comprehensive Environment Variable & Customization Matrix', () => {
     const relationships: RelationshipType[] = [
         'partner', 'friend', 'family', 'sibling', 'brother', 'sister',
-        'father', 'mother', 'colleague', 'mentor'
+        'father', 'mother', 'colleague', 'mentor',
+        'grandfather', 'grandmother', 'uncle', 'aunt', 'cousin', 'son', 'daughter', 'guardian'
     ];
     const _genders: GenderType[] = ['female', 'male', 'other'];
     const languages = ['en', 'fr', 'bn', 'hi'];
