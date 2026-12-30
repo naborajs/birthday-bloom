@@ -565,7 +565,7 @@ The most complex interactive piece of the platform.
 
 **Code Breakdown:**
 - **Three.js / React Three Fiber Rendering**: `CakeCutting.tsx` renders the interactive cake as a real-time 3D scene with Three.js via React Three Fiber (`Cake3D.tsx`), rather than drawing it with SVG.
-- **Cake Types & Textures**: The available cakes are defined in `CakeTypes.ts`, which maps each cake type to its `.webp` image and 3D rendering configuration (body/icing colors and dimensions). 
+- **Cake Types & Textures**: The available cakes are defined in `CakeTypes.ts`, which maps each cake type to its `.webp` image and body/icing colors; the cake's radius and height are set by the `radius` and `height` constants in `Cake3D.tsx`. 
 - **The Cutting Flow**: 
   - Phase 1: User selects a themed cake type from `CakeTypes.ts`.
   - Phase 2: User triggers the "Blow Candles" mechanic to extinguish the candles before cutting.
@@ -846,7 +846,7 @@ To switch languages, set `VITE_LANGUAGE` in your `.env.local` or hosting provide
 
 Language values are normalized case-insensitively in `src/i18n/languageUtils.ts`, so regional locale tags such as `fr-FR`, `hi-IN`, and `bn-BD` resolve to `fr`, `hi`, and `bn`. Word aliases are also accepted: `french`, `francais`, `française`, and `francaise` for French; `hindi` for Hindi; and `bengali` and `bangla` for Bengali. Unrecognized values fall back to English (`en`).  
 
-To add a new locale, copy an existing file in `src/i18n/locales/` (for example `en.ts`) to a new file named for the language code, translate its strings, then register it in `src/i18n/index.ts` (import it, add it to the `resources` object, and extend the `SupportedLanguage` type and `SUPPORTED_LANGUAGES` list) and teach `normalizeLanguage` in `src/i18n/languageUtils.ts` to recognize the new code.
+To add a new locale, copy an existing file in `src/i18n/locales/` (for example `en.ts`) to a new file named for the language code, translate its strings, then register it in `src/i18n/index.ts` (import it and add it to the `translations` record), extend the `SupportedLanguage` type and teach `normalizeLanguage` in `src/i18n/languageUtils.ts` to recognize the new code, and add the code to the `envLanguage` union in `src/features/core/store/useBirthdayStore.ts`.
 
 ---
 
