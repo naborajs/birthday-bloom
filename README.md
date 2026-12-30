@@ -559,18 +559,18 @@ The most complex interactive piece of the platform.
 <div align="center">
   <figure>
     <img src="src/assets/cake%20cutting.png" alt="Birthday Bloom cake cutting screenshot" style="max-width:100%;height:auto;border-radius:18px;box-shadow:0 24px 72px rgba(0,0,0,0.24);" />
-    <figcaption><em>Complete file-by-file responsibility map.</em></figcaption>
+    <figcaption><em>Interactive 3D birthday cake cutting screenshot.</em></figcaption>
   </figure>
 </div>
 
 **Code Breakdown:**
-- **SVG Mastery**: The cake is drawn entirely with SVG. This prevents pixelation on high-density Retina displays (iPad Pro, 4K monitors, etc.).
-- **Layers & Slices**: The SVG groups (`<g>`) are structurally separated into left and right halves. 
-- **The Knife Phase**: 
-  - Phase 1: User selects a themed cake (Chocolate, Strawberry, Velvet).
-  - Phase 2: User triggers the "Blow Candles" mechanic. This toggles a boolean (`candlesLit`), transforming the animated SVG `<ellipse>` flames into rising smoke paths linearly.
-  - Phase 3: The `KnifeSVG` enters with a CSS transform, splitting the left and right halves by applying `translateX` and `rotate` styles to the SVG groups.
-- **Custom Easing**: The cake splits using `cubic-bezier(0.34, 1.56, 0.64, 1)`, a "bounce" easing that gives it physical weight, instead of `linear` or `ease-in-out`.
+- **Three.js / React Three Fiber Rendering**: `CakeCutting.tsx` renders the interactive cake as a real-time 3D scene with Three.js via React Three Fiber (`Cake3D.tsx`), rather than drawing it with SVG.
+- **Cake Types & Textures**: The available cakes are defined in `CakeTypes.ts`, which maps each cake type to its `.webp` image and 3D rendering configuration (body/icing colors and dimensions). 
+- **The Cutting Flow**: 
+  - Phase 1: User selects a themed cake type from `CakeTypes.ts`.
+  - Phase 2: User triggers the "Blow Candles" mechanic to extinguish the candles before cutting.
+  - Phase 3: User cuts the cake in the 3D scene, and the cut triggers a confetti celebration.
+- **Lazy-Loaded 3D Scene**: The 3D cake is code-split with React `lazy`/`Suspense`, so the Three.js scene loads separately from the rest of the page.
 
 ### 3. Typographic Storytelling (`TypeWriter.tsx`)
 When building emotional tension, reading speed is everything. We moved away from instant text rendering to a programmatic typing approach.
@@ -842,7 +842,11 @@ Birthday Bloom natively supports **English (default)**, **French (Français)**, 
 - 🇮🇳 [हिंदी सेटअप गाइड (Hindi Setup Guide)](https://naborajs.me/projects/birthday-bloom/docs/setup-hindi) ([Local](./obsidian-docs/setup-hindi.md)) — Devanagari typography, Hindi emotional letters, and tone nuances.
 - 🇧🇩 [বাংলা সেটআপ গাইড (Bengali Setup Guide)](https://naborajs.me/projects/birthday-bloom/docs/setup-bengali) ([Local](./obsidian-docs/setup-bengali.md)) — Eastern Nagari typography, Bengali emotional letters, and tone nuances.
 
-To switch languages, set `VITE_LANGUAGE=fr` (French), `VITE_LANGUAGE=hi` (Hindi), or `VITE_LANGUAGE=bn` (Bengali) in your `.env.local` or hosting provider environment settings.
+To switch languages, set `VITE_LANGUAGE` in your `.env.local` or hosting provider environment settings, or add a `?lang=` parameter to the URL. Supported values are `en` (English, the default), `fr` (French), `hi` (Hindi), and `bn` (Bengali) — for example, `VITE_LANGUAGE=fr` or `?lang=fr`. The URL parameter takes precedence over `VITE_LANGUAGE`. 
+
+Language values are normalized case-insensitively in `src/i18n/languageUtils.ts`, so regional locale tags such as `fr-FR`, `hi-IN`, and `bn-BD` resolve to `fr`, `hi`, and `bn`. Word aliases are also accepted: `french`, `francais`, `française`, and `francaise` for French; `hindi` for Hindi; and `bengali` and `bangla` for Bengali. Unrecognized values fall back to English (`en`).  
+
+To add a new locale, copy an existing file in `src/i18n/locales/` (for example `en.ts`) to a new file named for the language code, translate its strings, then register it in `src/i18n/index.ts` (import it, add it to the `resources` object, and extend the `SupportedLanguage` type and `SUPPORTED_LANGUAGES` list) and teach `normalizeLanguage` in `src/i18n/languageUtils.ts` to recognize the new code.
 
 ---
 
