@@ -219,7 +219,7 @@ Comprehensive environment variable guide with:
 src/components/birthday/
 ├── Cake3D.tsx                 (Procedural 3D cake)
 ├── CakeCutting.tsx            (2D/3D composite interaction)
-├── CakeKnife.tsx              (Interactive slicing knife)
+├── CakeKnife3D.tsx            (Animated 3D pastry knife)
 ├── SparkleRain.tsx            (Falling sparkle canvas)
 ├── FireflyEffect.tsx          (Ambient fireflies)
 ├── ShootingStars.tsx          (Streaking stars)

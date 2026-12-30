@@ -68,7 +68,7 @@ https://birthday-bloom.vercel.app/?phase=main&lang=fr&name=Camille&age=21&rel=pa
 
 ## 💻 Developer Implementation
 
-URL parameter parsing and fallback resolution are handled in [`src/features/core/store/urlParams.ts`](file:///d:/Projects/Website/birthday-bloom/src/features/core/store/urlParams.ts) and merged with environment defaults in [`src/features/core/store/useBirthdayStore.ts`](file:///d:/Projects/Website/birthday-bloom/src/features/core/store/useBirthdayStore.ts).
+URL parameter parsing and fallback resolution are handled in [`src/features/core/store/urlParams.ts`](../src/features/core/store/urlParams.ts) and merged with environment defaults in [`src/features/core/store/useBirthdayStore.ts`](../src/features/core/store/useBirthdayStore.ts).
 
 ```typescript
 import { parseUrlConfig } from '@/features/core/store/urlParams';

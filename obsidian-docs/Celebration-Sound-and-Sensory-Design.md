@@ -27,11 +27,11 @@ Sound is the fastest pathway to the human emotional center (the amygdala). In Bi
 
 | Sound Trigger | Acoustic Quality | Neurochemical Goal | Component Link |
 | :--- | :--- | :--- | :--- |
-| **Background Music (`bgmUrl`)** | Warm piano, acoustic guitar, soft strings, lofi chill | Reduces cortisol, fosters emotional intimacy | [`SoundManager.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/SoundManager.tsx) |
-| **Typewriter Clicks (`playType`)** | Crisp, mechanical tactile taps (80–120ms) | Focuses attention word-by-word; dopamine anticipation | [`CinematicIntro.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/CinematicIntro.tsx) |
-| **Whoosh Transition (`playWhoosh`)** | Low-frequency stereo swoosh (200–500ms) | Signals narrative transition between acts | [`FakeChatScene.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/FakeChatScene.tsx) |
-| **Grand Reveal Boom (`playBoom`)** | Deep sub-bass impact (50–80Hz) + sparkle tail | Climactic endorphin rush; awe and scale | [`CinematicIntro.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/CinematicIntro.tsx) |
-| **Chime & Pop Cascade (`playPop`, `playReveal`)** | High pentatonic bells (C6–G6 harmonic ring) | Delight, celebratory payoff | [`Confetti.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/Confetti.tsx) |
+| **Background Music (`bgmUrl`)** | Warm piano, acoustic guitar, soft strings, lofi chill | Reduces cortisol, fosters emotional intimacy | [`SoundManager.tsx`](../src/components/birthday/SoundManager.tsx) |
+| **Typewriter Clicks (`playType`)** | Crisp, mechanical tactile taps (80–120ms) | Focuses attention word-by-word; dopamine anticipation | [`CinematicIntro.tsx`](../src/components/birthday/CinematicIntro.tsx) |
+| **Whoosh Transition (`playWhoosh`)** | Low-frequency stereo swoosh (200–500ms) | Signals narrative transition between acts | [`FakeChatScene.tsx`](../src/components/birthday/FakeChatScene.tsx) |
+| **Grand Reveal Boom (`playBoom`)** | Deep sub-bass impact (50–80Hz) + sparkle tail | Climactic endorphin rush; awe and scale | [`CinematicIntro.tsx`](../src/components/birthday/CinematicIntro.tsx) |
+| **Chime & Pop Cascade (`playPop`, `playReveal`)** | High pentatonic bells (C6–G6 harmonic ring) | Delight, celebratory payoff | [`Confetti.tsx`](../src/components/birthday/Confetti.tsx) |
 
 ---
 
