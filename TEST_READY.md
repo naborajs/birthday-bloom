@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-The complete, rigorous test suite for **Birthday Bloom v3.5.0** has been successfully authored, verified, and integrated into the project's Vitest runner.
+The complete, rigorous test suite for **Birthday Bloom v3.6.0** has been successfully authored, verified, and integrated into the project's Vitest runner.
 
 - **Total Test Files**: 24
 - **Total Tests**: 466
@@ -50,7 +50,7 @@ npx vitest run src/test/e2e_requirements_tier3_4.test.ts
 | **Feature 9** | Obsidian Docs Synchronization | 5 tests | Synchronization of `docs/ARCH.md`, `docs/FEATURES.md`, `docs/ENV_GUIDE.md` with active configuration |
 | **Feature 10** | 53 Environment Variables Verification | 5 tests | All 53 env vars present in `.env.example`, default aliases, section visibility flags, password variables |
 | **Feature 11** | Root Documentation & LLM Specification | 5 tests | `README.md`, `public/llms.txt`, `package.json` version sync (3.1.0), setup guide instructions |
-| **Feature 12** | SEO, Canonical & OpenGraph Meta Tags | 5 tests | Canonical link (`https://birthday-bloom.vercel.app/`), OpenGraph tags, Twitter cards, alternate hreflang tags |
+| **Feature 12** | SEO, Canonical & OpenGraph Meta Tags | 5 tests | Canonical link (`https://birthday-bloom.naborajs.me/`), OpenGraph tags, Twitter cards, alternate hreflang tags |
 | **Feature 13** | Structured JSON-LD & PWA Webmanifest | 5 tests | Valid JSON-LD `@graph` with WebSite and WebApplication, `site.webmanifest` theme color synchronicity |
 
 ---
@@ -131,7 +131,7 @@ All tests adhere strictly to the **Opaque-Box Requirement-Driven Testing** metho
 - No implementation source code was modified during test suite creation.
 
 
-### Release Readiness Signoff (v3.5.1)
+### Release Readiness Signoff (v3.6.0)
 - Production Build: PASS (index.html 13.18 kB, chunks isolated)
 - Type Safety: PASS (tsc --noEmit 0 errors)
 - Linter: PASS (eslint . 0 warnings)
