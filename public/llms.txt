@@ -178,5 +178,5 @@ Canonical Web URL Base: `https://naborajs.me/projects/birthday-bloom/docs/*`
 - `https://naborajs.me/projects/birthday-bloom/docs/migration-guide`: Version upgrade paths v1 → v2 → v3 and breaking changes.
 - `https://naborajs.me/projects/birthday-bloom/docs/changelog`: Chronological SemVer version history.
 
-- [v3.5 Untangled Architecture](https://birthday-bloom.vercel.app/docs/architecture): Complete Directed Acyclic Graph topology and store normalizers.
-- [Multilingual Engine](https://birthday-bloom.vercel.app/docs/multilingual): Cultural narratives in English, Bengali, Hindi, and French.
+- [v3.5 Untangled Architecture](https://birthday-bloom.naborajs.me/docs/architecture): Complete Directed Acyclic Graph topology and store normalizers.
+- [Multilingual Engine](https://birthday-bloom.naborajs.me/docs/multilingual): Cultural narratives in English, Bengali, Hindi, and French.

@@ -7,7 +7,7 @@ Welcome to Birthday Bloom! Here's how to get the help you need.
 ## Instant Live Demo & Quick Verification
 
 Before troubleshooting, verify whether the issue is reproducible on the official production deployment:
-👉 **Live Deployment:** [https://birthday-bloom.vercel.app](https://birthday-bloom.vercel.app)
+👉 **Live Deployment:** [https://birthday-bloom.naborajs.me](https://birthday-bloom.naborajs.me)
 
 ---
 

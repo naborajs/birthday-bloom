@@ -1,7 +1,7 @@
 # Secret Passcode Gate & Date Derivation
 
 > **Canonical Web Route**: [`/docs/secret-passcode`](https://naborajs.me/projects/birthday-bloom/docs/secret-passcode)  
-> **Repository**: [naborajs/birthday-bloom](https://github.com/naborajs/birthday-bloom) | **Version**: v3.5.1
+> **Repository**: [naborajs/birthday-bloom](https://github.com/naborajs/birthday-bloom) | **Version**: v3.6.0
 
 ## Overview
 Client-side passcode verification, hint helpers, and date-based password synthesis.
@@ -13,4 +13,4 @@ This module operates under Birthday Bloom's **v3.5 Directed Acyclic Graph (DAG)*
 - Automated unit and integration tests run with Vitest (`npm test`).
 
 ## Implementation Details
-For complete details and source code references, see the corresponding obsidian notes in `obsidian-docs/` and interactive web demonstrations at [birthday-bloom.vercel.app](https://birthday-bloom.vercel.app).
+For complete details and source code references, see the corresponding obsidian notes in `obsidian-docs/` and interactive web demonstrations at [birthday-bloom.naborajs.me](https://birthday-bloom.naborajs.me).
