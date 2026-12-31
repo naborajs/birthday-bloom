@@ -52,7 +52,7 @@ Powered by React Three Fiber (`@react-three/fiber`), Three.js Drei, and Framer M
 - **[[Cake3D.tsx]]**: Three.js 3D WebGL cake model utilizing procedural geometry, ambient lighting, contact shadows, and dynamic slicing spring physics.
 - **[[CakeVisuals.tsx]]**: 2D Framer Motion celebration particle overlays (`CutSparks` and `MagicDust`) rendered during cake cutting and candle blowing.
 - **[[CakeCutting.tsx]]**: 2D/3D composite interaction orchestrator managing the 4 cake stages (flavor selection, candle blow, wish making, slice cutting) and reduced motion adaptation.
-- **[[CakeKnife.tsx]]**: Interactive cursor-tracking knife and drag gesture controller.
+- **[[CakeKnife3D.tsx]]**: Animated 3D pastry knife rendered inside `Cake3D.tsx` and driven by the current cake-cutting phase.
 - **[[CakeTypes.ts]]**: TypeScript definitions for cake variants, geometries, and slice angles.
 
 | 3D Cake Flavor Selector | 3D Candle Blow & Slicing |

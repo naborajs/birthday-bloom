@@ -14,11 +14,11 @@ This guide explains how Birthday Bloom is wired so new contributors and open-sou
 
 ## 🧭 How to Read This Codebase
 
-1. **Start with the data flow**: [`src/features/core/store/useBirthdayStore.ts`](file:///d:/Projects/Website/birthday-bloom/src/features/core/store/useBirthdayStore.ts) — where 53 environment variables, query parameters, and aliases are parsed, validated, and hydrated into the centralized Zustand store.
-2. **Understand the phase machine**: [`src/pages/Index.tsx`](file:///d:/Projects/Website/birthday-bloom/src/pages/Index.tsx) — manages linear transitions: `splash` -> `unlock` -> `intro` -> `main`.
-3. **Explore major interactive components**: [`CinematicIntro.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/CinematicIntro.tsx), [`CakeCutting.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/CakeCutting.tsx), [`Cake3D.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/Cake3D.tsx), and [`MainBirthday.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/MainBirthday.tsx).
-4. **Study relationship and template models**: [`familyTemplates.ts`](file:///d:/Projects/Website/birthday-bloom/src/features/core/models/familyTemplates.ts) and [`templates.ts`](file:///d:/Projects/Website/birthday-bloom/src/config/templates.ts).
-5. **Learn the i18n localization engine**: [`src/i18n/index.ts`](file:///d:/Projects/Website/birthday-bloom/src/i18n/index.ts) and locale dictionaries (`en.ts`, `bn.ts`, `hi.ts`, `fr.ts`).
+1. **Start with the data flow**: [`src/features/core/store/useBirthdayStore.ts`](../src/features/core/store/useBirthdayStore.ts) — where 53 environment variables, query parameters, and aliases are parsed, validated, and hydrated into the centralized Zustand store.
+2. **Understand the phase machine**: [`src/pages/Index.tsx`](../src/pages/Index.tsx) — manages linear transitions: `splash` -> `unlock` -> `intro` -> `main`.
+3. **Explore major interactive components**: [`CinematicIntro.tsx`](../src/components/birthday/CinematicIntro.tsx), [`CakeCutting.tsx`](../src/components/birthday/CakeCutting.tsx), [`Cake3D.tsx`](../src/components/birthday/Cake3D.tsx), and [`MainBirthday.tsx`](../src/components/birthday/MainBirthday.tsx).
+4. **Study relationship and template models**: [`familyTemplates.ts`](../src/features/core/models/familyTemplates.ts) and [`templates.ts`](../src/config/templates.ts).
+5. **Learn the i18n localization engine**: [`src/i18n/index.ts`](../src/i18n/index.ts) and locale dictionaries (`en.ts`, `bn.ts`, `hi.ts`, `fr.ts`).
 
 ---
 
@@ -64,7 +64,7 @@ This guide explains how Birthday Bloom is wired so new contributors and open-sou
 | `CakeCutting` | `CakeCutting.tsx` | 9-phase state machine: select cake -> blow candles -> wish -> cut -> burst -> quotes. SVG/3D composite. | `VITE_SHOW_CAKE_SECTION` |
 | `Cake3D` | `Cake3D.tsx` | Three.js / React Three Fiber procedural 3D WebGL cake model with dynamic slice physics. | Rendered inside `CakeCutting` |
 | `CakeVisuals` | `CakeVisuals.tsx` | 2D Framer Motion celebration particle overlays (`CutSparks` and `MagicDust`). | Rendered inside `CakeCutting` |
-| `CakeKnife` | `CakeKnife.tsx` | Interactive cursor-tracking knife and drag gesture controller. | Rendered inside `CakeCutting` |
+| `CakeKnife3D` | `CakeKnife3D.tsx` | Animated 3D pastry knife driven by the current cake-cutting phase. | Rendered inside `Cake3D` |
 | `BirthdayQuiz` | `BirthdayQuiz.tsx` | Interest-aware trivia with score tracking and confetti burst. | `VITE_SHOW_QUIZ_SECTION` |
 | `HeartTree` | `HeartTree.tsx` | Interactive SVG tree with 5 growth stages, spark particles, and quote display leaves. | `VITE_SHOW_HEART_TREE_SECTION` |
 | `ShareCelebrationModal` | `ShareCelebrationModal.tsx` | Modal dialog for sharing customized URLs across WhatsApp, X, Telegram, Facebook, and LinkedIn. | Triggered by user share button |
@@ -95,7 +95,7 @@ This guide explains how Birthday Bloom is wired so new contributors and open-sou
                                                             -> useDynamicSEO (JSON-LD & Meta)
 ```
 
-The Zustand store at [`src/features/core/store/useBirthdayStore.ts`](file:///d:/Projects/Website/birthday-bloom/src/features/core/store/useBirthdayStore.ts) exposes:
+The Zustand store at [`src/features/core/store/useBirthdayStore.ts`](../src/features/core/store/useBirthdayStore.ts) exposes:
 - `config`: full immutable `BirthdayConfig` object containing all 53 resolved configuration parameters.
 - `getAnimationPacing()`: returns `'slow' | 'fast' | 'moderate'`.
 - `getMood()`: returns `'romantic' | 'energetic' | 'warm'`.
