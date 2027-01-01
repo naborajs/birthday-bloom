@@ -694,7 +694,8 @@ describe("Adversarial Stress Test: Performance, Physics & Lifecycle Safety", () 
       expect(threeJs).toBeDefined();
       expect(templatesJs).toBeDefined();
       expect(framerMotionJs).toBeDefined();
-      expect(radixUiJs).toBeDefined();
+      // Removed unused @radix-ui/react-tooltip (and sonner) — no separate radix-ui chunk should exist
+      expect(radixUiJs).toBeUndefined();
 
       // Verify three.*.js is NOT preloaded in index.html (it must only load when Cake3D is rendered)
       const htmlContent = fs.readFileSync(path.join(distDir, "index.html"), "utf-8");
