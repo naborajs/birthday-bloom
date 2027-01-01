@@ -57,9 +57,9 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
             >
                 <div className="flex justify-center mb-6">
                     <motion.div
-                        animate={{ scale: [1, 1.15, 1], rotate: [0, 5, -5, 0] }}
+                        animate={{ scale: [1, 1.12, 1], rotate: [0, 4, -4, 0] }}
                         transition={{ duration: 4, repeat: Infinity }}
-                        className="w-16 h-16 rounded-full border border-primary/30 flex items-center justify-center text-3xl shadow-[0_0_30px_rgba(255,42,109,0.3)] bg-white/5 backdrop-blur-md"
+                        className="w-16 h-16 rounded-full border border-primary/30 flex items-center justify-center text-3xl shadow-[0_0_24px_rgba(255,42,109,0.28)] bg-white/10"
                     >
                         🎬
                     </motion.div>
