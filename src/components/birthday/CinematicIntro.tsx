@@ -547,11 +547,6 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
             } ${shaking ? "animate-screen-shake" : ""}`}
             style={{ background: 'transparent' }}
         >
-            {/* Dreamy Ambient Bokeh Auras (GPU-optimized multi-stop radial gradients) */}
-            <div className="absolute top-[8%] left-[12%] w-[32rem] h-[32rem] rounded-full bg-[radial-gradient(circle,rgba(255,75,130,0.18)_0%,rgba(255,75,130,0.08)_40%,transparent_70%)] pointer-events-none animate-subtle-float" />
-            <div className="absolute top-[18%] right-[12%] w-[30rem] h-[30rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,100,0.14)_0%,rgba(255,200,100,0.05)_40%,transparent_70%)] pointer-events-none animate-pulse" />
-            <div className="absolute bottom-[10%] left-[25%] w-[36rem] h-[36rem] rounded-full bg-[radial-gradient(circle,rgba(180,60,140,0.16)_0%,rgba(180,60,140,0.06)_40%,transparent_70%)] pointer-events-none" />
-
             <AnimatePresence mode="wait">
                 {scene === "storytelling" && (
                     <motion.div
@@ -564,21 +559,14 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
                     >
                         <div className="flex justify-center mb-8">
                             <motion.div
-                                animate={{
-                                    scale: [1, 1.15, 1, 1.2, 1],
-                                    boxShadow: [
-                                        "0 0 25px rgba(255, 105, 180, 0.4)",
-                                        "0 0 45px rgba(255, 42, 109, 0.7)",
-                                        "0 0 25px rgba(255, 105, 180, 0.4)",
-                                    ],
-                                }}
+                                animate={{ scale: [1, 1.15, 1, 1.2, 1] }}
                                 transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                                className="w-16 h-16 rounded-full border border-pink-400/40 flex items-center justify-center backdrop-blur-md bg-gradient-to-br from-pink-500/20 via-rose-500/10 to-transparent"
+                                className="w-16 h-16 rounded-full border border-pink-400/40 flex items-center justify-center bg-gradient-to-br from-pink-500/20 via-rose-500/10 to-transparent shadow-[0_0_28px_rgba(255,42,109,0.5)]"
                             >
                                 <Heart
                                     size={28}
                                     fill="#FF2A6D"
-                                    className="text-[#FF2A6D] drop-shadow-[0_0_14px_rgba(255,42,109,0.85)]"
+                                    className="text-[#FF2A6D]"
                                 />
                             </motion.div>
                         </div>
