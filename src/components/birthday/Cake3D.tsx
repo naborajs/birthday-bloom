@@ -889,6 +889,12 @@ const Scene = ({
     );
 };
 
+const CAKE_CAMERA = { position: [0, 4.4, 8.4] as [number, number, number], fov: 42 };
+const CAKE_DPR_MOBILE: [number, number] = [1, 1.25];
+const CAKE_DPR_DESKTOP: [number, number] = [1, 1.5];
+const CAKE_GL_MOBILE = { powerPreference: "default" as const, antialias: false, alpha: true, stencil: false, depth: true };
+const CAKE_GL_DESKTOP = { powerPreference: "default" as const, antialias: true, alpha: true, stencil: false, depth: true };
+
 export const Cake3D = ({
     cake,
     phase,
@@ -916,15 +922,9 @@ export const Cake3D = ({
                 ref={canvasRef}
                 className={contextLost ? "invisible" : undefined}
                 shadows={!isMobile}
-                dpr={isMobile ? [1, 1.25] : [1, 1.75]}
-                camera={{ position: [0, 4.4, 8.4], fov: 42 }}
-                gl={{ 
-                    powerPreference: "default", 
-                    antialias: !isMobile, 
-                    alpha: true,
-                    stencil: false,
-                    depth: true
-                }}
+                dpr={isMobile ? CAKE_DPR_MOBILE : CAKE_DPR_DESKTOP}
+                camera={CAKE_CAMERA}
+                gl={isMobile ? CAKE_GL_MOBILE : CAKE_GL_DESKTOP}
             >
                 <Suspense fallback={null}>
                     {/* The contact shadows are drawn once, so a restored context needs a fresh scene */}
