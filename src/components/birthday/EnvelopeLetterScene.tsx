@@ -37,7 +37,7 @@ export const EnvelopeLetterScene = ({
     const senderName = config.senderName || "";
     const emojiKit = useMemo(() => getTemplateEmojiKit(config), [config]);
 
-    const paragraphs = (() => {
+    const paragraphs = useMemo(() => {
         if (config.letterOverride && config.letterOverride.trim().length > 5) {
             return config.letterOverride.split("\n\n").map(p => p.trim()).filter(Boolean);
         }
@@ -161,9 +161,9 @@ export const EnvelopeLetterScene = ({
             `Thank you for every sacrifice, every warm hug, and for making our family complete.`,
             `May your day be as radiant, joyful, and wonderful as the love you give to all of us! 💝`,
         ];
-    })();
+    }, [config.letterOverride, config.customMessage, config.name, config.gender, config.interests, relationship, senderName, language, isFrench, isBengali, isHindi]);
 
-    const fullLetterText = paragraphs.join("\n\n");
+    const fullLetterText = useMemo(() => paragraphs.join("\n\n"), [paragraphs]);
     const letterGraphemes = useMemo(() => splitGraphemes(fullLetterText), [fullLetterText]);
 
     const handleOpen = () => {
