@@ -94,7 +94,7 @@ export const getBigWishes = (
     const hasName = name.trim().length > 0;
     const nameTail = hasName ? `, ${name}` : "";
     const wishes = [
-        { emoji: "🚀", wish: hasName ? `May your ${name} brand reach new galaxies this year!` : `May this year reach new galaxies!` },
+        { emoji: "🚀", wish: hasName ? `May you reach new galaxies this year, ${name}!` : `May this year reach new galaxies!` },
         { emoji: "💎", wish: `You are a diamond in the rough${hasName ? `, ${name}` : ""}. Stay precious.` }
     ];
     if (relationship === 'partner') {
