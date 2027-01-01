@@ -99,4 +99,20 @@ describe("CakeCutting", () => {
             expect(new Set(texts).size).toBe(3);
         }
     });
+
+    it.each([
+        { language: "fr", relationship: "partner", female: "Ma Princesse", male: "Mon Prince" },
+        { language: "hi", relationship: "partner", female: "मेरी रानी", male: "मेरे राजा" },
+        { language: "hi", relationship: "family", female: "हमारी सबसे प्यारी रानी", male: "हमारे सबसे प्यारे राजा" },
+    ] as const)("makes the first wish agree with the gender for $relationship in $language", ({ language, relationship, female, male }) => {
+        for (const [gender, expected] of [["female", female], ["male", male]] as const) {
+            setConfig({ language, relationship, gender, name: "" });
+            const { unmount } = render(<CakeCutting />);
+            openCake();
+            fireEvent.click(dialogButtons()[1]);
+            advance(6_000 + 5_500 + 1_200 + 3_500);
+            expect(document.querySelector("dialog")).toHaveTextContent(expected);
+            unmount();
+        }
+    });
 });
