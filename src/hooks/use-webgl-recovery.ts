@@ -10,8 +10,14 @@ export const useWebGLRecovery = () => {
     const [restoreCount, setRestoreCount] = useState(0);
 
     useEffect(() => {
-        const canvas = canvasRef.current!;
-        const handleLost = () => setContextLost(true);
+        const canvas = canvasRef.current;
+        if (!canvas) {
+            return;
+        }
+        const handleLost = (event: Event) => {
+            event.preventDefault();
+            setContextLost(true);
+        };
         const handleRestored = () => {
             setContextLost(false);
             setRestoreCount((count) => count + 1);
