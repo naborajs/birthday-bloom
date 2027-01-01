@@ -4,7 +4,7 @@ import { enTranslations } from "./locales/en";
 import { hiTranslations } from "./locales/hi";
 import { bnTranslations } from "./locales/bn";
 import { frTranslations } from "./locales/fr";
-import { SupportedLanguage, normalizeLanguage } from "./languageUtils";
+import { SupportedLanguage, englishOrdinal, normalizeLanguage } from "./languageUtils";
 
 export type { SupportedLanguage };
 export { normalizeLanguage };
@@ -40,17 +40,9 @@ const lookup = (dict: TranslationSchema, keyPath: string): string | undefined =>
     return typeof current === 'string' ? current : undefined;
 };
 
-const englishOrdinals = new Intl.PluralRules('en', { type: 'ordinal' });
-
 const birthdayAge = (language: SupportedLanguage, age: number): string => {
     if (language === 'fr') return age === 1 ? '1er' : `${age}e`;
-    if (language !== 'en') return String(age);
-    switch (englishOrdinals.select(age)) {
-        case 'one': return `${age}st`;
-        case 'two': return `${age}nd`;
-        case 'few': return `${age}rd`;
-        default: return `${age}th`;
-    }
+    return language === 'en' ? englishOrdinal(age) : String(age);
 };
 
 export const getTranslationValue = (lang: string, keyPath: string, params?: Record<string, string | number>): string => {

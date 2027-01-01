@@ -39,3 +39,22 @@ export const normalizeLanguage = (lang?: unknown): SupportedLanguage => {
     }
     return 'en';
 };
+
+const englishOrdinals = new Intl.PluralRules('en', { type: 'ordinal' });
+
+export const englishOrdinal = (value: number): string => {
+    switch (englishOrdinals.select(value)) {
+        case 'one': return `${value}st`;
+        case 'two': return `${value}nd`;
+        case 'few': return `${value}rd`;
+        default: return `${value}th`;
+    }
+};
+
+// "année" is feminine, unlike the "anniversaire" in common.happyNthBirthday
+export const frenchYearOrdinal = (value: number): string => (value === 1 ? '1re' : `${value}e`);
+
+// Oblique masculine forms, as used before "साल का"
+const HINDI_IRREGULAR_ORDINALS: Record<number, string> = { 1: 'पहले', 2: 'दूसरे', 3: 'तीसरे', 4: 'चौथे', 6: 'छठे' };
+
+export const hindiYearOrdinal = (value: number): string => HINDI_IRREGULAR_ORDINALS[value] ?? `${value}वें`;
