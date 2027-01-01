@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 interface Sparkle {
     id: number;
     x: number;
@@ -24,26 +24,22 @@ const orbColors = [
 export const Sparkles = ({ count = 20 }: {
     count?: number;
 }) => {
-    const [sparkles, setSparkles] = useState<Sparkle[]>([]);
-    const [orbs, setOrbs] = useState<Orb[]>([]);
-    useEffect(() => {
-        setSparkles(Array.from({ length: count }, (_, i) => ({
-            id: i,
-            x: Math.random() * 100,
-            y: Math.random() * 100,
-            size: 4 + Math.random() * 8,
-            delay: Math.random() * 3,
-        })));
-        setOrbs(Array.from({ length: 12 }, (_, i) => ({
-            id: i,
-            x: Math.random() * 100,
-            y: Math.random() * 100,
-            size: 20 + Math.random() * 50,
-            delay: Math.random() * 8,
-            duration: 10 + Math.random() * 15,
-            color: orbColors[i % orbColors.length],
-        })));
-    }, [count]);
+    const sparkles = useMemo<Sparkle[]>(() => Array.from({ length: count }, (_, i) => ({
+        id: i,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        size: 4 + Math.random() * 8,
+        delay: Math.random() * 3,
+    })), [count]);
+    const orbs = useMemo<Orb[]>(() => Array.from({ length: 12 }, (_, i) => ({
+        id: i,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        size: 20 + Math.random() * 50,
+        delay: Math.random() * 8,
+        duration: 10 + Math.random() * 15,
+        color: orbColors[i % orbColors.length],
+    })), []);
     return (<div aria-hidden="true" className="fixed inset-0 pointer-events-none z-[5]">
       
       {sparkles.map((s) => (<div key={s.id} className="absolute" style={{
