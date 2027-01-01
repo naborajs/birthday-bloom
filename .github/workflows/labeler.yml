@@ -38,6 +38,7 @@ jobs:
           sparse-checkout: |
             .github/automation.config.json
             .github/scripts/pr-triage.js
+            .github/scripts/match-glob.js
           sparse-checkout-cone-mode: false
 
       - name: Setup Node.js
