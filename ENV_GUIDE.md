@@ -28,7 +28,7 @@ npm.cmd run dev  # PowerShell
 
 ---
 
-## Master Environment Variables Reference (All 53 Variables & Aliases)
+## Master Environment Variables Reference (All 56 Variables & Aliases)
 
 | Category | Primary Variable | Aliases / Accepted Forms | Type & Options | Default | Description |
 |---|---|---|---|---|---|

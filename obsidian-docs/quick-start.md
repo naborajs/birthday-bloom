@@ -29,7 +29,7 @@ Don't have Node.js installed? Open the live surprise generator directly in your 
 
 ## Prerequisites
 
-- Node.js 18+ ([.nvmrc](../.nvmrc): 20)
+- Node.js 20.19+ (20.x) or 22.12+ ([.nvmrc](../.nvmrc): 20)
 - npm 9+, pnpm 8+, yarn, or bun
 - Git (latest)
 
@@ -52,7 +52,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The app will be live at `http://localhost:5000` (or `http://localhost:5173`).
+The app will be live at `http://localhost:5000`.
 
 **PowerShell users**:
 ```powershell
@@ -308,7 +308,7 @@ For more help, see the full [[troubleshooting|Troubleshooting Guide]].
 ## 🔍 Scope Boundaries
 
 ### What is Present:
-- Node.js 20 LTS Platform Setup, Terminal Lifecycle Commands, Local Port & Network Configuration (5000/5173/4173), 6 Subsystem Connection Architecture, Advanced Error Diagnostic Matrix, Interactive `.env.local` Generator.
+- Node.js 20.19+ (20.x) or 22.12+ Setup, Terminal Lifecycle Commands, Local Port & Network Configuration (5000/4173), 6 Subsystem Connection Architecture, Advanced Error Diagnostic Matrix, Interactive `.env.local` Generator.
 
 ### What is NOT Present:
 - Production cloud provider deploy procedures for Vercel/Netlify (see [[deployment#Vercel-Deployment-Walkthrough|deployment]]), Git commit conventions or CI automation workflows (see [[contributing#Branch-Management-Standards|contributing]] and [[GitHub-Automation#Automated-CI-Workflow-Architecture|github-automation]]).

@@ -69,7 +69,7 @@ The top-level experience in `src/pages/Index.tsx` coordinates 4 sequential phase
 │     - Templates, Letters & Quotes (templates.ts, i18n)      │
 ├─────────────────────────────────────────────────────────────┤
 │                 Environment Configuration                   │
-│     - 53 Variables & Aliases from import.meta.env           │
+│     - 56 Variables & Aliases from import.meta.env           │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -82,7 +82,7 @@ The top-level experience in `src/pages/Index.tsx` coordinates 4 sequential phase
 - Uses `FAMILY_TEMPLATE_REGISTRY` for scalable type mapping and metadata resolution.
 
 ### State & Env Parsing Layer — `src/features/core/store/useBirthdayStore.ts`
-- Parses, sanitizes, and type-coerces all 53 environment variables, URL query parameters (`urlParams.ts`), and aliases.
+- Parses, sanitizes, and type-coerces all 56 environment variables, URL query parameters (`urlParams.ts`), and aliases.
 - Computes reactive animation pacing (`slow`, `moderate`, `fast`), mood (`romantic`, `energetic`, `warm`), and language (`en`, `bn`, `hi`, `fr`).
 - Exposes `config` to all celebration components.
 

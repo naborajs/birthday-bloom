@@ -183,7 +183,7 @@ For maximum control and lower costs at high traffic:
 - Add an ACM certificate for your custom domain
 - Enable "Redirect HTTP to HTTPS"
 
-**3. Route 53**
+**3. Route 56**
 - Create an "A" record pointing to your CloudFront distribution
 
 **Deploy via CLI:**
@@ -239,7 +239,7 @@ Result: Live on Google's CDN with free SSL.
 ### Nginx variant (lightweight)
 
 ```dockerfile
-FROM node:18-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
 COPY . .
 RUN npm install && npm run build
@@ -261,14 +261,14 @@ Env values must be baked into the build — they are not runtime-configurable in
 ### Serve variant (with build args)
 
 ```dockerfile
-FROM node:18-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM node:18-alpine
+FROM node:22-alpine
 WORKDIR /app
 RUN npm install -g serve
 COPY --from=builder /app/dist ./dist
@@ -309,7 +309,7 @@ Host the surprise directly from your Android phone without an external web serve
    npm install
    npm run dev
    ```
-4. Open Chrome on your Android and navigate to `http://localhost:5173`
+4. Open Chrome on your Android and navigate to `http://localhost:5000`
 
 ### Performance
 

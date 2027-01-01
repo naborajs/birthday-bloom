@@ -42,7 +42,7 @@ To verify env is loaded:
 
 ---
 
-## Master Environment Variables Reference (All 53 Variables & Aliases)
+## Master Environment Variables Reference (All 56 Variables & Aliases)
 
 | Category | Primary Variable | Aliases / Accepted Forms | Type & Options | Default | Description |
 |---|---|---|---|---|---|
@@ -244,7 +244,7 @@ VITE_PARTICLE_COUNT=10
 ## 🔍 Scope Boundaries
 
 ### What is Present:
-- 53-Variable Comprehensive Registry, Vite `VITE_` Invariant, Multi-Environment Hierarchy, Full Studio Configurator Modal.
+- 56-Variable Comprehensive Registry, Vite `VITE_` Invariant, Multi-Environment Hierarchy, Full Studio Configurator Modal.
 
 ### What is NOT Present:
 - Deployment-specific dashboard instructions for Vercel/Netlify (see [[deployment#Vercel-Deployment-Walkthrough|deployment]]), Internationalization font loading specifics (see [[setup-hindi|setup-hindi]], [[setup-bengali|setup-bengali]], [[setup-french|setup-french]]).

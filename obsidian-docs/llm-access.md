@@ -29,7 +29,7 @@ When assisting developers with Birthday Bloom:
 - **Framework**: React 18 (Concurrent Mode).
 - **Styling**: Tailwind CSS 3.4 + Tailwind-Merge 3.6 + Dynamic HSL CSS variable injection.
 - **Animation**: Framer Motion 13 (Spring physics) + Three.js / React Three Fiber.
-- **Logic**: TypeScript 5.8 (Strict mode) + Zustand 5 (Centralized store).
+- **Logic**: TypeScript 5.8 (strict checks in `src/utils` and `src/features/core`) + Zustand 5 (Centralized store).
 - **Localization**: Custom lightweight i18n engine (`en`, `bn`, `hi`, `fr`).
 - **Build System**: Vite 8 with Rolldown compilation and manual chunk isolation.
 

@@ -15,7 +15,7 @@ This is the central index mapping every significant file and directory in the Bi
 ---
 
 ## 1. Root Configuration & Documentation
-- `.env.example`: Complete 53 environment variables reference template. See [[ENV_GUIDE]].
+- `.env.example`: Complete 56 environment variables reference template. See [[ENV_GUIDE]].
 - `ENV_GUIDE.md`: Root markdown environment customization guide and recipes.
 - `README.md`: Project introduction, architecture overview, and video guides.
 - `CHANGELOG.md`: Detailed version history and release notes adhering to Keep a Changelog.
@@ -47,7 +47,7 @@ The core React 18 client-side application. See [[Website-Architecture]].
 
 ### `src/features/`
 Domain-driven feature modules:
-- **`core/store/useBirthdayStore.ts`**: The central Zustand 5 store parsing 53 env variables, aliases, and defaults. See [[architecture-env]].
+- **`core/store/useBirthdayStore.ts`**: The central Zustand 5 store parsing 56 env variables, aliases, and defaults. See [[architecture-env]].
 - **`core/store/urlParams.ts`**: Universal URL query parameter engine (`?name=...&rel=...&lang=...`). See [[URL-Parameters]].
 - **`core/seo/useDynamicSEO.ts`**: Reactive runtime document title, meta tags, and Schema.org `SocialEvent` structured data generator. See [[seo-guide]].
 - **`core/models/familyTemplates.ts`**: 18 specialized family and relationship member archetypes and factory functions. See [[family-system]].

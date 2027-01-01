@@ -26,7 +26,7 @@ Birthday Bloom is built upon an absolute **privacy-first, zero-telemetry invaria
 To protect intimate birthday greetings, Birthday Bloom provides a client-side passcode gating system (`src/components/birthday/PasswordUnlock.tsx`):
 
 ### How the Lock Works:
-1. **Configuration**: Senders specify a secret passcode via `VITE_PASSWORD` or the `?passcode=` / `?pin=` URL parameter.
+1. **Configuration**: Set `VITE_PASSWORD` for the gate. The `?password=` and `?pass=` aliases apply only when URL overrides are allowed. Anyone with the URL can read its parameters.
 2. **Format Hinting**: `VITE_PASSWORD_FORMAT` (e.g., `MMDD`, `YYYY`, `WORD`) renders interactive hint placeholders for the recipient.
 3. **Client-Side Comparison**: Passcode validation occurs entirely in memory within the client execution thread. Failed attempts trigger shake animations and hint disclosures without network requests.
 4. **Bypass Mechanics**: If `VITE_PASSWORD_REQUIRED=false` (or unset) and no URL passcode is supplied, the state machine smoothly auto-bypasses the lock screen directly to `intro`.
