@@ -78,28 +78,26 @@ export const PastryCrumbs = ({ count = 24, color = "#ffb703" }: { count?: number
 export const MagicDust = ({ count }: { count: number }) => {
     const dust = useMemo(() => Array.from({ length: count }, (_, i) => ({
         id: i,
-        x: Math.random() * 360 - 180,
-        y: Math.random() * 360 - 180,
+        left: 50 + (Math.random() - 0.5) * 90,
+        top: 50 + (Math.random() - 0.5) * 90,
         size: Math.random() * 3 + 1.2,
         duration: Math.random() * 3.5 + 2,
         delay: Math.random() * 1.5
     })), [count]);
 
     return (
-        <div className="absolute inset-0 pointer-events-none overflow-visible">
+        <div className="absolute inset-0 pointer-events-none overflow-visible" aria-hidden="true">
             {dust.map(d => (
-                <motion.div
+                <div
                     key={d.id}
-                    initial={{ opacity: 0, x: 0, y: 0 }}
-                    animate={{
-                        opacity: [0, 0.85, 0],
-                        x: d.x,
-                        y: d.y - 80,
-                        scale: [0, 1.5, 0]
+                    className="absolute bg-white rounded-full pointer-events-none"
+                    style={{
+                        left: `${d.left}%`,
+                        top: `${d.top}%`,
+                        width: d.size,
+                        height: d.size,
+                        animation: `firefly-float ${d.duration}s ease-in-out ${d.delay}s infinite`,
                     }}
-                    transition={{ duration: d.duration, repeat: Infinity, delay: d.delay }}
-                    className="absolute left-1/2 top-1/2 bg-white rounded-full pointer-events-none"
-                    style={{ width: d.size, height: d.size, boxShadow: "0 0 8px white, 0 0 16px #ffd700" }}
                 />
             ))}
         </div>
