@@ -1,3 +1,4 @@
+import { matchGlob } from './match-glob.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -85,19 +86,6 @@ async function apiPaginate(apiPath, perPage = 100, maxPages = 10) {
     if (batch.length < perPage) break;
   }
   return items;
-}
-
-function globToRegex(pattern) {
-  let p = pattern;
-  p = p.replace(/\*\*/g, '___GLOBSTAR___');
-  p = p.replace(/[.+^${}()|[\]\\]/g, '\\$&');
-  p = p.replace(/\*/g, '[^/]*');
-  p = p.replace(/___GLOBSTAR___/g, '.*');
-  return new RegExp('^' + p + '$');
-}
-
-function matchGlob(filePath, pattern) {
-  return globToRegex(pattern).test(filePath);
 }
 
 function getTurnaroundEstimate(complexity) {
