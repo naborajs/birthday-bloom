@@ -10,6 +10,7 @@ import { useSoundManager } from "./SoundManager";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { SpecialMessage } from "@/features/cinematic-story/scenes/SpecialMessage";
 import { useTranslation } from "@/i18n";
+import { englishOrdinal, frenchYearOrdinal, hindiYearOrdinal } from "@/i18n/languageUtils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTimers } from "@/hooks/use-timers";
 import { HighlightedText } from "./HighlightedText";
@@ -407,12 +408,12 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
     const effectiveStoryLines = useMemo(() => {
         if (!age) return storyLines;
         const ageLine = isFrench
-            ? `Alors que vous célébrez votre *${age}e année* de pure splendeur... ✨`
+            ? `Alors que vous célébrez votre *${frenchYearOrdinal(age)} année* de pure splendeur... ✨`
             : isBengali
                 ? `আপনার জীবনের *${age}-তম বছর* উদযাপন করতে করতে... ✨`
                 : isHindi
-                    ? `आपके जीवन के *${age}वें खूबसूरत साल* का जश्न मनाते हुए... ✨`
-                    : `As you celebrate your *${age}th magical year*... ✨`;
+                    ? `आपके जीवन के *${hindiYearOrdinal(age)} खूबसूरत साल* का जश्न मनाते हुए... ✨`
+                    : `As you celebrate your *${englishOrdinal(age)} magical year*... ✨`;
         return [...storyLines.slice(0, -1), ageLine, storyLines[storyLines.length - 1]];
     }, [age, storyLines, isHindi, isBengali, isFrench]);
 

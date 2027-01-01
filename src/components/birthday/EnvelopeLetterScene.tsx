@@ -249,7 +249,7 @@ export const EnvelopeLetterScene = ({
                                         ? "এদিকে তোমার জন্য বিশেষ চিঠি 😭💌"
                                         : isHindi
                                             ? "इस बीच एक प्यारा सा सरप्राइज 😭💌"
-                                            : "Meanwhile the surprise 😭💌"}
+                                            : "Meanwhile, a little surprise 😭💌"}
                             </h3>
                         </motion.div>
 
