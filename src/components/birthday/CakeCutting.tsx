@@ -483,7 +483,7 @@ export const CakeCutting = () => {
                                                 whileHover={!reducedMotion ? { scale: 1.08, y: -2 } : undefined}
                                                 whileTap={{ scale: 0.94 }}
                                                 onClick={handleCut}
-                                                className="group relative px-10 py-4.5 rounded-full text-lg sm:text-xl font-black text-white overflow-hidden shadow-[0_10px_35px_rgba(255,255,255,0.25)] border border-white/20 backdrop-blur-md transition-all"
+                                                className="group relative px-10 py-4 rounded-full text-lg sm:text-xl font-black text-white overflow-hidden shadow-[0_10px_35px_rgba(255,255,255,0.25)] border border-white/20 backdrop-blur-md transition-all"
                                                 style={{
                                                     background: `linear-gradient(135deg, ${cake.accent}, #ff0080)`,
                                                 }}
