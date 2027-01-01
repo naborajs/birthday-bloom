@@ -15,7 +15,7 @@ aliases: [pull-request-policy, pr-policy]
 
 Every pull request submitted to Birthday Bloom must pass automated continuous integration quality checks before being eligible for maintainer review or merging:
 
-1. **TypeScript Type Safety**: Zero compilation errors under strict mode (`tsc --noEmit`).
+1. **TypeScript Type Safety**: Zero compilation errors across the app, Node and strict projects (`npm run typecheck`).
 2. **ESLint Static Analysis**: Zero lint errors and zero warnings across all `.ts` and `.tsx` source files.
 3. **Automated Vitest Suite**: 100% pass rate across all unit and integration test suites (400+ tests).
 4. **Production Build Gate**: Clean production asset compilation with Vite (`vite build`) without bundling warnings.

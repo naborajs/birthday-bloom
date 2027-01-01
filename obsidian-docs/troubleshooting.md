@@ -149,7 +149,7 @@ The cinematic intro uses `setTimeout` chains stored in `timersRef`. If a timer i
 
 ### Vercel build fails
 
-- Ensure Node.js 18+ (check `.nvmrc`)
+- Ensure Node.js 20.19+ (20.x) or 22.12+ (check `.nvmrc`)
 - Check for case-sensitive imports
 - Verify environment variables are set in Vercel dashboard
 - Build command: `npm run build`, output: `dist`

@@ -26,7 +26,7 @@ You should read this if:
 | Feature | v1.x | v2.x | v3.0 | v3.3 (Current) |
 |---|---|---|---|---|
 | Core birthday experience | Basic | Enhanced | Cinematic | Full 4-Phase Sensory Immersion |
-| Environment variables | Minimal | 15 options | 40+ options | 53 validated keys & aliases |
+| Environment variables | Minimal | 15 options | 40+ options | 56 environment variables & aliases |
 | Zero-Code URL Customization | None | None | None | Full Universal Parameter Engine |
 | Dynamic SEO & JSON-LD | Static | Static | Static | Real-time SocialEvent Schema |
 | Multi-language localization | English only | Partial | 3 languages | 4 languages (EN, BN, HI, FR) |

@@ -31,8 +31,8 @@ Every page is available both as an interconnected Obsidian note in this vault an
 |---|---|---|---|
 | 1 | [[introduction\|introduction.md]] | [/docs/introduction](https://naborajs.me/projects/birthday-bloom/docs/introduction) | **Introduction to Birthday Bloom**: Executive vision, 4-phase sequence table, tech manifest, audience pathways, and intro video. |
 | 2 | [[quick-start\|quick-start.md]] | [/docs/quick-start](https://naborajs.me/projects/birthday-bloom/docs/quick-start) | **Quick Start Guide**: 5-minute local setup, port configurations, terminal commands, and error diagnostic matrix. |
-| 3 | [[URL-Parameters\|URL-Parameters.md]] | [/docs/url-parameters](https://naborajs.me/projects/birthday-bloom/docs/url-parameters) | **Zero-Config URL Parameters**: Instant sharing via query strings (`?name=`, `?rel=`, `?color=`, `?passcode=`), hex validation, and URL-first hydration. |
-| 4 | [[ENV_GUIDE\|ENV_GUIDE.md]] | [/docs/env-guide](https://naborajs.me/projects/birthday-bloom/docs/env-guide) | **Environment Variables Master Guide**: Comprehensive 53-variable registry, Vite `VITE_` bundling rules, and situation recipes. |
+| 3 | [[URL-Parameters\|URL-Parameters.md]] | [/docs/url-parameters](https://naborajs.me/projects/birthday-bloom/docs/url-parameters) | **Zero-Config URL Parameters**: Instant sharing via query strings (`?name=`, `?rel=`, `?color=`, `?password=`), hex validation, and URL-first hydration. |
+| 4 | [[ENV_GUIDE\|ENV_GUIDE.md]] | [/docs/env-guide](https://naborajs.me/projects/birthday-bloom/docs/env-guide) | **Environment Variables Master Guide**: Comprehensive 56-variable registry, Vite `VITE_` bundling rules, and situation recipes. |
 
 ---
 
@@ -80,7 +80,7 @@ Every page is available both as an interconnected Obsidian note in this vault an
 |---|---|---|---|
 | 20 | [[developer-guide\|developer-guide.md]] | [/docs/developer-guide](https://naborajs.me/projects/birthday-bloom/docs/developer-guide) | **Developer Reference & Hooks**: Custom hooks API reference (`useBirthdayStore`, `useDynamicTheme`, `useSoundEffects`, `useMobile`) and contributor walkthroughs. |
 | 21 | [[UI-Components\|UI-Components.md]] | [/docs/ui-components](https://naborajs.me/projects/birthday-bloom/docs/ui-components) | **Design System Primitives**: Radix UI tokens, glassmorphic styling (`backdrop-blur-xl`), and CSS variable injection. |
-| 22 | [[styleguide\|styleguide.md]] | [/docs/styleguide](https://naborajs.me/projects/birthday-bloom/docs/styleguide) | **TypeScript & Code Standards**: Strict mode conventions, zero `@ts-ignore` policy, explicit interface declarations, and naming conventions. |
+| 22 | [[styleguide\|styleguide.md]] | [/docs/styleguide](https://naborajs.me/projects/birthday-bloom/docs/styleguide) | **TypeScript & Code Standards**: Incremental strict checks, zero `@ts-ignore` policy, explicit interface declarations, and naming conventions. |
 
 ---
 
@@ -124,7 +124,7 @@ Every page is available both as an interconnected Obsidian note in this vault an
 1. [[introduction|Introduction]] — Project vision, 4-phase sequence, and video walkthrough.
 2. [[quick-start|Quick Start Guide]] — Install dependencies and run locally in 5 minutes.
 3. [[URL-Parameters|URL Parameters Guide]] — Instant zero-code personalization via query strings.
-4. [[ENV_GUIDE|ENV Guide]] — Learn all 53 customizable settings and situation recipes.
+4. [[ENV_GUIDE|ENV Guide]] — Learn all 56 customizable settings and situation recipes.
 5. [[faq|Frequently Asked Questions]] — Common inquiries and zero-backend guarantees.
 
 ### 2. Customizing for a Specific Person or Language
@@ -143,7 +143,7 @@ Every page is available both as an interconnected Obsidian note in this vault an
 
 ### 3. Contributing & Code Development
 1. [[contributing|Contributor Guide]] & [[pull-request-policy|Pull Request Policy]] — Git workflow and quality gates.
-2. [[styleguide|TypeScript & Code Standards]] — Strict mode, naming conventions, and CSS tokens.
+2. [[styleguide|TypeScript & Code Standards]] — Incremental strict checks, naming conventions, and CSS tokens.
 3. [[architecture|System Architecture & FSM]] — 4-phase finite state machine orchestration.
 4. [[developer-guide|Developer Reference]] — Custom hooks API and component walkthroughs.
 5. [[Birthday-Components|Birthday Components]] — 3D WebGL cake, knife physics, and particle overlays.
@@ -161,7 +161,7 @@ Every page is available both as an interconnected Obsidian note in this vault an
 
 ```
 birthday-bloom/
-├── .env.example                # Exhaustive 53 environment variables template
+├── .env.example                # Exhaustive 56 environment variables template
 ├── ENV_GUIDE.md                # Root markdown customization reference & recipes
 ├── CONTRIBUTING.md             # Root 10-minute fast-track contributor guide
 ├── README.md                   # Project introduction and video guides
@@ -174,7 +174,7 @@ birthday-bloom/
 │   ├── introduction.md         # Introduction to Birthday Bloom
 │   ├── quick-start.md          # 5-minute setup and local development
 │   ├── URL-Parameters.md       # Zero-config query parameter engine
-│   ├── ENV_GUIDE.md            # Master 53 environment variable reference
+│   ├── ENV_GUIDE.md            # Master 56 environment variable reference
 │   ├── architecture.md         # 4-phase finite state machine runtime
 │   ├── architecture-env.md     # 3-tier store hydration & precedence
 │   ├── Website-Architecture.md # Build toolchain & rendering pipeline
@@ -192,7 +192,7 @@ birthday-bloom/
 │   ├── setup-french.md         # French orthography, accents, and tones
 │   ├── developer-guide.md      # Custom hooks reference and developer guide
 │   ├── UI-Components.md        # Radix UI primitives and glassmorphic styling
-│   ├── styleguide.md           # Strict mode TypeScript and design tokens
+│   ├── styleguide.md           # Incremental TypeScript checks and design tokens
 │   ├── GitHub-Automation.md    # CI/CD pipelines and PR automated triage
 │   ├── deployment.md           # Vercel, Netlify, Cloudflare & Docker deployment
 │   ├── contributing.md         # Branching conventions and PR verification

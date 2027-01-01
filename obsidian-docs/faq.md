@@ -62,7 +62,7 @@ npm run dev
 ```
 
 ### What Node version do I need?
-Node 18+ and npm 9+.
+Node.js 20.19+ (20.x) or 22.12+ and npm 9+.
 
 ### The dev server shows a blank screen?
 Most likely a missing env variable. Ensure `VITE_BIRTHDAY_NAME` is set in `.env.local`.

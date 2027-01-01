@@ -77,7 +77,7 @@ Birthday Bloom leverages modern, robust frontend engineering:
 
 ## 👥 Audience Pathways
 
-- **Non-Coders / Senders**: Learn how to configure celebrations via [[URL-Parameters#Complete-Query-Parameter-Matrix|URL Parameters]] or [[ENV_GUIDE#53-Variable-Comprehensive-Registry|Environment Variables]].
+- **Non-Coders / Senders**: Learn how to configure celebrations via [[URL-Parameters#Complete-Query-Parameter-Matrix|URL Parameters]] or [[ENV_GUIDE|Environment Variables]].
 - **Developers / Customizers**: Explore [[quick-start#5-Minute-Local-Setup|Quick Start]], [[architecture#Runtime-State-Machine|System Architecture]], and [[developer-guide#Custom-Hooks-API-Reference|Developer Reference]].
 - **Open-Source Contributors**: Review [[contributing#Workflow-Standards|Contributor Guide]], [[pull-request-policy#Strict-Merge-Requirements|Pull Request Policy]], and [[test-infrastructure#Test-Architecture|Test Infrastructure]].
 
@@ -95,7 +95,7 @@ Birthday Bloom leverages modern, robust frontend engineering:
 
 ### What is NOT Present:
 - Raw GLSL shader code or custom Three.js raycasting equations (see [[Birthday-Components#Raycast-Physics-and-Slicing-Math|Birthday Components]]).
-- Exhaustive list of all 53 environment variables (see [[ENV_GUIDE#53-Variable-Comprehensive-Registry|ENV Guide]]).
+- Exhaustive list of all 56 environment variables (see [[ENV_GUIDE|ENV Guide]]).
 - Deep local Node.js OS-level debugging matrices (see [[quick-start#Advanced-Error-Diagnostic-Matrix|Quick Start Guide]] and [[troubleshooting#Standalone-Diagnostic-Matrix|Troubleshooting]]).
 
 ---

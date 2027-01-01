@@ -234,7 +234,7 @@ src/components/birthday/
 ### Configuration & State
 ```
 src/features/core/
-├── store/useBirthdayStore.ts  (53 env variables & Zustand store)
+├── store/useBirthdayStore.ts  (environment settings & Zustand store)
 ├── models/familyTemplates.ts  (14 family template archetypes)
 └── theme/useDynamicTheme.ts   (Dynamic HSL/RGB CSS injection)
 ```

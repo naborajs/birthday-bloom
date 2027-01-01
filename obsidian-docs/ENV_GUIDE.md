@@ -42,7 +42,7 @@ To verify env is loaded:
 
 ---
 
-## Master Environment Variables Reference (All 53 Variables & Aliases)
+## Master Environment Variables Reference (All 56 Variables & Aliases)
 
 | Category | Primary Variable | Aliases / Accepted Forms | Type & Options | Default | Description |
 |---|---|---|---|---|---|
@@ -93,6 +93,8 @@ To verify env is loaded:
 | **Family** | `VITE_FAMILY_PRIVACY` | — | `public` \| `family` \| `private` | `family` | Content privacy rating. |
 | **Family** | `VITE_FAMILY_ALLOW_EXPORT` | — | boolean (`true` \| `false`) | `true` | Toggle memory card export and download. |
 | **Family** | `VITE_FAMILY_PROFILE_JSON` | — | JSON string | `null` | Advanced: Complete JSON string representing a `FamilyMemberProfile`. Overrides individual fields. |
+| **Telemetry** | `VITE_REPORT_SITE` | — | `yes` or `no` | `yes` | Set to `no` to exclude this deployment from counts. No telemetry request is sent only when both reporting flags are `no`. |
+| **Telemetry** | `VITE_REPORT_VISITORS` | — | `yes` or `no` | `yes` | Set to `no` to disable visitor reporting. No telemetry request is sent only when both reporting flags are `no`. |
 
 ---
 
@@ -244,7 +246,7 @@ VITE_PARTICLE_COUNT=10
 ## 🔍 Scope Boundaries
 
 ### What is Present:
-- 53-Variable Comprehensive Registry, Vite `VITE_` Invariant, Multi-Environment Hierarchy, Full Studio Configurator Modal.
+- 56-Variable Comprehensive Registry, Vite `VITE_` Invariant, Multi-Environment Hierarchy, Full Studio Configurator Modal.
 
 ### What is NOT Present:
 - Deployment-specific dashboard instructions for Vercel/Netlify (see [[deployment#Vercel-Deployment-Walkthrough|deployment]]), Internationalization font loading specifics (see [[setup-hindi|setup-hindi]], [[setup-bengali|setup-bengali]], [[setup-french|setup-french]]).

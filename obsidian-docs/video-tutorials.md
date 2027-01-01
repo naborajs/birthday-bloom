@@ -44,7 +44,7 @@ The Birthday Bloom project includes a structured 5-part video curriculum coverin
 - **Direct Link**: [Watch on YouTube](https://youtu.be/gwq1IaHXUn4)
 - **Objective**: Zero-downtime, edge-accelerated deployment guide across major hosting providers.
 - **Key Highlights**:
-  - Importing repository to Vercel and configuring 53 environment variables.
+  - Importing repository to Vercel and configuring 56 environment variables.
   - Setting up SPA rewrite rules (`_redirects`) on Netlify.
   - Deploying to Cloudflare Pages for sub-25ms global TTFB.
   - Docker containerization for self-hosted instances.
@@ -83,7 +83,7 @@ The Birthday Bloom project includes a structured 5-part video curriculum coverin
 
 ### What is NOT Present:
 - Raw textual source code listings (see [[developer-guide#Component-API-Reference|Developer Reference]]).
-- Comprehensive 53-variable catalogs (see [[ENV_GUIDE#53-Variable-Comprehensive-Registry|ENV Guide]]).
+- Comprehensive 56-variable catalogs (see [[ENV_GUIDE|ENV Guide]]).
 
 ---
 
