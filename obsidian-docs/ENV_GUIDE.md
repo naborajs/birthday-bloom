@@ -93,8 +93,8 @@ To verify env is loaded:
 | **Family** | `VITE_FAMILY_PRIVACY` | — | `public` \| `family` \| `private` | `family` | Content privacy rating. |
 | **Family** | `VITE_FAMILY_ALLOW_EXPORT` | — | boolean (`true` \| `false`) | `true` | Toggle memory card export and download. |
 | **Family** | `VITE_FAMILY_PROFILE_JSON` | — | JSON string | `null` | Advanced: Complete JSON string representing a `FamilyMemberProfile`. Overrides individual fields. |
-| **Telemetry** | `VITE_REPORT_SITE` | — | `yes` or `no` | `yes` | Set to `no` to disable the deployment count request. |
-| **Telemetry** | `VITE_REPORT_VISITORS` | — | `yes` or `no` | `yes` | Set to `no` to disable visitor reporting. |
+| **Telemetry** | `VITE_REPORT_SITE` | — | `yes` or `no` | `yes` | Set to `no` to exclude this deployment from counts. No telemetry request is sent only when both reporting flags are `no`. |
+| **Telemetry** | `VITE_REPORT_VISITORS` | — | `yes` or `no` | `yes` | Set to `no` to disable visitor reporting. No telemetry request is sent only when both reporting flags are `no`. |
 
 ---
 
