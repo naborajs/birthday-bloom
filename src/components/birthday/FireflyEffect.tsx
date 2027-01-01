@@ -20,7 +20,7 @@ export const FireflyEffect = ({ intensity = 15 }) => {
         duration: 4 + Math.random() * 2,
         size: 2 + Math.random() * 3,
     })), [intensity]);
-    return (<div className="fixed inset-0 pointer-events-none overflow-hidden">
+    return (<div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden">
       {fireflies.map((firefly) => (<motion.div key={firefly.id} className="absolute rounded-full" style={{
                 left: `${firefly.x}%`,
                 top: `${firefly.y}%`,

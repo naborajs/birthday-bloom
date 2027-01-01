@@ -49,7 +49,7 @@ export const FloatingElements = () => {
     }, [emojiKit.floating, relationship, gender, isMobile]);
 
     return (
-        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
             {/* Ambient Bokeh Aura (Zero-Filter Radial Gradient) */}
             <div className="absolute inset-0 opacity-[0.12]">
                 <div

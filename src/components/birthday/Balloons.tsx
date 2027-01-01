@@ -39,7 +39,7 @@ export const Balloons = ({ count = 20 }: {
             rotate: Math.random() * 20 - 10,
         })));
     }, [activeCount, colors]);
-    return (<div className="fixed inset-0 pointer-events-none overflow-hidden z-0" style={{ perspective: "1000px" }}>
+    return (<div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden z-0" style={{ perspective: "1000px" }}>
       {balloons.map((b) => (<div key={b.id} className="absolute bottom-[-150px] animate-balloon-rise" style={{
                 left: `${b.x}%`,
                 animationDuration: `${b.duration}s`,
