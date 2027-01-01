@@ -79,7 +79,7 @@ describe("Interactive Features: EnvelopeLetterScene and BalloonPopGame", () => {
     describe("EnvelopeLetterScene", () => {
         it("renders initial closed envelope state with wax seal and title", () => {
             render(<EnvelopeLetterScene autoOpen={false} />);
-            expect(screen.getByText(/Meanwhile the surprise/i)).toBeInTheDocument();
+            expect(screen.getByText(/Meanwhile, a little surprise/i)).toBeInTheDocument();
             expect(screen.getByText(/Tap to open letter/i)).toBeInTheDocument();
         });
 

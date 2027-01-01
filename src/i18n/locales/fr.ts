@@ -35,7 +35,7 @@ export const frTranslations: TranslationSchema = {
     intro: {
         thisIsForYou: "Ceci est tout spécialement pour vous...",
         happyBirthday: "Joyeux Anniversaire !",
-        hopeYouFeltHeartbeat: "J'espère que vous avez ressenti tout l'amour derrière chaque animation...",
+        hopeYouFeltHeartbeat: "J'espère que tu as ressenti tout l'amour derrière chaque animation...",
         todayTomorrowAlways: "Tu es mon présent, mon avenir et mon toujours ✨",
         loveInfinitely: "Joyeux Anniversaire, je t'aime à l'infini ! 💖",
         cakeChaosNoRegrets: "Que cette journée soit remplie de gâteau, de rires et de bonheur !",

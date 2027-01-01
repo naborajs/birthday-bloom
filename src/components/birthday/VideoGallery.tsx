@@ -251,7 +251,7 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
                         <Video size={18} className="text-primary animate-pulse" />
                         <span>
                             {isFrench
-                                ? "Nos Mémoires en Cours d'Écriture 🎬"
+                                ? "Nos Souvenirs en Cours d'Écriture 🎬"
                                 : isBengali
                                     ? "স্মৃতি তৈরির এক নতুন সূচনা 🎬"
                                     : isHindi

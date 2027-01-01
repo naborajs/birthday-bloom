@@ -100,7 +100,7 @@ export const CakeCutting = () => {
 
         if (isFrench) {
             if (relationship === 'partner') return [
-                { text: `Mon ${isMale ? 'Prince' : isFemale ? 'Princesse' : 'Amour'}...`, animation: "zoom-in" as const },
+                { text: `${isFemale ? 'Ma Princesse' : isMale ? 'Mon Prince' : 'Mon Amour'}...`, animation: "zoom-in" as const },
                 { text: signatureTemplateQuote || "Fais un vœu pour notre bel avenir...", animation: "float" as const },
                 { text: "Je t'aime jusqu'aux étoiles et au-delà", animation: "pop-out" as const },
                 { text: t('cake.happyBirthdayLove'), animation: "typewriter-burst" as const },
@@ -152,7 +152,7 @@ export const CakeCutting = () => {
 
         if (isHindi) {
             if (relationship === 'partner') return [
-                { text: `मेरे ${isMale ? 'राजा' : isFemale ? 'रानी' : 'हमसफ़र'}...`, animation: "zoom-in" as const },
+                { text: `${isFemale ? 'मेरी रानी' : isMale ? 'मेरे राजा' : 'मेरे हमसफ़र'}...`, animation: "zoom-in" as const },
                 { text: signatureTemplateQuote || "हमारे खूबसूरत भविष्य के लिए एक दुआ मांगें...", animation: "float" as const },
                 { text: "मैं आपसे बेपनाह प्यार करता/करती हूँ", animation: "pop-out" as const },
                 { text: t('cake.happyBirthdayLove'), animation: "typewriter-burst" as const },
@@ -168,7 +168,7 @@ export const CakeCutting = () => {
             ];
             
             return [
-                { text: `हमारे सबसे प्यारे ${isMale ? 'राजा' : isFemale ? 'रानी' : 'इंसान'} के लिए...`, animation: "zoom-in" as const },
+                { text: `${isFemale ? 'हमारी सबसे प्यारी रानी' : isMale ? 'हमारे सबसे प्यारे राजा' : 'हमारे सबसे प्यारे इंसान'} के लिए...`, animation: "zoom-in" as const },
                 { text: signatureTemplateQuote || t('cake.cherishEveryDay'), animation: "pop-out" as const },
                 { text: t('cake.maySmilesBrighten'), animation: "stagger-up" as const },
                 { text: `${t('common.happyBirthday')}!`, animation: "typewriter-burst" as const },

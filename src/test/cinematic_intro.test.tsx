@@ -92,4 +92,18 @@ describe("CinematicIntro", () => {
         fireEvent.click(screen.getByRole("button", { name: /continue celebration/i }));
         expect(screen.queryByRole("button", { name: /continue celebration/i })).toBeNull();
     });
+
+    it.each([
+        { language: "en", ordinals: ["1st", "2nd", "3rd", "11th", "21st"], noun: "magical year" },
+        { language: "fr", ordinals: ["1re", "2e", "3e", "11e", "21e"], noun: "année" },
+        { language: "hi", ordinals: ["पहले", "दूसरे", "तीसरे", "11वें", "21वें"], noun: "खूबसूरत साल" },
+    ] as const)("writes the age as a correct ordinal in $language", ({ language, ordinals, noun }) => {
+        [1, 2, 3, 11, 21].forEach((age, index) => {
+            setConfig({ language, relationship: "friend", name: "Aria", age, animationSpeed: "fast" });
+            const { container, unmount } = render(<CinematicIntro onComplete={vi.fn()} />);
+            advance(19_000);
+            expect(container.textContent).toContain(`${ordinals[index]} ${noun}`);
+            unmount();
+        });
+    });
 });

@@ -95,7 +95,7 @@ describe("Tier 1: Feature Coverage (Opaque-Box Requirement Verification)", () =>
     it("1.2: Friend templates generate banter, camaraderie, and legendary tributes", () => {
       const friendFriendly = getHighlySpecificLetter("Chloe", "friend", "female", [], "en", "Zoe");
       expect(friendFriendly).toContain("Chloe");
-      expect(friendFriendly).toContain("Unbiological Sister");
+      expect(friendFriendly).toContain("Chosen Sister");
       expect(friendFriendly).toContain("3 AM");
 
       const friendLegend = getHighlySpecificLetter("Dave", "friend", "male", [], "en", "Sam");
@@ -105,7 +105,7 @@ describe("Tier 1: Feature Coverage (Opaque-Box Requirement Verification)", () =>
 
       const friendOther = getHighlySpecificLetter("Aria", "friend", "other", [], "en", "Leo");
       expect(friendOther).toContain("Aria");
-      expect(friendOther).toContain("Unbiological Sister");
+      expect(friendOther).toContain("Chosen Sister");
       expect(friendOther).not.toContain("Radiant Soul");
     });
 
