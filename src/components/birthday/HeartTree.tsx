@@ -8,7 +8,7 @@ import { BENGALI_SPECIAL_QUOTES } from "@/config/bengaliTemplates";
 import { FRENCH_SPECIAL_QUOTES } from "@/config/frenchTemplates";
 import { useTranslation } from "@/i18n";
 import { useTimers } from "@/hooks/use-timers";
-import { isRealImageUrl, normalizeImageUrl } from "@/utils/mediaUtils";
+import { getGoogleDriveThumbnailUrl, isRealImageUrl, normalizeImageUrl } from "@/utils/mediaUtils";
 
 interface HeartTreeProps { delay?: number; }
 
@@ -79,13 +79,20 @@ const TreeSparks = ({ count, color }: { count: number; color: string }) => {
         duration: 3 + Math.random() * 4, delay: Math.random() * 5,
     })), [count]);
     return (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
             {sparks.map((s) => (
-                <motion.div key={s.id} initial={{ y: 0, opacity: 0 }}
-                    animate={{ y: -80, opacity: [0, 0.6, 0] }}
-                    transition={{ duration: s.duration, repeat: Infinity, delay: s.delay }}
+                <div
+                    key={s.id}
                     className="absolute rounded-full"
-                    style={{ width: s.size, height: s.size, left: `${s.left}%`, bottom: `${s.bottom}%`, background: color, boxShadow: `0 0 10px ${color}` }} />
+                    style={{
+                        width: s.size,
+                        height: s.size,
+                        left: `${s.left}%`,
+                        bottom: `${s.bottom}%`,
+                        background: color,
+                        animation: `firefly-float ${s.duration}s ease-in-out ${s.delay}s infinite`,
+                    }}
+                />
             ))}
         </div>
     );
@@ -133,8 +140,8 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
     const primaryColor = config.favoriteColor || 'hsl(330, 90%, 75%)';
     const { playPop } = useSoundManager();
 
+    const [isOffscreen, setIsOffscreen] = useState(false);
     useEffect(() => {
-        if (isInView) return undefined;
         const el = containerRef.current;
         if (!el || typeof IntersectionObserver === "undefined") {
             setIsInView(true);
@@ -142,16 +149,17 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
         }
         const observer = new IntersectionObserver(
             (entries) => {
-                if (entries.some((entry) => entry.isIntersecting)) {
+                const visible = entries.some((entry) => entry.isIntersecting);
+                setIsOffscreen(!visible);
+                if (visible) {
                     setIsInView(true);
-                    observer.disconnect();
                 }
             },
             { rootMargin: "200px" }
         );
         observer.observe(el);
         return () => observer.disconnect();
-    }, [isInView]);
+    }, []);
 
     const quotesPool = useMemo(() => {
         const resolveFromMap = (map: typeof SPECIAL_QUOTES) => {
@@ -237,7 +245,7 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
     };
 
     return (
-        <div ref={containerRef} className="relative w-full max-w-[500px] mx-auto mb-20">
+        <div ref={containerRef} className={`relative w-full max-w-[500px] mx-auto mb-20 ${isOffscreen ? "bb-offscreen-paused" : ""}`}>
             <div style={{
                 borderRadius: 20,
                 background: "rgba(255,255,255,0.05)",
@@ -359,7 +367,7 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
                                     {hasPhoto ? (
                                         <g>
                                             <rect x="-14" y="-14" width="28" height="32" fill="white" rx="2" />
-                                            <image href={validPhotos[i % validPhotos.length]} x="-12" y="-12" width="24" height="24" preserveAspectRatio="xMidYMid slice" />
+                                            <image href={getGoogleDriveThumbnailUrl(validPhotos[i % validPhotos.length], 128) || validPhotos[i % validPhotos.length]} x="-12" y="-12" width="24" height="24" preserveAspectRatio="xMidYMid slice" />
                                         </g>
                                     ) : (
                                         <g>
