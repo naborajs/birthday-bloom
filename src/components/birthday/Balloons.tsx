@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useId } from "react";
+import { useMemo, useId } from "react";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useIsMobile } from "@/hooks/use-mobile";
 interface Balloon {
@@ -14,7 +14,6 @@ export const Balloons = ({ count = 20 }: {
     count?: number;
 }) => {
     const uid = useId().replace(/:/g, "");
-    const [balloons, setBalloons] = useState<Balloon[]>([]);
     const { config } = useBirthdayStore();
     const { relationship, reducedMotion } = config;
     const isMobile = useIsMobile();
@@ -28,17 +27,15 @@ export const Balloons = ({ count = 20 }: {
             return ["hsl(200, 90%, 60%)", "hsl(160, 80%, 50%)", "hsl(270, 70%, 65%)", "hsl(330, 90%, 60%)"];
         return ["hsl(30, 90%, 65%)", "hsl(45, 100%, 60%)", "hsl(20, 80%, 70%)", "hsl(200, 70%, 75%)"];
     }, [relationship]);
-    useEffect(() => {
-        setBalloons(Array.from({ length: activeCount }, (_, i) => ({
-            id: i,
-            x: Math.random() * 100,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            delay: Math.random() * 10,
-            duration: 15 + Math.random() * 10,
-            size: 40 + Math.random() * 30,
-            rotate: Math.random() * 20 - 10,
-        })));
-    }, [activeCount, colors]);
+    const balloons = useMemo<Balloon[]>(() => Array.from({ length: activeCount }, (_, i) => ({
+        id: i,
+        x: Math.random() * 100,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        delay: Math.random() * 10,
+        duration: 15 + Math.random() * 10,
+        size: 40 + Math.random() * 30,
+        rotate: Math.random() * 20 - 10,
+    })), [activeCount, colors]);
     return (<div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden z-0" style={{ perspective: "1000px" }}>
       {balloons.map((b) => (<div key={b.id} className="absolute bottom-[-150px] animate-balloon-rise" style={{
                 left: `${b.x}%`,
@@ -46,7 +43,7 @@ export const Balloons = ({ count = 20 }: {
                 animationDelay: `${b.delay}s`,
                 transform: `rotate(${b.rotate}deg)`,
             }}>
-          <svg width={b.size} height={b.size * 1.6} viewBox="0 0 50 80" className="drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]">
+          <svg width={b.size} height={b.size * 1.6} viewBox="0 0 50 80">
             <defs>
               <radialGradient id={`${uid}-grad-${b.id}`} cx="30%" cy="30%" r="50%">
                 <stop offset="0%" stopColor="white" stopOpacity="0.4"/>
@@ -63,7 +60,7 @@ export const Balloons = ({ count = 20 }: {
             <polygon points="22,48 25,54 28,48" fill={b.color} opacity="0.8"/>
             
             
-            <path d="M25,54 Q20,65 25,80" stroke="rgba(255,255,255,0.2)" fill="none" strokeWidth="1.5" className="animate-pulse"/>
+            <path d="M25,54 Q20,65 25,80" stroke="rgba(255,255,255,0.2)" fill="none" strokeWidth="1.5"/>
           </svg>
         </div>))}
     </div>);

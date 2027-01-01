@@ -294,7 +294,7 @@ export const PhotoGallery = () => {
 
               
               <motion.div style={{ x, y }} className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <div className="w-24 h-24 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white font-black uppercase tracking-widest text-xs">
+                <div className="w-24 h-24 rounded-full bg-black/55 border border-white/30 flex items-center justify-center text-white font-black uppercase tracking-widest text-xs">
                   {t('memories.viewLarge')}
                 </div>
               </motion.div>

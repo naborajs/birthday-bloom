@@ -1,29 +1,39 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, lazy, Suspense } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTimers } from "@/hooks/use-timers";
 import { useConfetti } from "./Confetti";
 import { Balloons } from "./Balloons";
 import { Sparkles } from "./Sparkles";
-import { PhotoGallery } from "./PhotoGallery";
 import { Modal } from "./Modal";
 import { HeartProgression } from "./HeartProgression";
 import { TypeWriter } from "./TypeWriter";
 import { useSoundManager } from "./SoundManager";
-import { CakeCutting } from "./CakeCutting";
-import { HeartTree } from "./HeartTree";
-import { BirthdayQuiz } from "./BirthdayQuiz";
-import { FinalSurprise } from "./FinalSurprise";
-import { VideoGallery } from "./VideoGallery";
-import { ShareCelebrationModal } from "./ShareCelebrationModal";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useTranslation } from "@/i18n";
 import { Car, Trophy, Share2 } from "lucide-react";
-import { BalloonPopGame } from "./BalloonPopGame";
-import { EnvelopeLetterScene } from "./EnvelopeLetterScene";
-import { WishDeck } from "./WishDeck";
 import { SoundToggle } from "./SoundToggle";
 import { getTemplateEmojiKit, normalizeToEmoji } from "@/config/emojiKits";
+
+const PhotoGallery = lazy(() => import("./PhotoGallery").then((m) => ({ default: m.PhotoGallery })));
+const BalloonPopGame = lazy(() => import("./BalloonPopGame").then((m) => ({ default: m.BalloonPopGame })));
+const CakeCutting = lazy(() => import("./CakeCutting").then((m) => ({ default: m.CakeCutting })));
+const EnvelopeLetterScene = lazy(() => import("./EnvelopeLetterScene").then((m) => ({ default: m.EnvelopeLetterScene })));
+const BirthdayQuiz = lazy(() => import("./BirthdayQuiz").then((m) => ({ default: m.BirthdayQuiz })));
+const WishDeck = lazy(() => import("./WishDeck").then((m) => ({ default: m.WishDeck })));
+const HeartTree = lazy(() => import("./HeartTree").then((m) => ({ default: m.HeartTree })));
+const VideoGallery = lazy(() => import("./VideoGallery").then((m) => ({ default: m.VideoGallery })));
+const FinalSurprise = lazy(() => import("./FinalSurprise").then((m) => ({ default: m.FinalSurprise })));
+const ShareCelebrationModal = lazy(() => import("./ShareCelebrationModal").then((m) => ({ default: m.ShareCelebrationModal })));
+
+const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.2, delayChildren: 0.5 } },
+};
+const itemVariants = {
+    hidden: { y: 30, opacity: 0 },
+    visible: { y: 0, opacity: 1, transition: { duration: 0.8, ease: "easeOut" as const } },
+};
 
 const MAX_FLOATING_EMOJIS = 12;
 const FLOATING_EMOJI_DURATION_S = 2.5;
@@ -146,14 +156,6 @@ export const MainBirthday = () => {
         }
         setCakeClicks(cakeClicksRef.current);
     };
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: { opacity: 1, transition: { staggerChildren: 0.2, delayChildren: 0.5 } },
-    };
-    const itemVariants = {
-        hidden: { y: 30, opacity: 0 },
-        visible: { y: 0, opacity: 1, transition: { duration: 0.8, ease: "easeOut" as const } },
-    };
     const sparkleCount = isMobile ? 4 : 6;
     const balloonCount = isMobile ? 4 : 6;
     return (<div onMouseMove={shouldAnimate ? handleMouseMove : undefined} className={`min-h-screen transition-opacity duration-1000 w-full max-w-[100vw] overflow-x-hidden ${visible ? "opacity-100" : "opacity-0"} ${megaSurprise ? "animate-screen-shake" : ""}`} style={{ background: 'transparent' }}>
@@ -216,21 +218,21 @@ export const MainBirthday = () => {
       
       
 
-      {config.showPhotoSection && <PhotoGallery />}
+      {config.showPhotoSection && <div className="bb-lazy-section"><Suspense fallback={null}><PhotoGallery /></Suspense></div>}
 
       {/* Interactive Pop The Balloons Mini-Game */}
-      <BalloonPopGame />
+      <div className="bb-lazy-section"><Suspense fallback={null}><BalloonPopGame /></Suspense></div>
 
-      {config.showCakeSection && (<section id="cake-section" className="relative z-20 px-4 pb-16 sm:pb-32">
+      {config.showCakeSection && (<section id="cake-section" className="relative z-20 px-4 pb-16 sm:pb-32 bb-lazy-section">
         <motion.div initial={{ opacity: 0, y: 100 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px" }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} className="text-center">
-          <CakeCutting />
+          <Suspense fallback={null}><CakeCutting /></Suspense>
         </motion.div>
       </section>)}
 
       {/* Interactive 3D Opening Envelope & Love Letter Section */}
-      <section className="relative z-20 flex justify-center px-4 pb-32 pt-8">
+      <section className="relative z-20 flex justify-center px-4 pb-32 pt-8 bb-lazy-section">
         <div className="max-w-4xl w-full">
-          <EnvelopeLetterScene />
+          <Suspense fallback={null}><EnvelopeLetterScene /></Suspense>
         </div>
       </section>
 
@@ -247,11 +249,11 @@ export const MainBirthday = () => {
           </motion.div>
         </div>)}
 
-      {config.showQuizSection && <BirthdayQuiz />}
+      {config.showQuizSection && <div className="bb-lazy-section"><Suspense fallback={null}><BirthdayQuiz /></Suspense></div>}
 
       
       {/* Tinder-Style Wishes Deck */}
-      <WishDeck />
+      <div className="bb-lazy-section"><Suspense fallback={null}><WishDeck /></Suspense></div>
 
       {config.showGiftSection && <section className="relative z-20 px-4 pb-20">
         <div className="max-w-6xl mx-auto">
@@ -334,13 +336,13 @@ export const MainBirthday = () => {
           </motion.button>))}
       </section>
 
-      {config.showHeartTreeSection && <HeartTree delay={500}/>}
+      {config.showHeartTreeSection && <div className="bb-lazy-section"><Suspense fallback={null}><HeartTree delay={500}/></Suspense></div>}
       
-      {config.showVideoSection && <VideoGallery />}
+      {config.showVideoSection && <div className="bb-lazy-section"><Suspense fallback={null}><VideoGallery /></Suspense></div>}
 
       
 
-      {config.showFinalSurprise && <FinalSurprise />}
+      {config.showFinalSurprise && <div className="bb-lazy-section"><Suspense fallback={null}><FinalSurprise /></Suspense></div>}
 
       <footer className="relative z-20 text-center py-20 bg-gradient-to-t from-black/60 to-transparent w-full">
         <div className="flex items-center justify-center gap-2 mb-4">
@@ -369,6 +371,10 @@ export const MainBirthday = () => {
         </p>
       </footer>
 
-      <ShareCelebrationModal isOpen={shareOpen} onClose={() => setShareOpen(false)} />
+      {shareOpen && (
+        <Suspense fallback={null}>
+          <ShareCelebrationModal isOpen={shareOpen} onClose={() => setShareOpen(false)} />
+        </Suspense>
+      )}
     </div>);
 };

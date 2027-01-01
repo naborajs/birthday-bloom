@@ -40,7 +40,7 @@ const CakeCard = ({ cake, onSelect }: {
             }}
         >
             <div className="relative w-full aspect-square rounded-2xl overflow-hidden mb-2">
-                <img src={cake.image} alt={displayName} className={`w-full h-full object-cover transition-transform duration-700 ${!isMobile ? "group-hover:scale-110" : ""}`} />
+                <img src={cake.image} alt={displayName} loading="lazy" decoding="async" className={`w-full h-full object-cover transition-transform duration-700 ${!isMobile ? "group-hover:scale-110" : ""}`} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60" />
                 <div className="absolute bottom-3 right-3 text-3xl drop-shadow-2xl">
                     {cake.emoji}

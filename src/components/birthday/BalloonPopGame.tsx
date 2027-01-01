@@ -130,29 +130,42 @@ export const BalloonPopGame = () => {
         playPop();
     };
 
+    const sectionRef = useRef<HTMLElement | null>(null);
+    const [isOffscreen, setIsOffscreen] = useState(false);
+
+    useEffect(() => {
+        const el = sectionRef.current;
+        if (!el || typeof IntersectionObserver === "undefined") return undefined;
+        const observer = new IntersectionObserver(
+            (entries) => setIsOffscreen(!entries[0]?.isIntersecting),
+            { rootMargin: "150px" }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
     return (
-        <section className="relative z-20 py-20 px-4 max-w-5xl mx-auto w-full select-none">
+        <section ref={sectionRef} className={`relative z-20 py-20 px-4 max-w-5xl mx-auto w-full select-none ${isOffscreen ? "bb-offscreen-paused" : ""}`}>
             {/* Top Hanging Fairy Lights String */}
-            <div className="absolute top-0 left-0 right-0 overflow-hidden flex justify-center gap-4 sm:gap-6 pointer-events-none opacity-90 py-2">
+            <div className="absolute top-0 left-0 right-0 overflow-hidden flex justify-center gap-4 sm:gap-6 pointer-events-none opacity-90 py-2" aria-hidden="true">
                 {Array.from({ length: isMobile ? 14 : 22 }).map((_, i) => {
                     const colors = ["#FF4D6D", "#FDCB6E", "#00CEC9", "#6C5CE7", "#00B894", "#E84393"];
                     const color = colors[i % colors.length];
                     return (
-                        <motion.div
+                        <div
                             key={i}
-                            animate={{ opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9] }}
-                            transition={{ duration: 1.8 + (i % 4) * 0.4, repeat: Infinity, ease: "easeInOut" }}
-                            className="flex flex-col items-center"
+                            className="flex flex-col items-center animate-fairy-twinkle"
+                            style={{ animationDuration: `${1.8 + (i % 4) * 0.4}s`, animationDelay: `${(i % 5) * 0.25}s` }}
                         >
                             <div className="w-1 h-3 bg-white/20" />
                             <div
-                                className="w-3 h-4 sm:w-4 sm:h-5 rounded-full shadow-[0_0_12px]"
+                                className="w-3 h-4 sm:w-4 sm:h-5 rounded-full"
                                 style={{
                                     backgroundColor: color,
-                                    boxShadow: `0 0 12px ${color}, 0 0 20px ${color}80`,
+                                    boxShadow: `0 0 8px ${color}`,
                                 }}
                             />
-                        </motion.div>
+                        </div>
                     );
                 })}
             </div>

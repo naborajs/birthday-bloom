@@ -36,9 +36,10 @@ export const KineticText = ({ text, animation, className = "", style, delay = 0,
         });
     }, [text]);
 
-    const totalCount = useMemo(() => {
-        return splitGraphemes(text).length;
-    }, [text]);
+    const totalCount = useMemo(
+        () => wordTokens.reduce((sum, token) => sum + (token.isSpace ? 1 : token.items.length), 0),
+        [wordTokens]
+    );
 
     useEffect(() => {
         if (started)

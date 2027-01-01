@@ -80,7 +80,7 @@ export const FinalSurprise = () => {
                       }
                       imgEl.style.opacity = '0.35';
                     }}
-                    className={`w-full h-full object-cover rounded-2xl transition-all duration-700 ${isMobile ? "" : "grayscale group-hover:grayscale-0"}`}
+                    className="w-full h-full object-cover rounded-2xl transition-transform duration-700"
                   />
                 ) : (<div className="w-full h-full flex items-center justify-center bg-white/5 rounded-2xl">
                     <Camera size={48} className="text-white/10"/>
@@ -144,8 +144,9 @@ export const FinalSurprise = () => {
         )}
 
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mt-28 text-center space-y-12 pb-40">
-          <motion.div animate={isMobile ? { scale: [1, 1.05, 1], rotate: [0, 0, 0] } : { scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }} transition={{ duration: isMobile ? 6 : 4, repeat: Infinity, ease: "easeInOut" }} className="inline-block">
-            <Heart size={80} fill={primaryColor} className="text-primary drop-shadow-[0_0_30px_var(--color-primary)]"/>
+          <motion.div animate={isMobile ? { scale: [1, 1.05, 1], rotate: [0, 0, 0] } : { scale: [1, 1.15, 1], rotate: [0, 8, -8, 0] }} transition={{ duration: isMobile ? 6 : 4, repeat: Infinity, ease: "easeInOut" }} className="relative inline-block">
+            <div className="absolute -inset-6 rounded-full pointer-events-none opacity-45" style={{ background: `radial-gradient(circle, ${primaryColor} 0%, transparent 70%)` }} aria-hidden="true"/>
+            <Heart size={80} fill={primaryColor} className="relative text-primary"/>
           </motion.div>
           <div className="space-y-6">
             <h2 className="font-display text-4xl md:text-7xl font-black tracking-tight leading-tight">

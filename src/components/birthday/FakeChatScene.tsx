@@ -1246,7 +1246,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
                                 animate={{ height: "auto", opacity: 1 }}
                                 exit={{ height: 0, opacity: 0 }}
                                 transition={{ duration: 0.28, ease: "easeInOut" }}
-                                className="relative z-20 bg-[#120310]/[0.98] sm:backdrop-blur-md border-t border-white/[0.08] px-1.5 pt-1.5 pb-1.5 select-none shrink-0 overflow-hidden"
+                                className="relative z-20 bg-[#120310]/[0.98] border-t border-white/[0.08] px-1.5 pt-1.5 pb-1.5 select-none shrink-0 overflow-hidden"
                             >
                                 <KeypadKeys
                                     typing={typing}

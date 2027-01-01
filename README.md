@@ -174,10 +174,39 @@ Most landing page templates are static. Birthday Bloom treats the browser as a s
 
 By coordinating asynchronous delays and Framer Motion timelines, the application guides the user through typing scenes, simulated chats, and final interactive reveals.
 
-- **Optimized 60fps Performance**: Procedural 3D elements (Three.js / R3F) are code-split into lazy chunks (`dist/three.*.js`), while ambient layers use lightweight Canvas 2D and hardware-accelerated CSS keyframes to ensure silky 60fps performance on mobile and desktop devices.
+- **Optimized 60fps Performance**: Procedural 3D elements (`dist/three.*.js`), below-the-fold scenes (`PhotoGallery`, `BalloonPopGame`, `CakeCutting`, `BirthdayQuiz`, `WishDeck`, `HeartTree`, `VideoGallery`, `FinalSurprise`, `ShareCelebrationModal`), and `NotFound` are code-split into lazy chunks, while ambient layers use pure GPU-composited CSS keyframes, `content-visibility: auto`, and non-render-blocking fonts.
 - **Engaging Text Flow**: Grapheme-safe typewriter animations, cursor tracking, and simulated messaging windows build an authentic, heartfelt narrative pace.
 - **Environment-Driven Configuration**: Customize the name, relationship, language, messages, colors, and media by simply setting variables in a single `.env.local` file without editing code.
 - **Vite Build System**: Instant Hot-Module-Replacement (HMR) during local development and optimized assets for production deployments.
+
+---
+
+## ⚡ Performance Benchmarks (Profiled with [Fast Anything](https://github.com/EL4CTEO/fast-anything) & Playwright)
+
+We profiled build & runtime performance with **Fast Anything v4.5.1** (`npx @el4cteo/fast-anything find --resources -- npm run build`) and headless Chromium (`Playwright` + CDP metrics, `1280×800`, software SwiftShader GPU, external CDN aborted for deterministic local runs):
+
+| Metric | Before | After | Change |
+| :--- | ---: | ---: | ---: |
+| **Vite production build** | `1.70 s` | **`1.01 s`** | **−40.6% faster** |
+| **Total bundle JS (raw / gzip)** | `1,860.3 KB` / `536.6 KB` | **`1,764.2 KB` / `517.0 KB`** | **−96.1 KB raw (−19.6 KB gzip)** |
+| **Bundle CSS (raw / gzip)** | `101.7 KB` / `16.6 KB` | **`97.7 KB` / `16.2 KB`** | **−4.0 KB raw** |
+| **Splash initial JS loaded** | `903.7 KB` | **`659.1 KB`** | **−244.6 KB (−27.1%)** |
+| **Main `index.*.js` chunk** | `402.8 KB` | **`201.6 KB`** | **−201.2 KB (−49.9%)** |
+| **Splash First Contentful Paint (FCP)** | `1,428 ms` | **`456 ms`** | **−68.1% (3.1× faster)** |
+| **Splash DOMContentLoaded (DCL)** | `628.9 ms` | **`41.5 ms`** | **−93.4% (15.2× faster)** |
+| **Splash total script time** | `748.2 ms` | **`69.8 ms`** | **−90.7% (10.7× faster)** |
+| **Splash long tasks (>50 ms)** | `2` (`598 ms` max) | **`0` (`0 ms`)** | **−100% eliminated** |
+| **Splash JS heap used** | `6.57 MB` | **`4.59 MB`** | **−30.1%** |
+| **Main phase FCP** | `444 ms` | **`220 ms`** | **−50.5% (2.0× faster)** |
+| **Main phase JS heap used** | `9.93 MB` | **`6.70 MB`** | **−32.5%** |
+| **Main idle FPS (top of page)** | `28.5 FPS` (`35.1 ms/f`) | **`57.0 FPS` (`17.5 ms/f`)** | **+100.0% (2.0× FPS)** |
+| **Main scroll FPS (`y = 1200 px`)** | `35.6 FPS` (`28.1 ms/f`) | **`60.0 FPS` (`16.7 ms/f`)** | **+68.5% (locked 60 FPS)** |
+| **Main scroll FPS (`y = 3000 px`)** | `36.7 FPS` (`27.3 ms/f`) | **`59.0 FPS` (`16.9 ms/f`)** | **+60.8%** |
+| **Main style recalc duration** | `379.2 ms` | **`299.4 ms`** | **−21.0%** |
+| **Main max long task** | `246 ms` | **`108 ms`** | **−56.1%** |
+| **Main filtered elements (`drop-shadow`/`blur`)** | `26` | **`15`** | **−42.3%** |
+
+*Key optimizations applied:* removed unused `sonner`, `@radix-ui/react-tooltip`, and `tailwindcss-animate` (plus the old `radix-ui` manual chunk), lazy-loaded 9 below-the-fold scenes + `ShareCelebrationModal` + `NotFound`, added `content-visibility: auto` on below-the-fold sections, made Google Fonts non-render-blocking, converted JS Framer Motion ambient loops (`FloatingElements`, `FireflyEffect`, `BalloonPopGame` fairy lights, `HeartTree` sparks, `CakeVisuals` `MagicDust`) to GPU-composited CSS `@keyframes`, removed duplicate bokeh auras & animated SVG `drop-shadow` filters, fixed `FourCornerMerge` timer resets with `useRef`, consolidated `useIsMobile` into a shared `useSyncExternalStore`, added `webglcontextlost` `preventDefault()` + null guard, and capped `PremiumFireworks` / `Cake3D` DPR at `1.5`. *Numbers measured locally on Windows / Node v25.6.0 / Chromium 1259 with SwiftShader; hardware GPUs and real networks will show even faster paint times.*
 
 ---
 

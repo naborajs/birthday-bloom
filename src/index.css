@@ -213,8 +213,39 @@
 }
 
 .animate-gradient-shift {
-  background-size: 400% 400%;
-  animation: gradient-shift 8s ease infinite;
+  background-size: 200% 200%;
+  background-position: 50% 50%;
+}
+
+.bb-lazy-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+
+@keyframes fairy-twinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+.animate-fairy-twinkle {
+  animation: fairy-twinkle 2.2s ease-in-out infinite;
+}
+
+@keyframes firefly-float {
+  0%, 100% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+  25% { opacity: 1; transform: translate3d(24px, -90px, 0) scale(1); }
+  65% { opacity: 0.9; transform: translate3d(-20px, -195px, 0) scale(0.95); }
+  100% { opacity: 0; transform: translate3d(0, -300px, 0) scale(0.4); }
+}
+
+@keyframes floating-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  33% { transform: translate3d(16px, -20px, 0) rotate(10deg); }
+  66% { transform: translate3d(-12px, -8px, 0) rotate(-10deg); }
+}
+
+.bb-offscreen-paused * {
+  animation-play-state: paused !important;
 }
 
 .font-display {

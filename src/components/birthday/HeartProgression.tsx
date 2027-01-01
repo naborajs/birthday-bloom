@@ -28,7 +28,7 @@ const HeartSVG = ({ stage, glowing }: {
         "M50,20 C25,45 40,75 100,120",
     ];
     const visiblePaths = segments.slice(0, stage);
-    return (<svg viewBox="0 0 200 140" className="w-full h-full" style={{ filter: glowing ? "drop-shadow(0 0 30px hsl(330, 85%, 60%)) drop-shadow(0 0 60px hsl(330, 85%, 50%))" : "drop-shadow(0 0 10px hsl(330, 85%, 60%, 0.3))" }}>
+    return (<svg viewBox="0 0 200 140" className="w-full h-full">
       <defs>
         <linearGradient id={heartGradId} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="hsl(330, 85%, 65%)"/>
@@ -76,14 +76,16 @@ const FourCornerMerge = ({ onDone }: {
             : isHindi
                 ? `आपसे बहुत प्यार करते हैं ${name || 'प्रिय'}`
                 : `Love You Dear ${name || 'One'}`;
+    const onDoneRef = useRef(onDone);
+    onDoneRef.current = onDone;
     useEffect(() => {
         const t1 = setTimeout(() => setPhase("merging"), 100);
         const t2 = setTimeout(() => setPhase("merged"), 1800);
         const t3 = setTimeout(() => setPhase("pop"), 3200);
         const t4 = setTimeout(() => setPhase("text"), 4000);
-        const t5 = setTimeout(() => onDone(), 6500);
+        const t5 = setTimeout(() => onDoneRef.current(), 6500);
         return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); clearTimeout(t5); };
-    }, [onDone]);
+    }, []);
     const corners = useMemo(() => [
         { id: "tl", start: { x: "-60vw", y: "-60vh", rotate: -45 }, dx: -0.6, dy: -0.6, color: "hsl(330, 85%, 65%)" },
         { id: "tr", start: { x: "60vw", y: "-60vh", rotate: 45 }, dx: 0.6, dy: -0.6, color: "hsl(350, 80%, 60%)" },
@@ -244,9 +246,7 @@ const FourCornerMerge = ({ onDone }: {
               <path d={HeartPath} fill={c.color}/>
             </svg>))}
           
-          <svg viewBox="0 0 20 18" className="relative w-12 h-12 md:w-16 md:h-16" style={{
-                filter: `drop-shadow(0 0 18px ${c.color})`,
-            }}>
+          <svg viewBox="0 0 20 18" className="relative w-12 h-12 md:w-16 md:h-16">
             <path d={HeartPath} fill={c.color}/>
           </svg>
         </div>))}
@@ -254,7 +254,7 @@ const FourCornerMerge = ({ onDone }: {
       
       {isMerged && (<div className="relative z-20 transition-all duration-700" style={{ transform: isPopped ? "scale(0.82)" : "scale(1)" }}>
           <div className="animate-subtle-float">
-            <svg viewBox="0 0 200 165" className="w-28 h-24 md:w-40 md:h-32" style={{ filter: "drop-shadow(0 14px 28px rgba(255, 42, 109, 0.55)) drop-shadow(0 0 18px rgba(255, 130, 180, 0.45))" }}>
+            <svg viewBox="0 0 200 165" className="w-28 h-24 md:w-40 md:h-32">
               <defs>
                 {/* 3D Fluffy Plush Heart Radial Shading */}
                 <radialGradient id={fluffyBodyId} cx="35%" cy="28%" r="72%" fx="32%" fy="24%">

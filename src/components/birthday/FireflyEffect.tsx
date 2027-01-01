@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { motion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface Firefly {
@@ -21,23 +20,14 @@ export const FireflyEffect = ({ intensity = 15 }) => {
         size: 2 + Math.random() * 3,
     })), [intensity]);
     return (<div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden">
-      {fireflies.map((firefly) => (<motion.div key={firefly.id} className="absolute rounded-full" style={{
+      {fireflies.map((firefly) => (<div key={firefly.id} className="absolute rounded-full" style={{
                 left: `${firefly.x}%`,
                 top: `${firefly.y}%`,
                 width: firefly.size,
                 height: firefly.size,
                 backgroundColor: "#FFD700",
-                boxShadow: isMobile ? undefined : "0 0 10px #FFD700, 0 0 20px #FFA500",
-            }} animate={{
-                opacity: [0, 1, 1, 0],
-                scale: [0, 1, 1, 0],
-                y: [0, -100, -200, -300],
-                x: [0, Math.sin(firefly.id) * 50, Math.cos(firefly.id) * 50, 0],
-            }} transition={{
-                duration: firefly.duration,
-                delay: firefly.delay,
-                repeat: Infinity,
-                ease: "easeInOut",
+                boxShadow: isMobile ? undefined : "0 0 8px #FFD700",
+                animation: `firefly-float ${firefly.duration}s ease-in-out ${firefly.delay}s infinite`,
             }}/>))}
     </div>);
 };
