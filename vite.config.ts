@@ -74,9 +74,6 @@ export default defineConfig(() => ({
             if (id.includes('framer-motion')) {
               return 'framer-motion';
             }
-            if (id.includes('radix-ui') || id.includes('@radix-ui')) {
-              return 'radix-ui';
-            }
             return 'vendor';
           }
         },
