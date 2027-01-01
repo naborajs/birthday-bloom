@@ -89,10 +89,10 @@ const runtimeConfig = parseUrlConfig(window.location.search);
 ## 🔍 Scope Boundaries
 
 ### What is Present:
-- URL-First Hydration Invariant (`src/features/core/store/urlParams.ts`), Complete Query Parameter Matrix (`?name=`, `?rel=`, `?color=`, `?passcode=`, `?lang=`, `?audio=`, `?skipIntro=`, `?wisher=`), Sanitization & Hex Normalization Rules, Interactive URL Simulator Lab.
+- URL-First Hydration Invariant (`src/features/core/store/urlParams.ts`), Complete Query Parameter Matrix (`?name=`, `?rel=`, `?color=`, `?pass=`, `?lang=`, `?audio=`, `?skipIntro=`, `?wisher=`), Sanitization & Hex Normalization Rules, Interactive URL Simulator Lab.
 
 ### What is NOT Present:
-- Server-side environment variable build-time baking processes (see [[ENV_GUIDE#53-Variable-Comprehensive-Registry|env-guide]]), Database schemas or persistent user accounts (Birthday Bloom is strictly stateless).
+- Server-side environment variable build-time baking processes (see [[ENV_GUIDE|env-guide]]), Database schemas or persistent user accounts (Birthday Bloom is strictly stateless).
 
 ---
 

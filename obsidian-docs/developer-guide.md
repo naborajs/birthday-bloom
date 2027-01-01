@@ -14,7 +14,7 @@ This guide explains how Birthday Bloom is wired so new contributors and open-sou
 
 ## 🧭 How to Read This Codebase
 
-1. **Start with the data flow**: [`src/features/core/store/useBirthdayStore.ts`](file:///d:/Projects/Website/birthday-bloom/src/features/core/store/useBirthdayStore.ts) — where 53 environment variables, query parameters, and aliases are parsed, validated, and hydrated into the centralized Zustand store.
+1. **Start with the data flow**: [`src/features/core/store/useBirthdayStore.ts`](file:///d:/Projects/Website/birthday-bloom/src/features/core/store/useBirthdayStore.ts) — where environment variables, query parameters, and aliases are parsed, validated, and hydrated into the centralized Zustand store.
 2. **Understand the phase machine**: [`src/pages/Index.tsx`](file:///d:/Projects/Website/birthday-bloom/src/pages/Index.tsx) — manages linear transitions: `splash` -> `unlock` -> `intro` -> `main`.
 3. **Explore major interactive components**: [`CinematicIntro.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/CinematicIntro.tsx), [`CakeCutting.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/CakeCutting.tsx), [`Cake3D.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/Cake3D.tsx), and [`MainBirthday.tsx`](file:///d:/Projects/Website/birthday-bloom/src/components/birthday/MainBirthday.tsx).
 4. **Study relationship and template models**: [`familyTemplates.ts`](file:///d:/Projects/Website/birthday-bloom/src/features/core/models/familyTemplates.ts) and [`templates.ts`](file:///d:/Projects/Website/birthday-bloom/src/config/templates.ts).
@@ -96,7 +96,7 @@ This guide explains how Birthday Bloom is wired so new contributors and open-sou
 ```
 
 The Zustand store at [`src/features/core/store/useBirthdayStore.ts`](file:///d:/Projects/Website/birthday-bloom/src/features/core/store/useBirthdayStore.ts) exposes:
-- `config`: full immutable `BirthdayConfig` object containing all 53 resolved configuration parameters.
+- `config`: full immutable `BirthdayConfig` object containing all resolved configuration parameters.
 - `getAnimationPacing()`: returns `'slow' | 'fast' | 'moderate'`.
 - `getMood()`: returns `'romantic' | 'energetic' | 'warm'`.
 - `getLanguage()`: returns `'en' | 'hi' | 'bn' | 'fr' | string`.

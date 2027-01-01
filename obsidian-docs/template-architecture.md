@@ -33,7 +33,7 @@ useBirthdayStore (Zustand 5)
 
 | File | Why It Exists |
 | :--- | :--- |
-| `src/features/core/store/useBirthdayStore.ts` | Central Zustand 5 store parsing 53 env values, aliases, and runtime state. |
+| `src/features/core/store/useBirthdayStore.ts` | Central Zustand 5 store parsing env values, aliases, and runtime state. |
 | `src/features/core/store/urlParams.ts` | Universal URL query parameter parser (`?name=...&rel=...&lang=...`). |
 | `src/features/core/seo/useDynamicSEO.ts` | Reactive Schema.org `SocialEvent`, OpenGraph, and title generator. |
 | `src/features/core/models/familyTemplates.ts` | Defines 18 reusable member archetypes, registry, and factory functions. |

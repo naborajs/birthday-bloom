@@ -41,7 +41,7 @@ aliases: [implementation-summary]
    └── Fully documented with examples
 
 ✅ src/features/core/store/useBirthdayStore.ts
-   ├── 53 environment variables & aliases parser
+   ├── environment variables & aliases parser
    ├── BirthdayConfig reactive state management
    └── Dynamic mood, pacing, and multi-language engine
 ```

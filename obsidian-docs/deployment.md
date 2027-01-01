@@ -183,7 +183,7 @@ For maximum control and lower costs at high traffic:
 - Add an ACM certificate for your custom domain
 - Enable "Redirect HTTP to HTTPS"
 
-**3. Route 56**
+**3. Route 53**
 - Create an "A" record pointing to your CloudFront distribution
 
 **Deploy via CLI:**
