@@ -1232,7 +1232,7 @@ Thank you to all the incredible people who have contributed to making Birthday B
   <img src="https://contrib.rocks/image?repo=naborajs/birthday-bloom&amp;max=100&amp;columns=10&amp;anon=0" alt="Birthday Bloom Contributors" />
 </a>
 
-[See all contributors on GitHub](https://github.com/naborajs/birthday-bloom/graphs/contributors). The grid shows up to 100 contributors. GitHub updates contribution data after merges, and contrib.rocks caches the image, so a new contributor may appear on GitHub before their avatar appears here.
+[View the GitHub contributors graph](https://github.com/naborajs/birthday-bloom/graphs/contributors). The grid shows up to 100 contributors. GitHub updates contribution data after merges, and contrib.rocks caches the image, so a new contributor may appear on GitHub before their avatar appears here.
 
 ---
 
