@@ -32,7 +32,7 @@ Happy Birthday, beautiful. May this year be as breathtaking as you are.
 
 Thinking of Only You,
 [Your Name]`,
-        friendly: (name: string) => `To My Unbiological Sister & Best Friend, ${name},
+        friendly: (name: string) => `To My Chosen Sister & Best Friend, ${name},
 
 Happy Birthday to the one who knows all my secrets and still hasn't run away! 😂 You are the laughter in my life when things get tough and the logic I need when I'm being a mess. People like you don't just happen; you're a rare gem that I'm so lucky to have found.
 
@@ -115,7 +115,7 @@ Happy Birthday to my forever sister. The world is infinitely better because you'
 
 With All My Love,
 [Your Name]`,
-    father: (name: string) => `To My Hero & Dearest Father, Dear ${name},
+    father: (name: string) => `To My Hero & Dearest Father, ${name},
 
 No words will ever be enough to thank you for your quiet sacrifices, your steady wisdom, and your unconditional love. You've always been the anchor of our Family and the hero I look up to every single day.
 
