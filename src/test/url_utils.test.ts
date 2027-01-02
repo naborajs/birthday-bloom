@@ -29,6 +29,18 @@ describe("urlUtils", () => {
             "utm_source=share",
             "UTM_Campaign=x",
             "pass=x&pass=y",
+            "photo=https%3A%2F%2Fprivate.example%2Fa.jpg",
+            "photos=https%3A%2F%2Fprivate.example%2Fa.jpg%7Chttps%3A%2F%2Fprivate.example%2Fb.jpg",
+            "image=https%3A%2F%2Fprivate.example%2Fa.png",
+            "img=https%3A%2F%2Fprivate.example%2Fa.png",
+            "picture=https%3A%2F%2Fprivate.example%2Fa.png",
+            "msg=Personal+love+note",
+            "message=Secret+birthday+letter",
+            "note=Private+memory",
+            "caption=Our+trip",
+            "captions=One%7CTwo",
+            "photoCaptions=First%7CSecond",
+            "Photo=https%3A%2F%2Fprivate.example%2Fa.jpg&MSG=Private",
         ])("removes %s and keeps the other parameters", (query) => {
             expect(buildPublicUrl(`https://example.com/party?name=Alex&${query}&lang=fr#top`)).toBe(
                 "https://example.com/party?name=Alex&lang=fr"
@@ -74,6 +86,19 @@ describe("urlUtils", () => {
             expect(url).toBe("https://birthday-bloom.vercel.app/?name=Alex");
             expect(url).not.toContain("lang=en");
             expect(url).not.toContain("rel=partner");
+        });
+
+        it("preserves rel=partner when preserveDefaultRelationship is enabled", () => {
+            const url = buildShareUrl({
+                baseUrl: "https://birthday-bloom.vercel.app/",
+                name: "Alex",
+                relationship: "partner",
+                preserveDefaultRelationship: true,
+                language: "en",
+                includeUtm: false,
+            });
+
+            expect(url).toBe("https://birthday-bloom.vercel.app/?name=Alex&rel=partner");
         });
     });
 

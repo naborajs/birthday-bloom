@@ -5,6 +5,7 @@ import { parseBirthdayUrlParams } from "@/features/core/store/urlParams";
 import { useDynamicSEO } from "@/features/core/seo/useDynamicSEO";
 import { useBirthdayStore, type BirthdayConfig } from "@/features/core/store/useBirthdayStore";
 import { ShareCelebrationModal } from "@/components/birthday/ShareCelebrationModal";
+import { buildShareUrl } from "@/utils/urlUtils";
 
 const SEOTestComponent: React.FC<{ config: BirthdayConfig }> = ({ config }) => {
   useDynamicSEO(config);
@@ -151,11 +152,11 @@ describe("Dynamic SEO, URL Parameters & Viral Sharing Test Suite", () => {
       expect(schema.inLanguage).toBe(expected);
     });
 
-    it("keeps secrets and tracking parameters out of public metadata", () => {
+    it("keeps secrets, private photos/messages, and tracking parameters out of public metadata", () => {
       window.history.replaceState(
         {},
         "",
-        "/?name=Sophia&password=s3cret&pass=s3cret&hint=our-day&phase=main&utm_source=share&utm_medium=social&lang=fr#letter"
+        "/?name=Sophia&password=s3cret&pass=s3cret&hint=our-day&photo=https%3A%2F%2Fcdn.private%2Fpic.jpg&msg=My+private+wish&captions=Secret+caption&phase=main&utm_source=share&utm_medium=social&lang=fr#letter"
       );
       try {
         act(() => {
@@ -168,8 +169,17 @@ describe("Dynamic SEO, URL Parameters & Viral Sharing Test Suite", () => {
       const expected = `${window.location.origin}/?name=Sophia&lang=fr`;
       expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(expected);
       expect(document.querySelector('meta[property="og:url"]')?.getAttribute("content")).toBe(expected);
-      expect(document.getElementById("birthday-bloom-dynamic-ldjson")?.textContent).not.toContain("s3cret");
+      const ldJsonEl = document.getElementById("birthday-bloom-dynamic-ldjson");
+      expect(ldJsonEl).not.toBeNull();
+      const ldJsonText = ldJsonEl!.textContent!;
+      expect(ldJsonText).toBeTruthy();
+      expect(ldJsonText).not.toContain("s3cret");
+      expect(ldJsonText).not.toContain("cdn.private");
+      expect(ldJsonText).not.toContain("My+private+wish");
+      expect(ldJsonText).not.toContain("My private wish");
       expect(document.head.innerHTML).not.toContain("our-day");
+      expect(document.head.innerHTML).not.toContain("cdn.private");
+      expect(document.head.innerHTML).not.toContain("Secret+caption");
     });
 
     it("uses the current domain for the preview images", () => {
@@ -217,6 +227,39 @@ describe("Dynamic SEO, URL Parameters & Viral Sharing Test Suite", () => {
       expect(document.body.textContent).toContain("Telegram");
       expect(document.body.textContent).toContain("Facebook");
       expect(document.body.textContent).toContain("LinkedIn");
+    });
+
+    it("generates the share input URL using the shared buildShareUrl helper", () => {
+      useBirthdayStore.setState({
+        config: {
+          ...initialConfig,
+          name: "Sophia",
+          relationship: "partner",
+          senderName: "David",
+          language: "en",
+        },
+      });
+
+      act(() => {
+        render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
+      });
+
+      const shareInput = document.querySelector('input[aria-label="Celebration Share URL"]') as HTMLInputElement | null;
+      expect(shareInput).not.toBeNull();
+      expect(shareInput?.value).toContain("rel=partner");
+      expect(shareInput?.value).toBe(
+        buildShareUrl({
+          name: "Sophia",
+          relationship: "partner",
+          preserveDefaultRelationship: true,
+          language: "en",
+          senderName: "David",
+        })
+      );
+      const roundTrip = parseBirthdayUrlParams(new URL(shareInput!.value).search);
+      expect(roundTrip.relationship).toBe("partner");
+      expect(roundTrip.name).toBe("Sophia");
+      expect(roundTrip.senderName).toBe("David");
     });
   });
 });

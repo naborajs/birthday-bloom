@@ -2,7 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { motion, AnimatePresence, useIsPresent } from 'framer-motion';
 import { useBirthdayStore, type RelationshipType } from '@/features/core/store/useBirthdayStore';
 import { useTranslation, type SupportedLanguage } from '@/i18n';
-import { DEFAULT_SITE_URL } from '@/utils/urlUtils';
+import { buildShareUrl } from '@/utils/urlUtils';
 import { Modal } from './Modal';
 import { 
   Share2, 
@@ -72,31 +72,14 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
     document.getElementById(`${next}-tab`)?.focus();
   };
 
-  // Build the share URL with query parameters
-  const baseUrl = typeof window !== 'undefined' 
-    ? `${window.location.origin}${window.location.pathname}`
-    : `${DEFAULT_SITE_URL}/`;
-
-  const generateShareUrl = (name: string, rel: string, lang: string, sender: string) => {
-    const params = new URLSearchParams();
-    if (name.trim()) params.set('name', name.trim());
-    if (rel) params.set('rel', rel);
-    if (lang && lang !== 'en') params.set('lang', lang);
-    if (sender.trim()) params.set('sender', sender.trim());
-    params.set('utm_source', 'share');
-    params.set('utm_medium', 'social');
-    params.set('utm_campaign', 'birthday_celebration');
-    
-    const queryString = params.toString();
-    return queryString ? `${baseUrl}?${queryString}` : baseUrl;
-  };
-
-  const activeShareUrl = generateShareUrl(
-    activeTab === 'customize' ? customName : (config.name || ''),
-    activeTab === 'customize' ? customRel : (config.relationship || 'partner'),
-    activeTab === 'customize' ? customLang : (language || 'en'),
-    activeTab === 'customize' ? customSender : (config.senderName || '')
-  );
+  const activeShareUrl = buildShareUrl({
+    name: activeTab === 'customize' ? customName : (config.name || ''),
+    relationship: activeTab === 'customize' ? customRel : (config.relationship || 'partner'),
+    preserveDefaultRelationship: true,
+    language: activeTab === 'customize' ? customLang : (language || 'en'),
+    senderName: activeTab === 'customize' ? customSender : (config.senderName || ''),
+    includeUtm: true,
+  });
 
   const targetName = activeTab === 'customize' ? customName : (config.name || '');
   
