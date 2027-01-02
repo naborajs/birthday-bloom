@@ -5,10 +5,11 @@ import { Sparkles, Heart, Users, Home } from "lucide-react";
 
 const NotFound: React.FC = () => {
   const location = useLocation();
-  const { isHindi, isBengali, isFrench } = useTranslation();
+  const { t, isHindi, isBengali, isFrench } = useTranslation();
+  const titleText = t("common.pageNotFound");
 
   useEffect(() => {
-    document.title = "404: Page Not Found | Birthday Bloom";
+    document.title = `404: ${titleText} | Birthday Bloom`;
 
     // Set noindex for search engines on 404
     let robotsMeta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
@@ -27,15 +28,7 @@ const NotFound: React.FC = () => {
         robotsMeta.setAttribute("content", previousContent || "index, follow");
       }
     };
-  }, [location.pathname]);
-
-  const titleText = isFrench
-    ? "Oups ! Page introuvable"
-    : isBengali
-      ? "উফ! পেজটি পাওয়া যায়নি"
-      : isHindi
-        ? "ओह! यह पेज नहीं मिला"
-        : "Oops! Page not found";
+  }, [location.pathname, titleText]);
 
   const descriptionText = isFrench
     ? "Cette page d'anniversaire semble s'être envolée dans les étoiles..."
@@ -73,7 +66,7 @@ const NotFound: React.FC = () => {
             className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold transition-all shadow-[0_0_20px_rgba(255,107,130,0.4)] hover:scale-105 active:scale-95"
           >
             <Home className="w-4 h-4" />
-            {isFrench ? "Retour à l'accueil" : isBengali ? "হোমে ফিরে যান" : isHindi ? "मुख्य पृष्ठ पर लौटें" : "Return to Home"}
+            {t("common.returnToHome")}
           </Link>
 
           <Link
