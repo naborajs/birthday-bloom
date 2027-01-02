@@ -143,10 +143,7 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
     const [isOffscreen, setIsOffscreen] = useState(false);
     useEffect(() => {
         const el = containerRef.current;
-        if (!el || typeof IntersectionObserver === "undefined") {
-            setIsInView(true);
-            return undefined;
-        }
+        if (isInView || !el) return undefined;
         const observer = new IntersectionObserver(
             (entries) => {
                 const visible = entries.some((entry) => entry.isIntersecting);
