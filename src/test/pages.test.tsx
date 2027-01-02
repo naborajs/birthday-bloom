@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Index from "@/pages/Index";
+import { getTranslation } from "@/i18n";
 import NotFound from "@/pages/NotFound";
 import { LANGUAGES, SCRIPT, setConfig, stubObserver } from "./helpers";
 
@@ -54,6 +55,10 @@ describe("NotFound", () => {
         vi.spyOn(console, "warn").mockImplementation(() => {});
         setConfig({ language });
         const { unmount } = render(<MemoryRouter initialEntries={["/nowhere"]}><NotFound /></MemoryRouter>);
+        const { pageNotFound, returnToHome } = getTranslation(language).common;
+        expect(document.title).toBe(`404: ${pageNotFound} | Birthday Bloom`);
+        expect(screen.getByRole("heading", { level: 2, name: pageNotFound })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: returnToHome })).toHaveAttribute("href", "/");
         for (const element of [...screen.getAllByRole("link"), screen.getByRole("heading", { level: 2 })])
             expect(element.textContent).toMatch(SCRIPT[language]);
         const robots = document.querySelector('meta[name="robots"]')!;
