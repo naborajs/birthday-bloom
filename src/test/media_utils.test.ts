@@ -44,6 +44,11 @@ describe("mediaUtils", () => {
                 .toBe("https://dropbox.com/s/abc/raw=1.jpg?raw=1");
         });
 
+        it("normalizes Dropbox links without a protocol", () => {
+            expect(normalizeImageUrl("//www.dropbox.com/s/abc/photo.jpg?dl=0"))
+                .toBe("https://www.dropbox.com/s/abc/photo.jpg?raw=1");
+        });
+
         it("leaves Dropbox links that already point at the file as they are", () => {
             for (const url of [
                 "https://www.dropbox.com/s/abc/photo.jpg?dl=1",

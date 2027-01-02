@@ -1,6 +1,6 @@
 const parseDropboxUrl = (url: string): URL | null => {
     try {
-        const parsed = new URL(url);
+        const parsed = new URL(url.replace(/^\/\//, "https://"));
         return /^(?:.+\.)?dropbox\.com$/.test(parsed.hostname) ? parsed : null;
     } catch {
         return null; // Local paths and other values that are not absolute URLs
