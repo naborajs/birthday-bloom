@@ -31,6 +31,35 @@ describe("mediaUtils", () => {
                 .toBe("https://www.dropbox.com/s/sample123/birthday.jpg?raw=1");
         });
 
+        it("keeps other Dropbox query parameters, the filename and the hash", () => {
+            expect(normalizeImageUrl("https://www.dropbox.com/scl/fi/abc/photo.jpg?rlkey=k1&dl=0&st=s1"))
+                .toBe("https://www.dropbox.com/scl/fi/abc/photo.jpg?rlkey=k1&st=s1&raw=1");
+            expect(normalizeImageUrl("https://www.dropbox.com/s/abc/photo.jpg#page"))
+                .toBe("https://www.dropbox.com/s/abc/photo.jpg?raw=1#page");
+            expect(normalizeImageUrl("https://www.dropbox.com/s/abc/photo.jpg?dl=0#page"))
+                .toBe("https://www.dropbox.com/s/abc/photo.jpg?raw=1#page");
+            expect(normalizeImageUrl("https://www.dropbox.com/s/abc/dl=0.jpg?dl=0"))
+                .toBe("https://www.dropbox.com/s/abc/dl=0.jpg?raw=1");
+            expect(normalizeImageUrl("https://dropbox.com/s/abc/raw=1.jpg"))
+                .toBe("https://dropbox.com/s/abc/raw=1.jpg?raw=1");
+        });
+
+        it("leaves Dropbox links that already point at the file as they are", () => {
+            for (const url of [
+                "https://www.dropbox.com/s/abc/photo.jpg?dl=1",
+                "https://www.dropbox.com/s/abc/photo.jpg?raw=1",
+            ]) expect(normalizeImageUrl(url)).toBe(url);
+        });
+
+        it("does not rewrite URLs that only mention dropbox.com", () => {
+            for (const url of [
+                "https://notdropbox.com/photo.jpg?dl=0",
+                "https://dropbox.com.example.org/photo.jpg?dl=0",
+                "https://cdn.example.org/dropbox.com/photo.jpg?dl=0",
+                "https://cdn.example.org/photo.jpg?from=dropbox.com/&dl=0",
+            ]) expect(normalizeImageUrl(url)).toBe(url);
+        });
+
         it("converts Imgur page URLs to direct image URLs", () => {
             expect(normalizeImageUrl("https://imgur.com/AbCdEfG"))
                 .toBe("https://i.imgur.com/AbCdEfG.jpg");
