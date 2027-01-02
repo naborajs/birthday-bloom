@@ -328,7 +328,7 @@ If you prefer a visual guide, click the thumbnail below to watch the complete st
 * [🚀 Deployment Guide](#-deployment-guide)
 1. [Key Features & Interactive Elements](#-key-features--interactive-elements)
 2. [📸 Visual Showcase & System Architecture](#-visual-showcase--system-architecture)
-3. [Animation & Pacing Principles](#-animation--pacing-principles)
+3. [Animation & Pacing Principles](#modifying-the-pacing--narrative-flow)
 4. [Mastering the Lifecycle](#-mastering-the-lifecycle)
 5. [In-Depth Code Explanation](#-in-depth-code-explanation)
     1. [The Cinematic Intro](#1-cinematic-intro-cinematicintrotsx)
@@ -341,7 +341,7 @@ If you prefer a visual guide, click the thumbnail below to watch the complete st
 8. [Advanced Installation & Setup](#-advanced-installation--setup)
 9. [Troubleshooting & Massive FAQ](#-troubleshooting--massive-faq)
 10. [File-by-File Responsibility Map](#-file-by-file-responsibility-map)
-11. [Localized Setup](#-localized-setup)
+11. [Localized Setup](#-multi-language-localization--setup)
 12. [Mastering SVG Animations](#-mastering-svg-animations-in-birthday-bloom)
 13. [Containerization & Deployment](#-containerization--orchestration-production-deployment)
 14. [Contributing Guidelines](#-contributing)
@@ -412,6 +412,11 @@ Birthday Bloom orchestrates an end-to-end emotional narrative through a five-pha
 | :---: | :---: |
 | <img src="docs/screenshots/15-celebration-buttons.png" alt="Celebration Buttons" width="100%"> | <img src="docs/screenshots/16-video-gallery.png" alt="Special Video Memories" width="100%"> |
 | *Interactive Cannon, Party, Love, and Share triggers.* | *Curated video clip gallery and cinematic memory reel.* |
+
+| Grand Finale Heart Tree |
+| :---: |
+| <img src="docs/screenshots/16-heart-tree.png" alt="Grand Finale Heart Tree" width="100%"> |
+| *The cinematic heart-tree finale that closes the celebration.* |
 
 | 1-Click Viral Sharing Modal | Custom 404 Experience |
 | :---: | :---: |
