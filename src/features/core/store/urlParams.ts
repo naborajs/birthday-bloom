@@ -2,6 +2,7 @@ import type { BirthdayConfig } from './useBirthdayStore';
 import { normalizeRelationship, normalizeGender } from './relationshipUtils';
 import { normalizeLanguage } from '@/i18n/languageUtils';
 import { normalizeImageUrl } from '@/utils/mediaUtils';
+import { isValidHexColor } from '@/utils/colorUtils';
 
 /**
  * Safely parses URL query parameters to allow custom, shareable birthday celebration links.
@@ -73,7 +74,7 @@ export const parseBirthdayUrlParams = (searchString?: string): Partial<BirthdayC
     const color = params.get('color') || params.get('theme');
     if (color && color.trim()) {
       const cleanColor = color.trim().startsWith('#') ? color.trim() : `#${color.trim()}`;
-      if (/^#[0-9A-Fa-f]{3,8}$/.test(cleanColor)) {
+      if (isValidHexColor(cleanColor)) {
         overrides.favoriteColor = cleanColor;
       }
     }
