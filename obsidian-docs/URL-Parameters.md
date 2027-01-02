@@ -20,7 +20,7 @@ Birthday Bloom supports dynamic zero-config personalization via URL query parame
 | `pass` | `password` | `string` | `""` | Passcode required to unlock the birthday experience. Ignored when the environment already locks the page. | `?pass=0714` |
 | `lock` | `locked` | `boolean` | `false` | Turns the lock on for this link. Without `pass`, the passcode is `VITE_PASSWORD` or the birthday date; if neither exists, `lock` is ignored. `lock=false` cannot switch off a lock set in the environment. | `?lock=true` |
 | `passwordHint` | `hint` | `string` | `""` | Custom hint displayed in the passcode unlock gate when the user clicks "Need Hint?". | `?hint=Our+Anniversary` |
-| `color` | `c` | `hex string` | `"#ff0080"` | Custom primary accent color (hex format, without `#` or with `%23`). | `?color=ff0080` |
+| `color` | `theme` | `hex string` | Configured color or relationship default | Custom primary accent color (3 or 6 hex digits, without `#` or with `%23`). Invalid colors are ignored. | `?color=ff0080` |
 | `sender` | `s` | `string` | `""` | Name of the person giving or sending the surprise. | `?sender=Alex` |
 | `music` | `m` | `boolean` | `true` | Enable or disable background celebratory audio track. | `?music=true` |
 | `msg` | — | `string` | `""` | Custom emotional message override displayed in the message card. | `?msg=You+are+amazing!` |

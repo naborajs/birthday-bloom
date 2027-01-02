@@ -73,6 +73,30 @@ describe("birthday settings from the environment", () => {
         expect((await load({ VITE_FAMILY_PROFILE_JSON: "{broken" })).config.familyProfile).toBeUndefined();
     });
 
+    describe.each(["color", "theme"])("%s URL parameter", (parameter) => {
+        it.each([
+            ["abc", "#abc"],
+            ["#AbC", "#AbC"],
+            ["aBc123", "#aBc123"],
+            ["#ABC123", "#ABC123"],
+        ])("accepts the valid hex color %s", async (value, expected) => {
+            const { config } = await load({ VITE_BIRTHDAY_COLOR: "#123456" }, `?${parameter}=${encodeURIComponent(value)}`);
+            expect(config.favoriteColor).toBe(expected);
+        });
+
+        it.each(["abcd", "#abcde", "abcdef0", "#abcdef01"])("keeps the configured color for invalid hex color %s", async (value) => {
+            const { config } = await load({ VITE_BIRTHDAY_COLOR: "#123456" }, `?${parameter}=${encodeURIComponent(value)}`);
+            expect(config.favoriteColor).toBe("#123456");
+        });
+
+        it("keeps the default relationship color for an invalid color without an environment override", async () => {
+            const { config } = await load({
+                VITE_BIRTHDAY_COLOR: "", VITE_THEME_COLOR: "", VITE_FAVORITE_COLOR: "", VITE_BIRTHDAY_RELATIONSHIP: "friend",
+            }, `?${parameter}=12345`);
+            expect(config.favoriteColor).toBe("#00D2FF");
+        });
+    });
+
     it("lets the link override every setting", async () => {
         const link = "?name=Bo&age=30&gender=male&rel=friend&color=00ff00&msg=Hi&sender=Sam&speed=fast&photos=https://photos.test/z.jpg&captions=Sea&showPhotos=no&sound=off&lang=fr&hint=Trip&pass=tulip";
         const { config } = await load({ VITE_BIRTHDAY_NAME: "Aria", VITE_PHOTOS: "https://photos.test/a.jpg", VITE_LANGUAGE: "hi" }, link);
