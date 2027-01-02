@@ -5,18 +5,31 @@ export const DEFAULT_SITE_URL = "https://birthday-bloom.naborajs.me";
 const PRIVATE_PARAMS = new Set([
     "password", "pass", "passcode", "pin", "p", "code",
     "hint", "passwordhint", "lock", "locked", "phase",
+    "photo", "photos", "photograph", "photographs", "photourl",
+    "image", "images", "imageurl", "img", "picture", "pictures",
+    "video", "videos", "finalvideourl",
+    "msg", "message", "custommessage", "note",
+    "letter", "lettertitle", "letteroverride",
+    "caption", "captions", "photocaptions",
+    "memories", "specialmemories",
 ]);
+
+const NUMBERED_MEDIA_PARAM_RE = /^(?:photo|photograph|image|img|picture|video|caption)_?\d+$/;
 
 /**
  * Builds the address for canonical, og:url and JSON-LD metadata: no hash, and no
- * password, phase or utm_* parameters.
+ * password, private media/message, phase or utm_* parameters.
  */
 export const buildPublicUrl = (href: string): string => {
     const url = new URL(href);
     url.hash = "";
     for (const key of [...url.searchParams.keys()]) {
         const lowerKey = key.toLowerCase();
-        if (PRIVATE_PARAMS.has(lowerKey) || lowerKey.startsWith("utm_")) {
+        if (
+            PRIVATE_PARAMS.has(lowerKey) ||
+            NUMBERED_MEDIA_PARAM_RE.test(lowerKey) ||
+            lowerKey.startsWith("utm_")
+        ) {
             url.searchParams.delete(key);
         }
     }
