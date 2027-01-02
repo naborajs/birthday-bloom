@@ -87,6 +87,19 @@ describe("urlUtils", () => {
             expect(url).not.toContain("lang=en");
             expect(url).not.toContain("rel=partner");
         });
+
+        it("preserves rel=partner when preserveDefaultRelationship is enabled", () => {
+            const url = buildShareUrl({
+                baseUrl: "https://birthday-bloom.vercel.app/",
+                name: "Alex",
+                relationship: "partner",
+                preserveDefaultRelationship: true,
+                language: "en",
+                includeUtm: false,
+            });
+
+            expect(url).toBe("https://birthday-bloom.vercel.app/?name=Alex&rel=partner");
+        });
     });
 
     describe("parseCelebrationParams", () => {

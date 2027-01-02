@@ -40,6 +40,7 @@ export interface ShareUrlOptions {
     baseUrl?: string;
     name?: string;
     relationship?: string;
+    preserveDefaultRelationship?: boolean;
     language?: string;
     age?: number | string;
     senderName?: string;
@@ -76,6 +77,7 @@ export const buildShareUrl = (options: ShareUrlOptions): string => {
             : `${DEFAULT_SITE_URL}/`,
         name,
         relationship,
+        preserveDefaultRelationship = false,
         language,
         age,
         senderName,
@@ -90,7 +92,9 @@ export const buildShareUrl = (options: ShareUrlOptions): string => {
     if (cleanName) params.set("name", cleanName);
 
     const cleanRel = sanitizeUrlParam(relationship);
-    if (cleanRel && cleanRel !== "partner") params.set("rel", cleanRel);
+    if (cleanRel && (preserveDefaultRelationship || cleanRel !== "partner")) {
+        params.set("rel", cleanRel);
+    }
 
     const cleanLang = sanitizeUrlParam(language);
     if (cleanLang && cleanLang !== "en") params.set("lang", cleanLang);

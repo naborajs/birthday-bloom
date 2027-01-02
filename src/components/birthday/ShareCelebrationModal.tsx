@@ -75,6 +75,7 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
   const activeShareUrl = buildShareUrl({
     name: activeTab === 'customize' ? customName : (config.name || ''),
     relationship: activeTab === 'customize' ? customRel : (config.relationship || 'partner'),
+    preserveDefaultRelationship: true,
     language: activeTab === 'customize' ? customLang : (language || 'en'),
     senderName: activeTab === 'customize' ? customSender : (config.senderName || ''),
     includeUtm: true,

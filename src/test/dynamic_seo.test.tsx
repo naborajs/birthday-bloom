@@ -169,7 +169,10 @@ describe("Dynamic SEO, URL Parameters & Viral Sharing Test Suite", () => {
       const expected = `${window.location.origin}/?name=Sophia&lang=fr`;
       expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(expected);
       expect(document.querySelector('meta[property="og:url"]')?.getAttribute("content")).toBe(expected);
-      const ldJsonText = document.getElementById("birthday-bloom-dynamic-ldjson")?.textContent || "";
+      const ldJsonEl = document.getElementById("birthday-bloom-dynamic-ldjson");
+      expect(ldJsonEl).not.toBeNull();
+      const ldJsonText = ldJsonEl!.textContent!;
+      expect(ldJsonText).toBeTruthy();
       expect(ldJsonText).not.toContain("s3cret");
       expect(ldJsonText).not.toContain("cdn.private");
       expect(ldJsonText).not.toContain("My+private+wish");
@@ -243,14 +246,20 @@ describe("Dynamic SEO, URL Parameters & Viral Sharing Test Suite", () => {
 
       const shareInput = document.querySelector('input[aria-label="Celebration Share URL"]') as HTMLInputElement | null;
       expect(shareInput).not.toBeNull();
+      expect(shareInput?.value).toContain("rel=partner");
       expect(shareInput?.value).toBe(
         buildShareUrl({
           name: "Sophia",
           relationship: "partner",
+          preserveDefaultRelationship: true,
           language: "en",
           senderName: "David",
         })
       );
+      const roundTrip = parseBirthdayUrlParams(new URL(shareInput!.value).search);
+      expect(roundTrip.relationship).toBe("partner");
+      expect(roundTrip.name).toBe("Sophia");
+      expect(roundTrip.senderName).toBe("David");
     });
   });
 });
