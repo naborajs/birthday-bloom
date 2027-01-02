@@ -242,12 +242,12 @@ describe("two-part calendar dates", () => {
   );
 
   it("still accepts February 29 without a year", () => {
-    expect(parseRawBirthdayDate("02/29")).toMatchObject({ month: 2, day: 29 });
-    expect(parseRawBirthdayDate("29/02")).toMatchObject({ month: 2, day: 29 });
+    expect(parseRawBirthdayDate("02/29")).toMatchObject({ month: "02", day: "29" });
+    expect(parseRawBirthdayDate("29/02")).toMatchObject({ month: "02", day: "29" });
   });
 
   it("still accepts month-end dates that exist", () => {
-    expect(parseRawBirthdayDate("01/31")).toMatchObject({ month: 1, day: 31 });
-    expect(parseRawBirthdayDate("04/30")).toMatchObject({ month: 4, day: 30 });
+    expect(parseRawBirthdayDate("01/31")).toMatchObject({ month: "01", day: "31" });
+    expect(parseRawBirthdayDate("04/30")).toMatchObject({ month: "04", day: "30" });
   });
 });
