@@ -1,8 +1,17 @@
+const parseDropboxUrl = (url: string): URL | null => {
+    try {
+        const parsed = new URL(url.replace(/^\/\//, "https://"));
+        return /^(?:.+\.)?dropbox\.com$/.test(parsed.hostname) ? parsed : null;
+    } catch {
+        return null; // Local paths and other values that are not absolute URLs
+    }
+};
+
 /**
  * Normalizes user-provided image URLs (e.g. from environment variables, URL query parameters, or configs).
  * - Strips enclosing quotes (single/double) and unescapes slashes.
  * - Converts Google Drive view/open links into directly embeddable image streams (lh3.googleusercontent.com).
- * - Converts Dropbox dl=0 links to raw=1 for direct binary streaming.
+ * - Converts Dropbox links to raw=1 for direct binary streaming.
  * - Converts Imgur page links to direct image links.
  * - Preserves data URLs, local relative paths, Cloudinary, Unsplash, and standard HTTPS/HTTP endpoints.
  */
@@ -29,16 +38,15 @@ export const normalizeImageUrl = (url?: string | null): string => {
     }
 
     // 2. Dropbox Links:
-    // Replace dl=0 with raw=1 so Dropbox returns direct image bytes instead of HTML preview page
-    if (trimmed.includes("dropbox.com/")) {
-        if (trimmed.includes("dl=0")) {
-            return trimmed.replace("dl=0", "raw=1");
-        }
-        if (!trimmed.includes("raw=1") && !trimmed.includes("dl=1")) {
-            const separator = trimmed.includes("?") ? "&" : "?";
-            return `${trimmed}${separator}raw=1`;
-        }
-        return trimmed;
+    // Ask for raw=1 so Dropbox returns direct image bytes instead of its HTML preview page
+    const dropboxUrl = parseDropboxUrl(trimmed);
+    if (dropboxUrl) {
+        const { searchParams } = dropboxUrl;
+        // These already point at the file itself
+        if (searchParams.get("raw") === "1" || searchParams.get("dl") === "1") return trimmed;
+        searchParams.delete("dl");
+        searchParams.set("raw", "1");
+        return dropboxUrl.toString();
     }
 
     // 3. Imgur Page Links:
