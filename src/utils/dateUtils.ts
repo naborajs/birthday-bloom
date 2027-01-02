@@ -40,6 +40,7 @@ export const parseRawBirthdayDate = (rawDate: string | null | undefined): Parsed
         const month = val1 > 12 ? val2 : val1;
         const day = val1 > 12 ? val1 : val2;
         if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+          if (!isCalendarDate(2000, month, day)) return null;
         return {
             year: String(new Date().getFullYear()),
             month: String(month).padStart(2, '0'),
@@ -81,6 +82,7 @@ export const parseRawBirthdayDate = (rawDate: string | null | undefined): Parsed
         const day = val1 > 12 ? val1 : val2;
         // Reject out-of-range month/day values such as 99/99.
         if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+          if (!isCalendarDate(2000, month, day)) return null;
         return {
             year: currentYear,
             month: String(month).padStart(2, '0'),
