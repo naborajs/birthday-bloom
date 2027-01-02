@@ -15,13 +15,47 @@ function escapeRegex(value) {
  * mentions inside docs or quotes never trigger assignment actions.
  */
 function stripNoise(rawBody = '') {
-  return String(rawBody)
+  const withoutBlocks = String(rawBody)
     .replace(/```[\s\S]*?```/g, ' ')
     .split(/\r?\n/)
     .filter((line) => !line.trimStart().startsWith('>'))
     .join('\n')
-    .replace(/`[^`]*`/g, ' ')
-    .trim();
+    .replace(/`[^`]*`/g, ' ');
+
+  // Scan once rather than applying several quote regexes to the same input.
+  // An unmatched opener only consumes the remainder of its line, so malformed
+  // comments cannot make the scanner repeatedly revisit a long suffix.
+  let output = '';
+  for (let index = 0; index < withoutBlocks.length;) {
+    const char = withoutBlocks[index];
+    const previous = withoutBlocks[index - 1] || '';
+    const opener = char === '"' || char === '“' ||
+      (char === "'" && (!previous || /[\s([{]/.test(previous)));
+    if (!opener || (char === '"' && /\d/.test(previous))) {
+      output += char;
+      index++;
+      continue;
+    }
+
+    const closer = char === '“' ? '”' : char;
+    let cursor = index + 1;
+    while (cursor < withoutBlocks.length && withoutBlocks[cursor] !== '\n') {
+      if (withoutBlocks[cursor] === '\\' && cursor + 1 < withoutBlocks.length) {
+        cursor += 2;
+        continue;
+      }
+      if (withoutBlocks[cursor] === closer) break;
+      cursor++;
+    }
+    if (cursor < withoutBlocks.length && withoutBlocks[cursor] === closer) {
+      output += ' ';
+      index = cursor + 1;
+    } else {
+      output += withoutBlocks.slice(index, cursor);
+      index = cursor;
+    }
+  }
+  return output.trim();
 }
 
 /**
@@ -34,21 +68,32 @@ function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
   const cleanBody = stripNoise(rawBody);
   if (!cleanBody) return 'none';
 
-  const hasExplicitUnassign = /(?:^|\s)\/unassign\b/i.test(cleanBody);
+  const hasExplicitUnassign = /^[^\S\r\n]*\/unassign[^\S\r\n]*$/im.test(cleanBody);
   if (hasExplicitUnassign) return 'unassign';
 
-  const hasExplicitAssign = /(?:^|\s)\/assign\b/i.test(cleanBody);
+  const hasExplicitAssign = /^[^\S\r\n]*\/assign[^\S\r\n]*$/im.test(cleanBody);
   if (hasExplicitAssign) return 'assign';
 
   // Maintainers discussing an issue shouldn't trigger natural-language auto-replies.
   if (isMaintainer) return 'none';
 
-  // Ignore negated phrasing ("don't assign", "not working on this", etc.).
-  const isNegated =
-    /\b(don'?t|do not|never|shouldn'?t|no need to|not|won'?t|cannot|can'?t)\s+(auto[- ]?)?(assign|take|taking|work|working|fix|fixing|submit|submitting|open|opening|raise|raising|send|sending)\b/i.test(
-      cleanBody
-    );
-  if (isNegated) return 'none';
+  // Ignore negation of an actual assignment claim, but do not let an unrelated
+  // limitation (for example, "I can't run tests") cancel a separate claim.
+  const clauses = cleanBody
+    .split(/\b(?:but|however|although|yet)\b|[.!?;]+/i)
+    .flatMap((part) => {
+      const lines = part.split(/\r?\n/);
+      const grouped = [];
+      for (const line of lines) {
+        const previous = grouped[grouped.length - 1];
+        if (previous && /\b(?:don'?t|do not|cannot|can'?t|won'?t|shouldn'?t)\s*$/i.test(previous)) {
+          grouped[grouped.length - 1] = `${previous} ${line}`;
+        } else {
+          grouped.push(line);
+        }
+      }
+      return grouped;
+    });
 
   // Require first-person intent or a standalone claim/PR-incoming sentence.
   const requestPatterns = [
@@ -67,11 +112,19 @@ function classifyCommentIntent(rawBody, { isMaintainer = false } = {}) {
     /(?:^|[.!?]\s+)(?:my\s+)?pr\s+(?:is\s+)?(?:incoming|shortly|coming soon|on the way)\b/i,
   ];
 
-  if (requestPatterns.some((re) => re.test(cleanBody))) {
-    return 'assign';
+  const isNegatedRequest = (clause) =>
+    /\b(don'?t|do not|never|shouldn'?t|no need to|not|won'?t|cannot|can'?t)\s+(?:auto[- ]?)?(?:assign|take|taking|work|working|fix|fixing|submit|submitting|open|opening|raise|raising|send|sending)\b/i.test(clause)
+  // Read claims in order: an unrelated earlier limitation must not cancel a
+  // later offer, but an explicit later withdrawal must cancel an earlier one.
+  let claimIntent = 'none';
+  for (const clause of clauses) {
+    if (isNegatedRequest(clause)) {
+      claimIntent = 'none';
+    } else if (requestPatterns.some((re) => re.test(clause))) {
+      claimIntent = 'assign';
+    }
   }
-
-  return 'none';
+  return claimIntent;
 }
 
 /**
